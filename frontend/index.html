@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Resume Analyser | Malaysia</title>
+    
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom Tailwind config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            DEFAULT: '#2563eb',
+                            dark: '#1e40af',
+                            light: '#3b82f6',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in-up': 'fadeInUp 0.6s ease-out',
+                        'pulse-slow': 'pulse 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- Inter font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Drag and drop zone hover effect */
+        .drop-zone-active {
+            transform: scale(1.02);
+            border-color: #2563eb !important;
+            background-color: #eff6ff !important;
+        }
+        
+        /* Subtle background pattern */
+        .bg-pattern {
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(37, 99, 235, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 75% 75%, rgba(59, 130, 246, 0.05) 0%, transparent 50%);
+        }
+    </style>
+</head>
+
+<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100 min-h-screen bg-pattern">
+    
+    <!-- Header -->
+    <header class="container mx-auto px-6 py-6">
+        <nav class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-brand to-brand-dark rounded-xl flex items-center justify-center shadow-lg shadow-brand/20">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="text-lg font-bold text-slate-900 tracking-tight">Smart Resume Analyser</div>
+                    <div class="text-xs text-slate-500 -mt-0.5">AI-Powered for Malaysian Jobs</div>
+                </div>
+            </div>
+            <div class="hidden md:flex items-center space-x-7 text-sm font-medium text-slate-600">
+                <a href="#features" class="hover:text-brand transition">Features</a>
+                <a href="#how-it-works" class="hover:text-brand transition">How It Works</a>
+                <a href="https://github.com/soonteckng/fyp" target="_blank" class="hover:text-brand transition flex items-center gap-1.5">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+                    </svg>
+                    GitHub
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <main class="container mx-auto px-6 py-12 md:py-20">
+        <div class="max-w-4xl mx-auto text-center animate-fade-in-up">
+            
+            <!-- Badge -->
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-100/80 border border-blue-200 rounded-full text-xs font-semibold text-blue-700 mb-6">
+                <span class="w-1.5 h-1.5 bg-blue-500 rounded-full animate-pulse"></span>
+                Sunway University Final Year Project
+            </div>
+            
+            <!-- Heading -->
+            <h1 class="text-4xl md:text-6xl font-extrabold text-slate-900 leading-tight tracking-tight mb-6">
+                Analyse your resume.<br>
+                <span class="bg-gradient-to-r from-brand to-brand-light bg-clip-text text-transparent">Find Malaysian jobs.</span>
+            </h1>
+            
+            <!-- Subtitle -->
+            <p class="text-lg md:text-xl text-slate-600 leading-relaxed mb-12 max-w-2xl mx-auto">
+                AI-powered resume analysis with ATS scoring, intelligent suggestions, and real-time job recommendations from across Malaysia.
+            </p>
+            
+            <!-- Upload Zone -->
+            <form id="upload-form" class="max-w-2xl mx-auto">
+                <label for="file-input" id="drop-zone" class="block cursor-pointer">
+                    <div class="relative bg-white border-2 border-dashed border-slate-300 rounded-2xl p-10 md:p-14 transition-all hover:border-brand hover:bg-blue-50/50 shadow-sm hover:shadow-lg">
+                        
+                        <!-- Icon -->
+                        <div class="w-20 h-20 bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-5">
+                            <svg class="w-10 h-10 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                            </svg>
+                        </div>
+                        
+                        <!-- Text -->
+                        <div class="text-lg font-semibold text-slate-800 mb-1">Drop your resume here</div>
+                        <div class="text-sm text-slate-500 mb-5">or click to browse</div>
+                        
+                        <!-- Supported formats -->
+                        <div class="inline-flex items-center gap-3 text-xs text-slate-400">
+                            <span class="px-2 py-1 bg-slate-100 rounded font-mono">PDF</span>
+                            <span class="px-2 py-1 bg-slate-100 rounded font-mono">DOCX</span>
+                            <span class="px-2 py-1 bg-slate-100 rounded font-mono">TXT</span>
+                            <span class="text-slate-400">·</span>
+                            <span>Max 10MB</span>
+                        </div>
+                        
+                        <input type="file" id="file-input" name="file" accept=".pdf,.docx,.txt" class="hidden">
+                    </div>
+                </label>
+                
+                <!-- Selected file display -->
+                <div id="selected-file" class="hidden mt-4 p-4 bg-white border border-slate-200 rounded-xl shadow-sm">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center">
+                                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                            </div>
+                            <div class="text-left">
+                                <div id="file-name" class="text-sm font-semibold text-slate-800"></div>
+                                <div id="file-size" class="text-xs text-slate-500"></div>
+                            </div>
+                        </div>
+                        <button type="button" id="remove-file" class="text-slate-400 hover:text-red-500 transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Analyse button -->
+                <button type="submit" id="analyse-btn" disabled class="mt-6 w-full md:w-auto md:px-12 py-4 bg-gradient-to-r from-brand to-brand-dark text-white font-semibold rounded-xl shadow-lg shadow-brand/30 disabled:opacity-40 disabled:cursor-not-allowed hover:shadow-xl hover:shadow-brand/40 transition-all">
+                    <span id="btn-text">Analyse Resume</span>
+                    <span id="btn-loading" class="hidden inline-flex items-center gap-2">
+                        <svg class="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/>
+                        </svg>
+                        Analysing...
+                    </span>
+                </button>
+                
+                <!-- Error display -->
+                <div id="error-message" class="hidden mt-4 p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700"></div>
+            </form>
+        </div>
+
+        <!-- Powered by section -->
+        <section id="features" class="mt-24 md:mt-32">
+            <div class="text-center mb-12">
+                <div class="text-xs font-bold uppercase tracking-wider text-brand mb-3">Built with</div>
+                <h2 class="text-2xl md:text-3xl font-bold text-slate-900">Powered by Real AI/ML</h2>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
+                <!-- Card 1 -->
+                <div class="bg-white border border-slate-200 rounded-xl p-5 hover:shadow-md transition">
+                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mb-3">
+                        <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
+                        </svg>
+                    </div>
+                    <div class="text-sm font-bold text-slate-900 mb-1">spaCy NER</div>
+                    <div class="text-xs text-slate-500">Neural entity extraction</div>
+                </div>
+                
+                <!-- Card 2 -->
+                <div class="bg-white border border-slate-200 rounded-xl p-5 hover:shadow-md transition">
+                    <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mb-3">
+                        <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                        </svg>
+                    </div>
+                    <div class="text-sm font-bold text-slate-900 mb-1">Sentence Transformers</div>
+                    <div class="text-xs text-slate-500">Semantic embeddings</div>
+                </div>
+                
+                <!-- Card 3 -->
+                <div class="bg-white border border-slate-200 rounded-xl p-5 hover:shadow-md transition">
+                    <div class="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center mb-3">
+                        <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                    </div>
+                    <div class="text-sm font-bold text-slate-900 mb-1">Custom ML Model</div>
+                    <div class="text-xs text-slate-500">Trained on 13K resumes</div>
+                </div>
+                
+                <!-- Card 4 -->
+                <div class="bg-white border border-slate-200 rounded-xl p-5 hover:shadow-md transition">
+                    <div class="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center mb-3">
+                        <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <div class="text-sm font-bold text-slate-900 mb-1">Flan-T5 LLM</div>
+                    <div class="text-xs text-slate-500">AI-guided rewriting</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works section -->
+        <section id="how-it-works" class="mt-24 md:mt-32">
+            <div class="text-center mb-12">
+                <div class="text-xs font-bold uppercase tracking-wider text-brand mb-3">The Process</div>
+                <h2 class="text-2xl md:text-3xl font-bold text-slate-900">How It Works</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto">
+                <!-- Step 1 -->
+                <div class="bg-white border border-slate-200 rounded-xl p-6 relative">
+                    <div class="text-5xl font-black text-blue-100 absolute top-4 right-6">01</div>
+                    <div class="relative">
+                        <h3 class="font-bold text-slate-900 mb-2">Upload Resume</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Drop your PDF, DOCX, or TXT resume. We support multiple formats.</p>
+                    </div>
+                </div>
+                
+                <!-- Step 2 -->
+                <div class="bg-white border border-slate-200 rounded-xl p-6 relative">
+                    <div class="text-5xl font-black text-blue-100 absolute top-4 right-6">02</div>
+                    <div class="relative">
+                        <h3 class="font-bold text-slate-900 mb-2">AI Analysis</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">Our pipeline runs 5 AI/ML stages: parsing, entity extraction, classification, ATS scoring, and matching.</p>
+                    </div>
+                </div>
+                
+                <!-- Step 3 -->
+                <div class="bg-white border border-slate-200 rounded-xl p-6 relative">
+                    <div class="text-5xl font-black text-blue-100 absolute top-4 right-6">03</div>
+                    <div class="relative">
+                        <h3 class="font-bold text-slate-900 mb-2">Get Results</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">See your ATS score, top job categories, real Malaysian job matches, and personalised improvement suggestions.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <!-- Footer -->
+    <footer class="container mx-auto px-6 py-12 mt-24 border-t border-slate-200">
+        <div class="text-center text-sm text-slate-500">
+            <p>Smart Resume Analyser · Sunway University FYP · 2026</p>
+            <p class="mt-1">Built with Python, Flask, spaCy, Sentence Transformers, and Tailwind CSS</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="js/upload.js"></script>
+</body>
+</html>
