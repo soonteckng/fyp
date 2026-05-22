@@ -1,0 +1,211 @@
+"""
+Stage 6: Flask API routes
+
+Wraps the ML pipeline as REST endpoints for the frontend to consume.
+
+Endpoints:
+- GET  /api/health         - Health check
+- POST /api/analyze        - Full resume analysis pipeline
+"""
+
+from ml.template_suggester import SuggestionEngine
+from ml.job_matcher import JobMatcher
+from ml.ats_scorer_hybrid import HybridATSScorer
+from ml.category_classifier import JobCategoryClassifier
+from ml.entity_extractor import ResumeEntityExtractor
+from parsers.resume_parser import ResumeParser
+import os
+import sys
+import time
+import uuid
+from pathlib import Path
+from typing import Dict
+
+from flask import Blueprint, request, jsonify
+from werkzeug.utils import secure_filename
+
+
+# Allow imports from parent backend folder
+BACKEND_DIR = Path(__file__).parent.parent
+sys.path.insert(0, str(BACKEND_DIR))
+
+
+# Create blueprint
+api_bp = Blueprint("api", __name__, url_prefix="/api")
+
+
+# Upload folder
+UPLOAD_DIR = BACKEND_DIR / "data" / "uploads"
+UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+ALLOWED_EXTENSIONS = {".pdf", ".docx", ".txt"}
+
+
+# === Global pipeline (loaded once at startup) ===
+# These get initialized lazily on first request to avoid blocking app startup
+_pipeline = {
+    "parser": None,
+    "entity_extractor": None,
+    "classifier": None,
+    "ats_scorer": None,
+    "job_matcher": None,
+    "suggester": None,
+    "loaded": False,
+}
+
+
+def _load_pipeline():
+    """Load all ML components. Called on first request."""
+    if _pipeline["loaded"]:
+        return
+
+    print("[API] Loading ML pipeline (first request, takes ~30s)...")
+    start = time.time()
+
+    _pipeline["parser"] = ResumeParser(verbose=False)
+    _pipeline["entity_extractor"] = ResumeEntityExtractor(verbose=False)
+    _pipeline["classifier"] = JobCategoryClassifier(verbose=False)
+    _pipeline["ats_scorer"] = HybridATSScorer(verbose=False)
+    _pipeline["job_matcher"] = JobMatcher(verbose=False)
+    _pipeline["suggester"] = SuggestionEngine(verbose=False)
+    _pipeline["loaded"] = True
+
+    elapsed = time.time() - start
+    print(f"[API] Pipeline loaded in {elapsed:.1f}s")
+
+
+def _allowed_file(filename: str) -> bool:
+    return Path(filename).suffix.lower() in ALLOWED_EXTENSIONS
+
+
+# === Endpoints ===
+
+@api_bp.route("/health", methods=["GET"])
+def health():
+    """Health check - confirms API is running."""
+    return jsonify({
+        "status": "ok",
+        "service": "Smart Resume Analyser API",
+        "pipeline_loaded": _pipeline["loaded"],
+    })
+
+
+@api_bp.route("/analyze", methods=["POST"])
+def analyze():
+    """
+    Full resume analysis pipeline.
+
+    Request: multipart/form-data with 'file' field containing the resume
+    Response: JSON with parsed entities, classification, ATS score, 
+              job matches, and improvement suggestions
+    """
+    # === Validate request ===
+    if "file" not in request.files:
+        return jsonify({"error": "No file uploaded"}), 400
+
+    file = request.files["file"]
+    if not file or not file.filename:
+        return jsonify({"error": "Empty filename"}), 400
+
+    if not _allowed_file(file.filename):
+        return jsonify({
+            "error": f"Unsupported file type. Allowed: {', '.join(ALLOWED_EXTENSIONS)}"
+        }), 400
+
+    # === Save uploaded file ===
+    safe_name = secure_filename(file.filename)
+    unique_id = uuid.uuid4().hex[:8]
+    saved_name = f"{unique_id}_{safe_name}"
+    saved_path = UPLOAD_DIR / saved_name
+    file.save(str(saved_path))
+
+    # === Load pipeline if not yet loaded ===
+    _load_pipeline()
+
+    try:
+        # === Stage 2: Parse ===
+        parsed = _pipeline["parser"].parse(str(saved_path))
+        if not parsed["success"]:
+            return jsonify({"error": f"Parse failed: {parsed.get('error')}"}), 500
+
+        text = parsed["text"]
+
+        # === Stage 3: Entity extraction ===
+        entities = _pipeline["entity_extractor"].extract(text)
+
+        # === Stage 4a: Category classification ===
+        predictions = _pipeline["classifier"].predict(text, top_k=3)
+        predicted_category = predictions[0]["category"] if predictions else None
+
+        # === Stage 4b: ATS scoring ===
+        ats_result = _pipeline["ats_scorer"].score(text)
+
+        # === Stage 4c: Job matching ===
+        match_result = _pipeline["job_matcher"].match(
+            text, location="Malaysia", top_k=10
+        )
+
+        # === Stage 5: Suggestions ===
+        suggestion_result = _pipeline["suggester"].generate(
+            ats_result, predicted_category=predicted_category
+        )
+
+        # === Assemble response ===
+        response = {
+            "success": True,
+            "file": {
+                "original_name": file.filename,
+                "size_bytes": saved_path.stat().st_size,
+            },
+            "stage2_parsing": {
+                "text_length": len(text),
+                "preview": text[:300] + "..." if len(text) > 300 else text,
+            },
+            "stage3_entities": {
+                "skills": entities.get("skills", []),
+                "persons": entities.get("persons", []),
+                "organizations": entities.get("organizations", []),
+                "locations": entities.get("locations", []),
+                "dates": entities.get("dates", []),
+                "contact": entities.get("contact", {}),
+            },
+            "stage4a_classification": {
+                "predicted_category": predicted_category,
+                "top_3": predictions,
+            },
+            "stage4b_ats": {
+                "score": ats_result["ats_score"],
+                "rule_score": ats_result.get("rule_score"),
+                "ml_score": ats_result.get("ml_score"),
+                "breakdown": ats_result["breakdown"],
+                "issues": ats_result["issues"],
+                "strengths": ats_result["strengths"],
+            },
+            "stage4c_jobs": {
+                "search_query": match_result["search_query"],
+                "total_fetched": match_result["total_jobs_fetched"],
+                "matches": match_result["top_matches"],
+            },
+            "stage5_suggestions": {
+                "total": suggestion_result["total_suggestions"],
+                "by_severity": suggestion_result["by_severity"],
+                "domain_used": suggestion_result["domain_used"],
+            },
+        }
+
+        return jsonify(response)
+
+    except Exception as e:
+        import traceback
+        traceback.print_exc()
+        return jsonify({
+            "error": "Analysis failed",
+            "details": str(e),
+        }), 500
+
+    finally:
+        # Clean up uploaded file (optional, comment out if you want to keep them)
+        try:
+            saved_path.unlink()
+        except Exception:
+            pass
