@@ -1,0 +1,200 @@
+"""
+JSearch API client for Malaysian job search.
+
+Features:
+- Loads API key from .env (never hardcoded)
+- File-based response caching (24-hour expiry) to respect rate limits
+- Provider abstraction pattern for future multi-provider support
+"""
+
+import json
+import os
+import time
+import hashlib
+from pathlib import Path
+from typing import List, Dict, Optional
+
+import requests
+from dotenv import load_dotenv
+
+
+# Load .env on import
+BASE_DIR = Path(__file__).parent.parent
+load_dotenv(BASE_DIR / ".env")
+
+
+class JSearchClient:
+    """Client for the JSearch API on RapidAPI."""
+
+    BASE_URL = "https://jsearch.p.rapidapi.com"
+    HOST = "jsearch.p.rapidapi.com"
+    CACHE_DIR = BASE_DIR / "data" / "cache" / "jsearch"
+    CACHE_TTL_SECONDS = 24 * 60 * 60  # 24 hours
+
+    def __init__(self, api_key: Optional[str] = None, use_cache: bool = True, verbose: bool = True):
+        self.api_key = api_key or os.getenv("RAPIDAPI_KEY")
+        self.use_cache = use_cache
+        self.verbose = verbose
+
+        if not self.api_key or self.api_key == "your_rapidapi_key_here":
+            raise ValueError(
+                "RAPIDAPI_KEY not found. Add it to backend/.env"
+            )
+
+        self.CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        self._log("JSearchClient ready.")
+
+    def search(
+        self,
+        query: str,
+        location: str = "Malaysia",
+        num_pages: int = 1,
+        date_posted: str = "month",
+    ) -> List[Dict]:
+        """
+        Search for jobs.
+
+        Args:
+            query: Job title or keywords (e.g., "Python Developer")
+            location: Country or city (e.g., "Malaysia", "Kuala Lumpur")
+            num_pages: 1 page = ~10 jobs (default 1)
+            date_posted: "all", "today", "3days", "week", "month"
+
+        Returns:
+            List of job dicts with keys: title, company, location, description,
+            url, employment_type, salary, posted_date.
+        """
+        # Build the actual search query (JSearch wants "{query} in {location}")
+        full_query = f"{query} in {location}" if location else query
+
+        # Check cache first
+        cache_key = self._cache_key(full_query, num_pages, date_posted)
+        cached = self._load_cache(cache_key)
+        if cached is not None:
+            self._log(f"Cache HIT for '{full_query}' ({len(cached)} jobs)")
+            return cached
+
+        # API call
+        self._log(f"Cache MISS - calling JSearch API for '{full_query}'...")
+        try:
+            response = requests.get(
+                f"{self.BASE_URL}/search",
+                headers={
+                    "X-RapidAPI-Key": self.api_key,
+                    "X-RapidAPI-Host": self.HOST,
+                },
+                params={
+                    "query": full_query,
+                    "page": "1",
+                    "num_pages": str(num_pages),
+                    "date_posted": date_posted,
+                },
+                timeout=30,
+            )
+            response.raise_for_status()
+        except requests.exceptions.RequestException as e:
+            self._log(f"API call FAILED: {e}")
+            return []
+
+        data = response.json()
+        if data.get("status") != "OK":
+            self._log(f"API returned non-OK status: {data.get('status')}")
+            return []
+
+        jobs = self._parse_jobs(data.get("data", []))
+        self._log(f"Fetched {len(jobs)} jobs.")
+
+        # Save to cache
+        self._save_cache(cache_key, jobs)
+
+        return jobs
+
+    def _parse_jobs(self, raw_jobs: List[Dict]) -> List[Dict]:
+        """Normalize JSearch's response into our internal format."""
+        parsed = []
+        for j in raw_jobs:
+            parsed.append({
+                "title": j.get("job_title", ""),
+                "company": j.get("employer_name", ""),
+                "location": self._format_location(j),
+                "description": j.get("job_description", ""),
+                "url": j.get("job_apply_link", ""),
+                "employment_type": j.get("job_employment_type", ""),
+                "salary": self._format_salary(j),
+                "posted_date": j.get("job_posted_at_datetime_utc", ""),
+                "is_remote": j.get("job_is_remote", False),
+                "source": "jsearch",
+            })
+        return parsed
+
+    def _format_location(self, job: Dict) -> str:
+        city = job.get("job_city") or ""
+        state = job.get("job_state") or ""
+        country = job.get("job_country") or ""
+        parts = [p for p in [city, state, country] if p]
+        return ", ".join(parts) if parts else "Not specified"
+
+    def _format_salary(self, job: Dict) -> str:
+        smin = job.get("job_min_salary")
+        smax = job.get("job_max_salary")
+        currency = job.get("job_salary_currency") or ""
+        period = job.get("job_salary_period") or ""
+        if smin and smax:
+            return f"{currency} {smin:.0f} - {smax:.0f} per {period}".strip()
+        if smin:
+            return f"{currency} {smin:.0f}+ per {period}".strip()
+        return "Not specified"
+
+    def _cache_key(self, query: str, num_pages: int, date_posted: str) -> str:
+        raw = f"{query}|{num_pages}|{date_posted}"
+        return hashlib.md5(raw.encode()).hexdigest()
+
+    def _cache_path(self, key: str) -> Path:
+        return self.CACHE_DIR / f"{key}.json"
+
+    def _load_cache(self, key: str) -> Optional[List[Dict]]:
+        if not self.use_cache:
+            return None
+        path = self._cache_path(key)
+        if not path.exists():
+            return None
+        if time.time() - path.stat().st_mtime > self.CACHE_TTL_SECONDS:
+            return None  # expired
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return None
+
+    def _save_cache(self, key: str, data: List[Dict]):
+        if not self.use_cache:
+            return
+        try:
+            with open(self._cache_path(key), "w", encoding="utf-8") as f:
+                json.dump(data, f, ensure_ascii=False, indent=2)
+        except Exception as e:
+            self._log(f"Cache save failed: {e}")
+
+    def _log(self, msg: str):
+        if self.verbose:
+            print(f"[JSearchClient] {msg}")
+
+
+# Quick test when run directly
+if __name__ == "__main__":
+    print("\n" + "=" * 60)
+    print("Testing JSearchClient")
+    print("=" * 60 + "\n")
+
+    client = JSearchClient(verbose=True)
+    jobs = client.search("Python Developer", "Kuala Lumpur, Malaysia", num_pages=1)
+
+    print(f"\nReturned {len(jobs)} jobs\n")
+    for i, job in enumerate(jobs[:5], 1):
+        print(f"{i}. {job['title']}")
+        print(f"   Company: {job['company']}")
+        print(f"   Location: {job['location']}")
+        print(f"   Type: {job['employment_type']}")
+        print(f"   Salary: {job['salary']}")
+        print(f"   URL: {job['url'][:80]}...")
+        print()

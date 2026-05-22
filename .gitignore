@@ -1,0 +1,77 @@
+# ===== Python =====
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+build/
+dist/
+
+# ===== Virtual environments =====
+venv/
+env/
+ENV/
+backend/venv/
+.venv/
+
+# ===== Environment variables (SECRETS!) =====
+.env
+backend/.env
+*.env.local
+.env.*.local
+
+# ===== ML model files (too large for git) =====
+*.pkl
+*.joblib
+*.h5
+*.bin
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+backend/models/*.pkl
+
+# ===== Cached data =====
+.cache/
+backend/data/cache/
+*.cache
+
+# ===== IDE =====
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== Logs =====
+*.log
+logs/
+
+# ===== Jupyter =====
+.ipynb_checkpoints/
+
+# ===== Personal data (resumes may contain PII) =====
+# Note: keep test_resume.txt, test_resume2.txt etc as they are anonymized
+# But block real personal resumes:
+backend/data/raw/*.pdf
+backend/data/raw/*.docx
+!backend/data/raw/test_*.txt
+
+# ===== Large datasets =====
+backend/data/labeled/resume_atlas.csv
+
+# ===== Temporary files =====
+tmp/
+temp/
+*.tmp
+
+# ===== Debug output files =====
+*_output.txt
+*_debug.txt
+*_test_output.*

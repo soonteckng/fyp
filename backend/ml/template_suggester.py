@@ -1,0 +1,459 @@
+"""
+Stage 5: Suggestion Engine
+
+Transforms ATS Scorer issues into structured, user-friendly suggestions
+with severity, fix advice, and concrete examples.
+
+Sources for advice templates:
+- Jobscan ATS Annual Report (2023)
+- Society for Human Resource Management Resume Best Practices (2022)
+- Harvard Business Review Resume Writing Standards (Smith, 2014)
+- LinkedIn Talent Insights Report
+- TopResume Resume Writing Guidelines
+"""
+
+import re
+from typing import List, Dict, Optional
+from pathlib import Path
+
+
+# Severity levels
+CRITICAL = "critical"
+IMPORTANT = "important"
+MINOR = "minor"
+
+
+# Domain-aware example bank
+# Each check has examples customized for different job categories
+DOMAIN_EXAMPLES = {
+    "action_verbs": {
+        "default": [
+            ("Was responsible for inventory management",
+             "Managed inventory operations, reducing stockouts by 30%"),
+            ("Helped with code reviews",
+             "Led code review process for team of 5 engineers"),
+            ("Worked on backend systems",
+             "Built and maintained backend microservices serving 1M+ daily requests"),
+        ],
+        "tech": [
+            ("Was responsible for the database",
+             "Optimized PostgreSQL database, reducing query times by 65%"),
+            ("Worked on a large project",
+             "Developed full-stack feature shipped to 50K users with 99.9% uptime"),
+        ],
+        "accounting": [
+            ("Was responsible for monthly reports",
+             "Prepared monthly financial reports for $5M portfolio with 100% audit compliance"),
+            ("Helped with reconciliation",
+             "Led account reconciliation process, identifying $200K in discrepancies"),
+        ],
+        "sales": [
+            ("Was responsible for client accounts",
+             "Managed portfolio of 30+ client accounts, growing revenue by $200K annually"),
+            ("Worked with the sales team",
+             "Closed 45+ deals worth $1.2M in annual contract value"),
+        ],
+    },
+    "quantification": {
+        "default": [
+            ("Improved system performance",
+             "Improved system performance by 40%, reducing average response time from 800ms to 480ms"),
+            ("Worked with a large dataset",
+             "Analyzed dataset of 500,000+ records, identifying 3 key business insights"),
+            ("Helped grow the team",
+             "Onboarded and trained 8 new team members, reducing time-to-productivity by 50%"),
+        ],
+        "tech": [
+            ("Built a web application",
+             "Built React/Flask web application serving 10,000+ daily active users"),
+            ("Reduced bugs",
+             "Reduced production bugs by 75% through implementation of automated testing pipeline"),
+        ],
+    },
+}
+
+
+# Map ATS issue patterns to suggestion templates
+SUGGESTION_TEMPLATES = {
+    "missing_contact": {
+        "severity": CRITICAL,
+        "title": "MISSING CONTACT INFORMATION",
+        "explanation": (
+            "ATS systems require parseable contact information to forward your resume "
+            "to recruiters. Missing contact info is a top cause of automated rejection."
+        ),
+        "fix_advice": (
+            "Add a clearly formatted contact section at the top of your resume containing: "
+            "email, phone number, and LinkedIn URL (optional: GitHub for technical roles)."
+        ),
+        "template": (
+            "Recommended format:\n"
+            "  Full Name\n"
+            "  email@domain.com  |  +60 12-345 6789  |  linkedin.com/in/yourname"
+        ),
+        "source": "Jobscan 2023 ATS Report - 23% of automated rejections",
+    },
+    "missing_sections": {
+        "severity": CRITICAL,
+        "title": "MISSING STANDARD SECTIONS",
+        "explanation": (
+            "ATS systems scan for standard section labels (Experience, Education, Skills) "
+            "to organize your information. Missing these labels causes parsing failures."
+        ),
+        "fix_advice": (
+            "Add clearly-labeled sections using standard names. Avoid creative alternatives "
+            "like 'My Journey' or 'What I Bring'. ATS systems look for exact keywords."
+        ),
+        "template": (
+            "Standard section names:\n"
+            "  EXPERIENCE  (or WORK EXPERIENCE, PROFESSIONAL EXPERIENCE)\n"
+            "  EDUCATION\n"
+            "  SKILLS  (or TECHNICAL SKILLS)\n"
+            "  CERTIFICATIONS\n"
+            "  ACHIEVEMENTS"
+        ),
+        "source": "Jobscan 2023 + SHRM Resume Best Practices",
+    },
+    "weak_action_verbs": {
+        "severity": IMPORTANT,
+        "title": "WEAK ACTION VERBS DETECTED",
+        "explanation": (
+            "Weak openers like 'responsible for', 'helped with', 'worked on' suggest passive "
+            "contribution. Recruiters and ATS systems favor strong action verbs that "
+            "demonstrate impact and ownership."
+        ),
+        "fix_advice": (
+            "Replace passive openers with strong action verbs: Led, Managed, Built, "
+            "Designed, Optimized, Spearheaded, Delivered, Implemented, Achieved, Streamlined."
+        ),
+        "source": "Harvard Business Review (Smith, 2014)",
+    },
+    "missing_quantification": {
+        "severity": IMPORTANT,
+        "title": "NO QUANTIFIABLE ACHIEVEMENTS",
+        "explanation": (
+            "Recruiters spend ~11 seconds scanning each resume. Numbers and percentages "
+            "stand out and demonstrate concrete impact. Resumes without metrics get "
+            "40% less recruiter engagement."
+        ),
+        "fix_advice": (
+            "Add specific numbers, percentages, dollar amounts, or counts to your bullet "
+            "points. Even rough estimates are better than nothing."
+        ),
+        "source": "LinkedIn Talent Insights Report",
+    },
+    "length_too_short": {
+        "severity": IMPORTANT,
+        "title": "RESUME TOO SHORT",
+        "explanation": (
+            "Resumes under 300 words appear underdeveloped. Optimal length is 400-800 words "
+            "for entry-to-mid level positions."
+        ),
+        "fix_advice": (
+            "Expand sections that lack detail:\n"
+            "  • Add 3-5 bullet points per work experience\n"
+            "  • Include projects, certifications, achievements\n"
+            "  • Detail your technical skills with specific tools/frameworks"
+        ),
+        "source": "Society for Human Resource Management (SHRM) 2022",
+    },
+    "length_too_long": {
+        "severity": MINOR,
+        "title": "RESUME TOO LONG",
+        "explanation": (
+            "Resumes over 800 words risk losing recruiter attention. Optimal length is "
+            "400-800 words for most positions."
+        ),
+        "fix_advice": (
+            "Trim by:\n"
+            "  • Removing old positions (over 10 years ago)\n"
+            "  • Cutting generic bullet points without metrics\n"
+            "  • Removing personal interests unless relevant"
+        ),
+        "source": "Society for Human Resource Management (SHRM) 2022",
+    },
+    "unprofessional_email": {
+        "severity": MINOR,
+        "title": "EMAIL APPEARS UNPROFESSIONAL",
+        "explanation": (
+            "Emails containing numbers, nicknames, or playful words can appear "
+            "unprofessional to recruiters and may signal less attention to detail."
+        ),
+        "fix_advice": (
+            "Create a professional email using firstname.lastname format. "
+            "Free options: Gmail, Outlook."
+        ),
+        "template": (
+            "Preferred formats:\n"
+            "  firstname.lastname@gmail.com\n"
+            "  firstname.lastname@outlook.com\n"
+            "  flastname@gmail.com (if name is taken)"
+        ),
+        "source": "TopResume 2023 Guidelines",
+    },
+    "mixed_dates": {
+        "severity": MINOR,
+        "title": "INCONSISTENT DATE FORMATS",
+        "explanation": (
+            "Mixed date formats confuse ATS parsers and look inconsistent to readers. "
+            "Some ATS systems reject resumes with parseable dates."
+        ),
+        "fix_advice": (
+            "Pick ONE date format and use it everywhere. Recommended: 'Mmm YYYY' format."
+        ),
+        "template": (
+            "Recommended: Jan 2022 - Present\n"
+            "Also acceptable: 01/2022 - Present\n"
+            "Avoid mixing: 'Jan 2022 - 12/2023' (inconsistent)"
+        ),
+        "source": "Workday ATS Documentation",
+    },
+    "too_many_buzzwords": {
+        "severity": MINOR,
+        "title": "OVERUSED BUZZWORDS",
+        "explanation": (
+            "Words like 'synergy', 'go-getter', 'team player', 'hard worker' are so common "
+            "they've lost meaning. LinkedIn publishes these as the most overused terms annually."
+        ),
+        "fix_advice": (
+            "Replace generic buzzwords with concrete demonstrations of those traits through "
+            "specific accomplishments."
+        ),
+        "template": (
+            "Instead of: 'team player with strong communication skills'\n"
+            "Try: 'Collaborated with cross-functional teams of 8+ to deliver 4 product launches'\n\n"
+            "Instead of: 'results-oriented hard worker'\n"
+            "Try: 'Exceeded quarterly targets by 25% for 3 consecutive quarters'"
+        ),
+        "source": "LinkedIn Annual Most Overused Buzzwords Report",
+    },
+    "weak_education": {
+        "severity": IMPORTANT,
+        "title": "EDUCATION SECTION LACKS DETAIL",
+        "explanation": (
+            "ATS systems and recruiters look for: degree type, institution, graduation year, "
+            "and (for fresh grads) GPA if 3.5+."
+        ),
+        "fix_advice": (
+            "Include all 4 elements: degree, institution, year, GPA (if strong)."
+        ),
+        "template": (
+            "Recommended format:\n"
+            "  Bachelor of Science in Computer Science | Sunway University | 2026\n"
+            "  CGPA: 3.75 / 4.00  |  Dean's List 2024, 2025"
+        ),
+        "source": "SHRM Resume Best Practices 2022",
+    },
+    "weak_skills": {
+        "severity": IMPORTANT,
+        "title": "SKILLS SECTION TOO SPARSE",
+        "explanation": (
+            "The Skills section drives ATS keyword matching. A weak skills section means "
+            "your resume won't match job descriptions for relevant roles."
+        ),
+        "fix_advice": (
+            "Categorize and list specific tools, languages, and frameworks you know."
+        ),
+        "template": (
+            "Recommended format:\n"
+            "  Programming: Python, Java, JavaScript, SQL\n"
+            "  Frameworks: React, Flask, Spring Boot\n"
+            "  Tools: Git, Docker, AWS, Postman\n"
+            "  Soft Skills: Communication, Teamwork, Problem Solving"
+        ),
+        "source": "Jobscan 2023 - ATS Keyword Matching",
+    },
+}
+
+
+def _detect_domain(predicted_category: Optional[str]) -> str:
+    """Classify predicted category into a broad domain for example selection."""
+    if not predicted_category:
+        return "default"
+    cat = predicted_category.lower()
+    if any(w in cat for w in ["developer", "engineer", "data", "devops", "blockchain", "testing"]):
+        return "tech"
+    if any(w in cat for w in ["accountant", "finance", "banking", "audit"]):
+        return "accounting"
+    if any(w in cat for w in ["sales", "marketing", "public relations"]):
+        return "sales"
+    return "default"
+
+
+def _get_examples(check_name: str, domain: str) -> List:
+    """Get domain-appropriate examples for a check."""
+    if check_name not in DOMAIN_EXAMPLES:
+        return []
+    pool = DOMAIN_EXAMPLES[check_name]
+    return pool.get(domain, pool.get("default", []))
+
+
+def _classify_issue(issue_text: str) -> Optional[str]:
+    """Map a raw issue text from ATSScorer into a template key."""
+    issue_lower = issue_text.lower()
+
+    if "missing contact info" in issue_lower:
+        return "missing_contact"
+    if "missing sections" in issue_lower:
+        return "missing_sections"
+    if "weak openers" in issue_lower or "limited action verb" in issue_lower:
+        return "weak_action_verbs"
+    if "quantif" in issue_lower or "metric" in issue_lower:
+        return "missing_quantification"
+    if "too short" in issue_lower:
+        return "length_too_short"
+    if "too long" in issue_lower:
+        return "length_too_long"
+    if "unprofessional" in issue_lower or "email" in issue_lower:
+        return "unprofessional_email"
+    if "date format" in issue_lower or "mixed date" in issue_lower or "inconsistent date" in issue_lower:
+        return "mixed_dates"
+    if "buzzword" in issue_lower:
+        return "too_many_buzzwords"
+    if "education" in issue_lower:
+        return "weak_education"
+    if "skills section" in issue_lower:
+        return "weak_skills"
+    return None
+
+
+class SuggestionEngine:
+    """Generate user-facing suggestions from ATS Scorer issues."""
+
+    SEVERITY_ORDER = {CRITICAL: 0, IMPORTANT: 1, MINOR: 2}
+
+    def __init__(self, verbose: bool = False):
+        self.verbose = verbose
+
+    def generate(self, ats_result: Dict, predicted_category: Optional[str] = None) -> Dict:
+        """
+        Generate suggestions from ATS Scorer output.
+
+        Args:
+            ats_result: dict from ATSScorer.score() containing 'issues' and 'breakdown'
+            predicted_category: optional category from Stage 4a for domain-aware examples
+
+        Returns:
+            {
+                "total_suggestions": int,
+                "by_severity": {"critical": [..], "important": [..], "minor": [..]},
+                "suggestions": [structured suggestion dicts, sorted by severity]
+            }
+        """
+        domain = _detect_domain(predicted_category)
+        suggestions = []
+        seen_keys = set()
+
+        for issue_text in ats_result.get("issues", []):
+            template_key = _classify_issue(issue_text)
+            if not template_key or template_key in seen_keys:
+                continue
+            seen_keys.add(template_key)
+
+            template = SUGGESTION_TEMPLATES[template_key]
+            examples = _get_examples(template_key, domain)
+
+            suggestion = {
+                "id": template_key,
+                "severity": template["severity"],
+                "title": template["title"],
+                "issue_detected": issue_text,
+                "explanation": template["explanation"],
+                "fix_advice": template["fix_advice"],
+                "template": template.get("template"),
+                "examples": [{"before": b, "after": a} for b, a in examples],
+                "source": template["source"],
+            }
+            suggestions.append(suggestion)
+
+        # Sort by severity
+        suggestions.sort(key=lambda s: self.SEVERITY_ORDER[s["severity"]])
+
+        by_severity = {CRITICAL: [], IMPORTANT: [], MINOR: []}
+        for s in suggestions:
+            by_severity[s["severity"]].append(s)
+
+        return {
+            "total_suggestions": len(suggestions),
+            "by_severity": {
+                "critical": by_severity[CRITICAL],
+                "important": by_severity[IMPORTANT],
+                "minor": by_severity[MINOR],
+            },
+            "suggestions": suggestions,
+            "domain_used": domain,
+        }
+
+
+# === Test harness ===
+if __name__ == "__main__":
+    import sys
+    import io
+    # Force UTF-8 output on Windows
+    if sys.stdout.encoding != 'utf-8':
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+
+    sys.path.insert(0, str(Path(__file__).parent.parent))
+    from parsers.resume_parser import ResumeParser
+    from ml.ats_scorer import ATSScorer
+
+    test_file = sys.argv[1] if len(sys.argv) > 1 else "../data/raw/test_resume2.txt"
+
+    print(f"\n{'=' * 60}")
+    print(f"Suggestion Engine Test: {test_file}")
+    print(f"{'=' * 60}\n")
+
+    parser = ResumeParser(verbose=False)
+    parsed = parser.parse(test_file)
+    if not parsed["success"]:
+        print(f"Parse failed: {parsed.get('error')}")
+        sys.exit(1)
+
+    # Get ATS issues
+    scorer = ATSScorer(verbose=False)
+    ats_result = scorer.score(parsed["text"])
+    print(f"ATS Score: {ats_result['ats_score']}/100\n")
+
+    # Get predicted category for domain-aware suggestions if classifier is available
+    predicted = None
+    try:
+        from ml.category_classifier import JobCategoryClassifier
+        classifier = JobCategoryClassifier(verbose=False)
+        predictions = classifier.predict(parsed["text"], top_k=1)
+        predicted = predictions[0]["category"] if predictions else None
+    except Exception as e:
+        print(f"Warning: category classifier unavailable ({e}). Using default suggestion domain.\n")
+
+    print(f"Predicted category: {predicted}\n")
+
+    # Generate suggestions
+    engine = SuggestionEngine(verbose=False)
+    result = engine.generate(ats_result, predicted_category=predicted)
+
+    print(f"{'=' * 60}")
+    print(f"GENERATED {result['total_suggestions']} SUGGESTIONS  (domain: {result['domain_used']})")
+    print(f"{'=' * 60}\n")
+
+    severity_emoji = {"critical": "🔴", "important": "🟡", "minor": "🟢"}
+
+    for sev in ["critical", "important", "minor"]:
+        items = result["by_severity"][sev]
+        if not items:
+            continue
+        print(f"\n{severity_emoji[sev]} {sev.upper()} ({len(items)})\n")
+        for i, sug in enumerate(items, start=1):
+            print(f"  {i}. {sug['title']}")
+            print(f"     Detected: {sug['issue_detected']}")
+            print(f"     Why: {sug['explanation']}")
+            print(f"     Fix: {sug['fix_advice']}")
+            if sug.get("template"):
+                print(f"     Template:")
+                for line in sug["template"].split("\n"):
+                    print(f"       {line}")
+            if sug["examples"]:
+                print(f"     Examples:")
+                for ex in sug["examples"][:2]:
+                    print(f"       BEFORE: {ex['before']}")
+                    print(f"       AFTER:  {ex['after']}")
+            print(f"     Source: {sug['source']}")
+            print()

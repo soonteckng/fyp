@@ -1,0 +1,1383 @@
+# Combined skills database
+# Sources: pyresparser (1249), Malaysian (91), custom (46)
+# Total unique: 1379
+
+.net
+access
+access database
+account management
+accounting
+accounts payable
+accounts receivable
+acquisition
+acquisitions
+active directory
+ad words
+administration
+administrative support
+admissions
+adobe
+adobe creative suite
+Adobe XD
+advertising
+affiliate
+agile
+ai
+ajenti
+algorithms
+alipay
+alliances
+altair
+anaconda
+analysis
+analytical
+analytical skills
+analytics
+analyze
+analyze data
+analyzing data
+android
+annoy
+annual budget
+ansible
+Apache Airflow
+apache-libcloud
+apex
+api
+apis
+apistar
+application support
+apscheduler
+apsw
+APU
+architecture
+architectures
+arrow
+as-is analysis
+asciimatics
+Asia Pacific University
+asp
+assembly
+asset management
+astropy
+asyncio
+audio
+audiolazy
+audioread
+audit
+auditing
+authomatic
+auto cad
+autobahnpython
+autocad
+automated billing
+automation
+aviation
+awesome-django
+awesome-flask
+awesome-pyramid
+awesome-slugify
+awesome-sphinxdoc
+awesome-sqlalchemy
+aws
+aws-cli
+babel
+Bachelor of Business Administration
+Bachelor of Computer Science
+Bachelor of Engineering
+Bachelor of Information Technology
+Bachelor of Science
+Bahasa Inggeris
+Bahasa Malaysia
+Bahasa Melayu
+bandersnatch
+bank reconciliation
+banking
+bashplotlib
+bcbio-nextgen
+bccb
+beaker
+beautifulsoup
+beets
+benchmark
+benchmarking
+BERT
+beverage
+big data
+billing
+biology
+biopython
+bitbake
+bjoern
+blaze
+bleach
+bokeh
+boto3
+bottle
+bpython
+brand
+branding
+broadcast
+budget
+budget management
+budgeting
+build relationships
+buildout
+business analysis
+business cases
+business continuity
+business development
+business intelligence
+business issues
+business management
+business object
+business planning
+business plans
+business process
+business process re-engineering
+business stakeholders
+business strategy
+business systems
+c#
+c++
+cactus
+cad
+caffe
+calculus
+call center
+caniusepython3
+Cantonese
+Canva
+carteblanche
+cartridge
+case management
+cash flow
+cassandra-python-driver
+cclib
+celery
+cement
+cerberus
+certification
+cfa
+cffi
+CGPA
+change management
+chardet
+chemicals
+chemistry
+cherrypy
+chronyk
+circuits
+cisco
+click
+client relationships
+client service
+client services
+cliff
+clint
+clojure
+cloud
+cloud management
+cloud-init
+clpython
+cms
+co-op
+coaching
+coala
+cocos2d
+code2flow
+coding
+cola
+colander
+colorama
+commissioning
+communication
+complex projects
+compliance
+computer applications
+computer science
+computer software
+conda
+config
+configobj
+configparser
+Confluence
+construction
+consulting
+consulting experience
+consulting services
+content
+continuous improvement
+contract management
+contracts
+controls
+conversion
+cookiecutter
+corel draw
+cornice
+correspondence
+cost effective
+cost reduction
+counsel
+cpg
+cpr
+cpython
+crm
+cross functional
+cross-functional team
+crossbar
+cryptography
+css
+cssutils
+csvkit
+ctypes
+cuisine
+curdling
+curses
+Curtin University Malaysia
+customer experience
+customer facing
+customer management
+customer requirements
+customer service
+customer-facing
+Cypress
+cython
+cytoolz
+c�(programming language)
+d (programming language)
+daily operations
+dask
+data analysis
+data analytics
+data center
+data collection
+data entry
+data management
+data quality
+database
+Databricks
+datasets
+dateutil
+db2
+dbt
+Dean's List
+debugging
+defining solutions and scope
+deform
+dejavu
+delegator.py subprocesses for
+delorean
+demiurge
+deposits
+design
+desktop support
+development activities
+devpi
+dh-virtualenv
+dhcp
+diesel
+difflib
+digital marketing
+digital media
+Diploma in Accounting
+Diploma in Business
+Diploma in Computer Science
+Diploma in Engineering
+Diploma in Information Technology
+diskcache
+distribution
+django
+django-activity-stream
+django-allauth
+django-bootstrap3
+django-cache-machine
+django-cacheops
+django-cms
+django-compressor
+django-countries
+django-crispy-forms
+django-elastic-transcoder
+django-guardian
+django-haystack
+django-oauth-toolkit
+django-oscar
+django-pipeline
+django-remote-forms
+django-rest-framework
+django-rules
+django-schedule
+django-shop
+django-simple-captcha
+django-simple-spam-blocker
+django-socketio
+django-storages
+django-suit
+django-taggit
+django-tastypie
+django-viewlet
+django-wordpress
+django-xadmin
+djedi-cms
+dns
+docker
+docopt
+documentation
+dogpile.cache
+doit
+doitlive
+doublex
+drafting
+driving record
+due diligence
+dynamic environment
+e-commerce
+ecommerce
+economics
+editing
+editorial
+elasticsearch-dsl-py
+elasticsearch-py
+electrical
+electrical engineering
+electronics
+eliot
+elpy
+emacs
+email
+emea
+employee engagement
+employee relations
+enaml
+end user
+engagement
+engineering
+english
+enterprise resource planning
+envelopes
+erp
+errbot
+esengine
+etl
+eve
+event planning
+eventlet
+excel
+expense tracking
+expenses
+experimental
+experiments
+external partners
+eyed3
+fabric
+fabrication
+fabtools
+facebook
+facebook-sdk
+facepy
+factory_boy
+fake2db
+faker
+falcon
+fanstatic
+fapws3
+FastAPI
+fastfm
+fda
+feedparser
+feincms
+field sales
+Figma
+fileconveyor
+filing
+finance
+financial analysis
+financial analysis/modeling
+financial controls
+financial management
+financial models
+financial performance
+financial reporting
+financial reports
+financial statements
+financing
+fitness
+flake8
+Flan-T5
+flanker
+flask
+flask-admin
+flask-api
+flask-api-utils
+flask-assets
+flask-oauthlib
+flask-restful
+flask-restless
+flex
+flexx
+flower
+fn.py
+forecasting
+forecasts
+forex-python
+Foundation in Arts
+Foundation in Business
+Foundation in Computing
+Foundation in Engineering
+Foundation in Science
+freezegun
+french
+front-end
+ftfy
+fulfillment
+funcy
+fundraising
+furl
+future state assessment
+fuzzywuzzy
+gaap
+gap analysis
+general ledger
+genshi
+gensim
+geodjango
+geoip
+geojson
+geopy
+german
+gevent
+ggplot
+ghostwriting
+gis
+github
+GitHub Actions
+GitLab CI
+gmail
+gooey
+google drive
+google-api-python-client
+governance
+GPA
+GPT
+grab
+graphic design
+GraphQL
+grappelli
+green
+grequests
+grumpy
+gspread
+gunicorn
+gunnery
+hadoop
+Hainanese
+Hakka
+happybase
+hardware
+hashids
+haul
+hbase
+health
+healthcare
+HELP Academy
+help desk
+HELP University
+Heriot-Watt University Malaysia
+hermescache
+higher education
+hive
+hmap
+Hokkien
+honcho
+hospital
+hospitality
+hotel
+hotels
+howdoi
+hp alm
+hris
+html
+html2text
+html5
+html5lib
+httmock
+httpie
+httplib2
+httpretty
+huey
+hug
+Hugging Face
+human resource
+human resources
+hyde
+hypothesis
+ibm
+id3reader
+IIUM
+illustrator
+imbox
+imghdr
+imgseek
+immigration
+implicit
+improvement
+in-store
+inbox.py
+indesign
+industry experience
+industry trends
+information management
+information security
+information system
+information technology
+ino
+Insomnia
+installation
+instructional design
+instrumentation
+interactive
+internal audit
+internal communications
+internal controls
+internal customers
+internal stakeholders
+international
+International Islamic University Malaysia
+INTI College
+INTI International University
+intranet
+inventory
+inventory controls
+inventory management
+investigate
+investigation
+investigations
+invoices
+invoicing
+ios
+ipdb
+iphone
+ironpython
+iso
+it infrastructure
+itil
+jad
+java
+javascript
+JAX
+jedi-vim
+jieba
+jinja-assets-compressor
+jinja2
+jira
+joblib
+johnny-cache
+jose
+journal entries
+journalism
+js
+json
+jsonschema
+jsp
+jupyter
+jython
+kaban
+KDU University College
+keras
+key performance indicators
+keyboard
+kivy
+Kolej Tuanku Ja'afar
+kotti
+kpi
+kpis
+KYUEM
+lamson
+lan
+LangChain
+langid.py
+lassie
+law enforcement
+leadership development
+lean
+legal
+lektor
+levenshtein
+libffm
+licensing
+liclipse
+life cycle
+lifecycle
+lightfm
+lighting
+line_profiler
+Linear
+linux
+litigation
+localshop
+locust
+logbook
+logging
+logistics
+Looker
+luigi
+lxml
+m3u8
+machine learning
+magic
+mako
+mamba
+manage projects
+management consulting
+management experience
+Mandarin
+mango db
+markdown
+market research
+marketing
+marketing materials
+marketing plans
+marketing programs
+marketing strategy
+markupsafe
+marmir
+marrow
+marshmallow
+math
+mathematics
+matlab
+matplotlib
+Matrikulasi
+matrix
+MCKL
+mechanical engineering
+mechanicalsoup
+media relations
+medical device
+meinheld
+memory_profiler
+merchandising
+merchant
+Methodist College Kuala Lumpur
+metrics
+mezzanine
+micawber
+micropython
+microsoft excel
+microsoft office
+microsoft office suite
+microsoft powerpoint
+microsoft sharepoint
+microsoft sql
+microsoft visio
+microsoft word
+migration
+mimesis
+mimetypes
+mingus
+mininet
+mining
+mis
+mistune
+mixer
+mkdocs
+MMU
+mobile
+mock
+model_mommy
+modeling
+modoboa
+moment
+Monash University Malaysia
+money
+MongoDB Atlas
+mortgage
+mouse
+moviepy
+mrjob
+mrq
+ms excel
+ms project
+Multimedia University
+multiprocessing
+mvp
+mxnet
+mycli
+mypy
+mysql
+mysql-python
+mysqlclient
+napalm
+negotiation
+netius
+Netlify
+network automation
+network configuration
+network design
+networking
+networkx
+neupy
+newspaper
+Next.js
+nikola
+nipy
+nltk
+non-profit
+nose
+nose2
+nosql
+Notion
+Nottingham University Malaysia
+nude.py
+nuitka
+numba
+numpy
+nupic
+Nuxt.js
+nylas
+oauthlib
+objective-c
+obspy
+octave
+office software
+on-boarding
+on-call
+open source
+OpenAI API
+opencv
+opengraph
+openpyxl
+openserver
+openstack
+operating systems
+operational excellence
+operations
+operations management
+opps
+oracle
+Oracle APEX
+orange
+orator
+ordering
+os
+oursql
+outreach
+outsourcing
+pagan
+panda3d
+pandas
+pangu.py
+paramiko
+parser
+partnership
+partnerships
+passlib
+paste
+path.py
+pathlib
+pathpicker
+pattern
+pay per click
+payments
+payroll
+pdb++
+pdf
+pdfminer
+pdoc
+peachpy
+peewee
+pelican
+pendulum
+peoplesoft
+percol
+performance improvement
+performance metrics
+perl
+pexpect
+pgcli
+pharmaceutical
+pharmacy
+phone calls
+phonenumbers
+photography
+photoshop
+php
+physical security
+physics
+pickledb
+pillow
+pingo
+pip
+pip-tools
+pipelinedb
+pipenv
+pivot
+pivot tables
+pl/sql
+plan
+planning and enacting cash-flows
+platformio
+Playwright
+plone
+ply
+plyvel
+pmp
+PMR
+policies
+polyglot
+ponyorm
+portfolio management
+portia
+positioning
+postgresql
+Postman
+Power BI
+powerpoint
+pox
+pr
+predictive analytics
+presentation
+presentations
+Prisma
+process
+process development
+process improvement
+process improvements
+procurement
+product design
+product development
+product knowledge
+product launch
+product line
+product management
+product marketing
+product owner
+product quality
+profig
+profiling
+program development
+program management
+programming
+project delivery
+project management
+project management skills
+project plan
+project planning
+proposal
+prospecting
+protocols
+prototype
+prototyping
+psutil
+psychology
+psycopg2
+PT3
+ptpython
+ptvs
+public health
+public policy
+public relations
+publishing
+pudb
+pulsar
+Punjabi
+purchase orders
+purchasing
+purl
+py2app
+py2exe
+py2neo
+pyaudioanalysis
+pyautogui
+pybarcode
+pybuilder
+pycallgraph
+pycassa
+pycco
+pycharm
+pycuda
+pydal
+pydub
+pydy
+pyechonest
+pyenv
+pyexcel
+pyfiglet
+pygal
+pygame
+pygeoip
+pyglet
+pygments
+pygobject
+pygram
+pygraphviz
+pyicu
+pyinstaller
+pyjion
+pyjwt
+pylama
+pylibmc
+pylint
+pymc
+pymongo
+pymssql
+pymysql
+pynacl
+pynsist
+pyocr
+pyogre
+pyopengl
+pyparsing
+pypattyrn
+pypdf2
+pypinyin
+pypy
+pyqt
+pyqtgraph
+pyquery
+pyramid
+pyretic
+pyro
+pysdl2
+pysec
+pyshorteners
+pyside
+pysolr
+pyspark
+pyspider
+pyston
+pytesseract
+pytest
+python
+python(x
+python-currencies
+python-decouple
+python-docx
+python-fire
+python-future
+python-goose
+python-jws
+python-jwt
+python-lambda
+python-magic
+python-markdown
+python-mode
+python-modernize
+python-nameparser
+python-oauth2
+python-patterns
+python-prompt-toolkit
+python-qrcode
+python-readability
+python-slugify
+python-social-auth
+python-sql
+python-user-agents
+pythonlibs
+pythonnet
+pytime
+pytorch
+PyTorch Lightning
+pytz
+pyuserinput
+pywebview
+pywin32
+pyyaml
+pyzmq
+quads
+quality assurance
+quality control
+quality management
+quality standards
+queries
+quickbooks
+quicken
+quokka
+r (programming language)
+radar
+rauth
+raw materials
+rdkit
+real estate
+real-time
+receivables
+reconcile
+reconciliation
+recruit
+recruiting
+recruitment
+redhat
+Redis
+redis-py
+regulations
+regulatory
+regulatory compliance
+regulatory requirements
+relationship building
+relationship management
+relatorio
+remote-pdb
+renpy
+repairs
+report preparation
+reporting
+reportlab
+reports
+requests
+research
+research projects
+researching
+resource management
+responses
+rest
+restless
+retail
+retention
+revenue growth
+rfp
+rfps
+ripozo
+risk assessment
+risk assessments
+risk management
+robobrowser
+robot
+rocket
+role change
+root cause
+routing
+rq
+ruby
+ruby on rails
+s3cmd
+s4cmd
+saas
+safety
+sales
+sales experience
+sales goals
+sales management
+sales operations
+salesforce
+saltstack
+sanction
+sandman
+sanic
+sanitize
+sap
+sarge
+sas
+saws
+scala
+scapy
+schedule
+schedules
+scheduling
+schematics
+sci
+scikit-image
+scikit-learn
+scikit-video
+scipy
+scons
+scrapy
+scripting
+scrum
+sdlc
+sdx
+seaborn
+security
+security clearance
+SEGi University
+segmentation
+selenium
+Sentence Transformers
+sentry
+seo
+servers
+service delivery
+sh
+sharepoint
+shell
+shoop
+short_url
+shortuuid
+Sijil Pelajaran Malaysia
+Sijil Tinggi Agama Malaysia
+Sijil Tinggi Persekolahan Malaysia
+simplecv
+simplejsonrpcserver
+simpleq
+simplexmlrpcserver
+simpy
+six
+six sigma
+sixpack
+sketch
+slugify
+small business
+Snowflake
+snownlp
+soap
+social media
+software development life cycle
+software engineering
+software installation
+solaris
+solicitation
+solidworks
+solrpy
+solution architecture
+sops
+sortedcontainers
+sourcing
+spacy
+spanish
+spark
+specifications
+spelling
+sphinx
+spiff
+splinter
+SPM
+sports
+spreadsheets
+spyder
+sql
+sql server
+sqlalchemy
+sqlparse
+stackless
+staffing
+stakeholder management
+standard operating procedures
+standardization
+start-up
+startup
+statistical analysis
+statistics
+statsmodels
+status reports
+STPM
+strategic direction
+strategic initiatives
+strategic plans
+strategy
+stream-framework
+Streamlit
+streamparse
+strong analytical skills
+sublime
+sublimejedi
+sumy
+Sunway College
+Sunway University
+Supabase
+supervising
+supervisor
+supervisory experience
+supply chain
+supply chain management
+support services
+surprise
+SvelteKit
+swift
+swig
+swot analysis
+sympy
+system
+system administration
+tableau
+tablets
+tablib
+Tailwind CSS
+talent acquisition
+talent management
+talkbox
+Tamil
+TAR UC
+taskflow
+tax
+Taylor's College
+Taylor's University
+tci/ip
+teaching
+tech support
+technical
+technical issues
+technical knowledge
+technical skills
+telecom
+telephus
+tensorflow
+tensorrec
+Teochew
+test case
+test cases
+test plans
+testing
+textblob
+textract
+tfs
+theano
+thefuck
+therapeutic
+threading
+thumbor
+time management
+timeside
+tinkerer
+tinydb
+tinytag
+tkinter
+toga
+tomorrow
+toolz
+tornado
+tox
+trade shows
+training
+transactions
+Transformers
+transport
+transportation
+travel
+travel arrangements
+treq
+troubleshooting
+try
+Tunku Abdul Rahman University College
+turbogears
+tv
+twisted
+twitter
+twython
+txpostgres
+txredis
+txzmq
+TypeScript
+ubuntu
+UCSI University
+UEC
+ui
+UiTM
+UKM
+UM
+UMS
+underwriting
+unicode-slugify
+unidecode
+UNIMAS
+uniout
+unipath
+United Examinations Certificate
+unittest
+Universiti Islam Antarabangsa Malaysia
+Universiti Kebangsaan Malaysia
+Universiti Malaya
+Universiti Malaysia Sabah
+Universiti Malaysia Sarawak
+Universiti Pendidikan Sultan Idris
+Universiti Putra Malaysia
+Universiti Sains Malaysia
+Universiti Teknikal Malaysia Melaka
+Universiti Teknologi Malaysia
+Universiti Teknologi MARA
+Universiti Tun Hussein Onn Malaysia
+Universiti Tunku Abdul Rahman
+unix
+unoconv
+unp
+untangle
+updates
+UPM
+UPSI
+urllib3
+urwid
+usability
+user experience
+user stories
+USM
+UTAR
+UTeM
+UTHM
+UTM
+uvloop
+uwsgi
+ux
+valid drivers license
+valideer
+value proposition
+variances
+vb script
+vcr.py
+vendor management
+vendors
+venv
+Vercel
+video
+vim
+virtualenv
+virtualenvwrapper
+virtualized networks
+visio
+vispy
+visual
+vlookups
+vmware
+voluptuous
+vowpal_porpoise
+vprof
+vue.js
+wagtail
+waitress
+wan/lan
+wand
+warehouse
+watchdog
+wdb
+weasyprint
+web services
+web2py
+webargs
+webassets
+website
+websocket-for-python
+werkzeug
+wheel
+when.py
+whoosh
+widgy
+wifi
+windows
+winpython
+wireframing
+wooey
+word
+wordpress
+workflow
+workflows
+writing
+wsgi-compatible
+wtforms
+wxpython
+xgboost
+xlsxwriter
+xlwings
+xlwt / xlrd
+xml
+xmldataset
+xmltodict
+xpinyin
+y)
+yagmail
+yaml
+yoast
+you-get
+youcompleteme
+youtube-dl
+zappa
+zerorpc
+zipline
+zodb
+zookeeper

@@ -1,0 +1,91 @@
+SPM
+Sijil Pelajaran Malaysia
+STPM
+Sijil Tinggi Persekolahan Malaysia
+UEC
+United Examinations Certificate
+PMR
+PT3
+Sijil Tinggi Agama Malaysia
+Matrikulasi
+Foundation in Science
+Foundation in Computing
+Foundation in Business
+Foundation in Arts
+Foundation in Engineering
+Diploma in Information Technology
+Diploma in Computer Science
+Diploma in Business
+Diploma in Engineering
+Diploma in Accounting
+Bachelor of Science
+Bachelor of Engineering
+Bachelor of Business Administration
+Bachelor of Computer Science
+Bachelor of Information Technology
+CGPA
+GPA
+Dean's List
+Bahasa Malaysia
+Bahasa Melayu
+Bahasa Inggeris
+Mandarin
+Cantonese
+Hokkien
+Hakka
+Hainanese
+Teochew
+Tamil
+Punjabi
+Sunway University
+Sunway College
+Taylor's University
+Taylor's College
+Monash University Malaysia
+HELP University
+HELP Academy
+INTI International University
+INTI College
+SEGi University
+Curtin University Malaysia
+UCSI University
+Heriot-Watt University Malaysia
+Nottingham University Malaysia
+Multimedia University
+MMU
+Asia Pacific University
+APU
+Universiti Malaya
+UM
+Universiti Teknologi Malaysia
+UTM
+Universiti Sains Malaysia
+USM
+Universiti Putra Malaysia
+UPM
+Universiti Kebangsaan Malaysia
+UKM
+Universiti Tun Hussein Onn Malaysia
+UTHM
+Universiti Teknikal Malaysia Melaka
+UTeM
+Universiti Malaysia Sabah
+UMS
+Universiti Malaysia Sarawak
+UNIMAS
+Universiti Pendidikan Sultan Idris
+UPSI
+Universiti Teknologi MARA
+UiTM
+Universiti Tunku Abdul Rahman
+UTAR
+Tunku Abdul Rahman University College
+TAR UC
+KDU University College
+Methodist College Kuala Lumpur
+MCKL
+Kolej Tuanku Ja'afar
+KYUEM
+International Islamic University Malaysia
+IIUM
+Universiti Islam Antarabangsa Malaysia

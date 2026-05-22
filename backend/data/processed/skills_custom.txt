@@ -1,0 +1,46 @@
+FastAPI
+LangChain
+Hugging Face
+Sentence Transformers
+Streamlit
+Vercel
+Netlify
+Supabase
+Tailwind CSS
+Next.js
+Nuxt.js
+SvelteKit
+TypeScript
+GraphQL
+Prisma
+Redis
+MongoDB Atlas
+GitHub Actions
+GitLab CI
+Pytest
+Cypress
+Playwright
+Power BI
+Tableau
+Looker
+dbt
+Apache Airflow
+Snowflake
+Databricks
+OpenAI API
+Flan-T5
+BERT
+GPT
+Transformers
+PyTorch Lightning
+JAX
+Oracle APEX
+Postman
+Insomnia
+Figma
+Adobe XD
+Canva
+Notion
+Linear
+Jira
+Confluence

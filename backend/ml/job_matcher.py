@@ -1,0 +1,255 @@
+"""
+Job Matcher - Stage 4c
+Recommends Malaysian jobs ranked by semantic similarity to the resume.
+
+Pipeline:
+1. Predict resume's job category (uses Stage 4a classifier)
+2. Build search query from category + resume keywords
+3. Fetch jobs from JSearch (Malaysian focus)
+4. Encode resume + each job with Sentence Transformer
+5. Cosine similarity ranking
+6. Return top 10 matches with similarity scores
+"""
+
+import sys
+from pathlib import Path
+from typing import List, Dict, Optional
+
+import numpy as np
+from sentence_transformers import SentenceTransformer
+from sklearn.metrics.pairwise import cosine_similarity
+
+# Allow imports from sibling directories
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
+from ml.category_classifier import JobCategoryClassifier
+from utils.jsearch_client import JSearchClient
+
+
+class JobMatcher:
+    """Matches resumes to Malaysian job postings."""
+
+    def __init__(self, verbose: bool = True):
+        self.verbose = verbose
+
+        # Re-use Stage 4a classifier (already loaded model)
+        self._log("Loading job category classifier...")
+        self.classifier = JobCategoryClassifier(verbose=False)
+
+        # JSearch client (loads .env automatically)
+        self._log("Initializing JSearch client...")
+        self.jsearch = JSearchClient(verbose=False)
+
+        # Sentence Transformer for embeddings (same model as Stage 4a)
+        self._log("Loading Sentence Transformer (all-MiniLM-L6-v2)...")
+        self.encoder = SentenceTransformer("all-MiniLM-L6-v2")
+        self._log("JobMatcher ready.")
+
+    def match(
+        self,
+        resume_text: str,
+        location: str = "Malaysia",
+        top_k: int = 10,
+        num_pages: int = 1,
+    ) -> Dict:
+        """
+        Match a resume to top-K Malaysian jobs.
+
+        Returns:
+            {
+                "predicted_category": str,
+                "predicted_confidence": float,
+                "top_3_categories": [{"category", "probability"}],
+                "search_query": str,
+                "total_jobs_fetched": int,
+                "top_matches": [
+                    {
+                        "rank": int,
+                        "similarity": float,  # 0-1
+                        "match_score": int,   # 0-100
+                        "title": str,
+                        "company": str,
+                        "location": str,
+                        "url": str,
+                        "salary": str,
+                        "description_snippet": str,
+                    }
+                ]
+            }
+        """
+        if not resume_text or len(resume_text.strip()) < 50:
+            return self._empty_result()
+
+        # Step 1: Predict job category
+        self._log("Step 1: Predicting job category from resume...")
+        predictions = self.classifier.predict(resume_text, top_k=3)
+        if not predictions:
+            return self._empty_result()
+        top_category = predictions[0]["category"]
+        top_confidence = predictions[0]["probability"]
+        self._log(f"  Top category: {top_category} ({top_confidence:.1%} confidence)")
+
+        # Step 2: Build search query
+        search_query = self._build_query(top_category)
+        self._log(f"Step 2: Search query: '{search_query}'")
+
+        # Step 3: Fetch jobs
+        self._log(f"Step 3: Fetching jobs from JSearch (location='{location}')...")
+        jobs = self.jsearch.search(
+            query=search_query,
+            location=location,
+            num_pages=num_pages,
+        )
+        self._log(f"  Fetched {len(jobs)} jobs")
+
+        if not jobs:
+            return {
+                "predicted_category": top_category,
+                "predicted_confidence": top_confidence,
+                "top_3_categories": predictions,
+                "search_query": search_query,
+                "total_jobs_fetched": 0,
+                "top_matches": [],
+            }
+
+        # Step 4: Encode resume + jobs
+        self._log("Step 4: Computing semantic embeddings...")
+        resume_emb = self.encoder.encode([resume_text], convert_to_numpy=True)
+        job_texts = [self._build_job_text(j) for j in jobs]
+        job_embs = self.encoder.encode(job_texts, convert_to_numpy=True)
+
+        # Step 5: Cosine similarity
+        self._log("Step 5: Computing cosine similarities...")
+        similarities = cosine_similarity(resume_emb, job_embs)[0]
+
+        # Step 6: Rank and format
+        ranked_indices = np.argsort(similarities)[::-1][:top_k]
+        top_matches = []
+        for rank, idx in enumerate(ranked_indices, start=1):
+            job = jobs[idx]
+            sim = float(similarities[idx])
+            top_matches.append({
+                "rank": rank,
+                "similarity": round(sim, 4),
+                "match_score": round(sim * 100),
+                "title": job["title"],
+                "company": job["company"],
+                "location": job["location"],
+                "url": job["url"],
+                "salary": job["salary"],
+                "employment_type": job["employment_type"],
+                "is_remote": job["is_remote"],
+                "description_snippet": (
+                    job["description"][:250] + "..."
+                    if len(job["description"]) > 250
+                    else job["description"]
+                ),
+            })
+
+        return {
+            "predicted_category": top_category,
+            "predicted_confidence": top_confidence,
+            "top_3_categories": predictions,
+            "search_query": search_query,
+            "total_jobs_fetched": len(jobs),
+            "top_matches": top_matches,
+        }
+
+    def _build_query(self, category: str) -> str:
+        """
+        Build a JSearch-friendly query from the predicted category.
+        Some category names need cleanup (e.g., "DotNet Developer" -> ".NET Developer")
+        """
+        # Cleanup mappings for better job search results
+        cleanup = {
+            "DotNet Developer": ".NET Developer",
+            "SQL Developer": "SQL Developer Database",
+            "ETL Developer": "ETL Data Engineer",
+            "SAP Developer": "SAP Consultant",
+            "Information Technology": "IT Support",
+            "PMO": "Project Management Office",
+            "BPO": "Business Process Outsourcing",
+        }
+        return cleanup.get(category, category)
+
+    def _build_job_text(self, job: Dict) -> str:
+        """Combine job fields into one text blob for embedding."""
+        parts = [
+            job.get("title", ""),
+            job.get("company", ""),
+            job.get("description", "")[:2000],  # Cap to avoid huge embeddings
+        ]
+        return " ".join(p for p in parts if p)
+
+    def _empty_result(self) -> Dict:
+        return {
+            "predicted_category": None,
+            "predicted_confidence": 0,
+            "top_3_categories": [],
+            "search_query": "",
+            "total_jobs_fetched": 0,
+            "top_matches": [],
+        }
+
+    def _log(self, msg: str):
+        if self.verbose:
+            print(f"[JobMatcher] {msg}")
+
+
+# Test harness
+if __name__ == "__main__":
+    import io
+    # Force UTF-8 output on Windows
+    if sys.stdout.encoding != 'utf-8':
+        sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+
+    sys.path.insert(0, str(Path(__file__).parent.parent))
+    from parsers.resume_parser import ResumeParser
+
+    test_file = sys.argv[1] if len(sys.argv) > 1 else "../data/raw/test_resume2.txt"
+
+    print(f"\n{'=' * 60}")
+    print(f"Job Matching: {test_file}")
+    print(f"{'=' * 60}\n")
+
+    parser = ResumeParser(verbose=False)
+    parsed = parser.parse(test_file)
+    if not parsed["success"]:
+        print(f"Parse failed: {parsed.get('error')}")
+        sys.exit(1)
+
+    matcher = JobMatcher(verbose=True)
+    result = matcher.match(parsed["text"], location="Malaysia", top_k=10)
+
+    print(f"\n{'=' * 60}")
+    print(f"JOB MATCHING RESULTS")
+    print(f"{'=' * 60}\n")
+
+    print(f"Predicted category: {result['predicted_category']} ({result['predicted_confidence']:.1%})")
+    print(f"Top-3 categories considered:")
+    for p in result["top_3_categories"]:
+        print(f"  {p['rank']}. {p['category']:30s} {p['probability'] * 100:5.2f}%")
+
+    print(f"\nSearch query used: '{result['search_query']}'")
+    print(f"Total jobs fetched: {result['total_jobs_fetched']}")
+
+    if not result["top_matches"]:
+        print("\nNo jobs returned. Possible reasons:")
+        print("  - JSearch returned 0 results for this category in Malaysia")
+        print("  - API call failed (check .env key)")
+        sys.exit(0)
+
+    print(f"\n{'=' * 60}")
+    print(f"TOP {len(result['top_matches'])} MATCHED JOBS")
+    print(f"{'=' * 60}\n")
+
+    for match in result["top_matches"]:
+        bar = "█" * int(match["match_score"] / 5)
+        print(f"#{match['rank']}  Match: {match['match_score']:3d}/100  {bar}")
+        print(f"     {match['title']}")
+        print(f"     Company:  {match['company']}")
+        print(f"     Location: {match['location']}")
+        print(f"     Type:     {match['employment_type']}  |  Salary: {match['salary']}")
+        if match["url"]:
+            print(f"     URL:      {match['url'][:80]}...")
+        print()
