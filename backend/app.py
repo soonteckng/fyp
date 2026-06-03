@@ -2,7 +2,7 @@
 Smart Resume Analyser - Flask application entry point.
 
 Run: python app.py
-Then visit: http://localhost:5000/api/health
+Then visit: http://localhost:5000
 """
 
 from api.routes import api_bp
@@ -17,28 +17,56 @@ if sys.stdout.encoding != "utf-8":
     except Exception:
         pass
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, send_from_directory
 from flask_cors import CORS
 
 # Allow imports from this folder
 sys.path.insert(0, str(Path(__file__).parent))
 
 
+# Path to frontend folder (sibling of backend/)
+FRONTEND_DIR = Path(__file__).parent.parent / "frontend"
+
+
 def create_app() -> Flask:
     """Application factory."""
-    app = Flask(__name__)
+    app = Flask(
+        __name__,
+        static_folder=str(FRONTEND_DIR),
+        static_url_path=""
+    )
 
-    # Enable CORS for frontend (running on different port)
+    # Enable CORS for frontend
     CORS(app, resources={r"/api/*": {"origins": "*"}})
 
     # Register API blueprint
     app.register_blueprint(api_bp)
 
-    # Root route - simple welcome
+    # Serve landing page at root
     @app.route("/")
-    def root():
+    def index():
+        return send_from_directory(str(FRONTEND_DIR), "index.html")
+
+    # Serve dashboard page
+    @app.route("/dashboard.html")
+    def dashboard():
+        return send_from_directory(str(FRONTEND_DIR), "dashboard.html")
+
+    # Serve JavaScript files
+    @app.route("/js/<path:filename>")
+    def js_files(filename):
+        return send_from_directory(str(FRONTEND_DIR / "js"), filename)
+
+    # Serve CSS files (if you add any later)
+    @app.route("/css/<path:filename>")
+    def css_files(filename):
+        return send_from_directory(str(FRONTEND_DIR / "css"), filename)
+
+    # API info endpoint (moved from root)
+    @app.route("/api")
+    def api_info():
         return jsonify({
-            "service": "Smart Resume Analyser",
+            "service": "Smart Resume Analyser API",
             "version": "0.1.0",
             "endpoints": {
                 "health": "/api/health",
@@ -55,16 +83,13 @@ def create_app() -> Flask:
 if __name__ == "__main__":
     app = create_app()
     print("=" * 60)
-    print("Smart Resume Analyser API")
+    print("Smart Resume Analyser")
     print("=" * 60)
     print("Server starting on http://localhost:5000")
     print()
-    print("Test endpoints:")
-    print("  Browser: http://localhost:5000/api/health")
-    print("  Browser: http://localhost:5000")
-    print()
-    print("Upload a resume:")
-    print('  curl -X POST -F "file=@data/raw/test_resume2.txt" http://localhost:5000/api/analyze')
+    print("Open in your browser:")
+    print("  http://localhost:5000              <- Landing page")
+    print("  http://localhost:5000/api/health   <- Health check")
     print()
     print("Press Ctrl+C to stop the server.")
     print("=" * 60)

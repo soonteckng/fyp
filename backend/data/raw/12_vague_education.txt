@@ -1,0 +1,34 @@
+Kevin Lau
+kevin.lau@gmail.com  |  +60 11-678 9012
+linkedin.com/in/kevinlau  |  github.com/kevinlau
+Subang Jaya, Selangor
+
+PROFILE
+Software developer with 4 years of experience building web applications. Specialized in Python, Django, and modern JavaScript frameworks.
+
+EXPERIENCE
+
+Senior Developer at TechMalaysia Sdn Bhd                                   Mar 2022 - Present
+- Built customer portal serving 120,000+ monthly users
+- Reduced API response times by 50% through caching strategies
+- Led team of 4 engineers on platform redesign project
+- Implemented automated testing reducing bugs by 65%
+
+Developer at WebCraft Solutions                                            Jun 2020 - Feb 2022
+- Developed responsive web applications for 10+ enterprise clients
+- Optimized database queries cutting page load times by 40%
+- Mentored 2 interns on Python and Django best practices
+- Built CI/CD pipelines using Jenkins and Docker
+
+EDUCATION
+
+Graduated from some university with a degree
+A college also attended
+Studied programming
+
+SKILLS
+Programming: Python, JavaScript, TypeScript, SQL, Java
+Frameworks: Django, Flask, React, Vue, Next.js
+Databases: PostgreSQL, MySQL, MongoDB, Redis
+Cloud: AWS, GCP, Docker, Kubernetes
+Tools: Git, Jenkins, Jira, Postman

@@ -1,0 +1,59 @@
+Sophia Wong
+sophia.wong@gmail.com  |  +60 12-345 6789
+linkedin.com/in/sophiawong  |  github.com/sophiawong
+Mont Kiara, Kuala Lumpur, Malaysia
+
+PROFILE
+Principal software engineer with 8 years of experience architecting scalable distributed systems. Led engineering teams of 15+ across financial services, healthcare, and e-commerce industries.
+
+EXPERIENCE
+
+Principal Engineer at Enterprise Solutions Malaysia                        Mar 2022 - Present
+- Architected event-driven microservices platform serving 800,000 daily active users
+- Reduced infrastructure costs by 48% saving $250,000 annually through optimization
+- Led team of 12 engineers across 3 product squads
+- Spearheaded migration from monolithic to microservices in 6 months
+- Established engineering standards adopted across 5 product teams
+- Built data pipeline processing 4M events daily with 99.99% reliability
+
+Senior Software Engineer at FinTech Innovators                             Apr 2019 - Feb 2022
+- Built payment processing engine handling $150M annual transaction volume
+- Reduced latency from 1.2s to 180ms through algorithm optimization
+- Implemented fraud detection ML achieving 95% accuracy with 0.3% false positive rate
+- Designed dashboard used by 35,000 merchants for real-time analytics
+- Mentored 8 engineers and conducted 50+ technical interviews
+- Led automated testing initiative raising coverage from 40% to 92%
+
+Software Engineer at TechMalaysia Sdn Bhd                                  Jul 2016 - Mar 2019
+- Developed customer portal serving 120,000 monthly users
+- Optimized database queries achieving 55% performance improvement
+- Built CI/CD pipeline reducing deployment time by 75%
+- Implemented OAuth2 authentication and role-based access control
+- Contributed 60+ pull requests to internal libraries
+
+EDUCATION
+
+Master of Computer Science (Distributed Systems)                                    2014 - 2016
+Universiti Malaya, Kuala Lumpur
+CGPA: 3.92/4.00
+
+Bachelor of Computer Science (Software Engineering)                                 2010 - 2014
+Universiti Sains Malaysia, Penang
+CGPA: 3.85/4.00 | Dean's List 2012, 2013, 2014
+
+CERTIFICATIONS
+AWS Certified Solutions Architect - Professional (2023)
+Google Cloud Professional Cloud Architect (2022)
+Certified Kubernetes Administrator (2021)
+
+PROJECTS
+- Open-source contributor to Django REST Framework, 50+ merged PRs
+- Technical blog reaching 30,000 monthly readers with 150+ articles
+- Personal SaaS project generating $4,000 in monthly recurring revenue
+
+SKILLS
+Programming: Python, Go, Java, JavaScript, TypeScript, SQL
+Frameworks: Django, Flask, FastAPI, Spring Boot, React, Vue.js
+Cloud: AWS, GCP, Docker, Kubernetes, Terraform, Helm
+Databases: PostgreSQL, MongoDB, Redis, Elasticsearch, Cassandra
+Tools: Git, GitHub Actions, Jenkins, Datadog, Grafana, Prometheus

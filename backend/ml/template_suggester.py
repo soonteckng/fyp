@@ -263,6 +263,31 @@ SUGGESTION_TEMPLATES = {
         ),
         "source": "Jobscan 2023 - ATS Keyword Matching",
     },
+    "ats_formatting": {
+        "severity": CRITICAL,
+        "title": "ATS-UNFRIENDLY FORMATTING DETECTED",
+        "explanation": (
+            "Modern ATS systems read text linearly (left-to-right, top-to-bottom). "
+            "Tables, columns, embedded images, text boxes, and graphics can scramble "
+            "or skip content during parsing. Jobscan (2026) describes this as a "
+            "'catastrophic data collision', and Enhancv's 2025 study of 25 recruiters "
+            "across 10+ ATS platforms found that 23% of all parsing failures come from "
+            "formatting issues."
+        ),
+        "fix_advice": (
+            "Restructure your resume to use a single-column layout with no tables or "
+            "embedded images. Use bullet points (•) and tabs/spacing for alignment "
+            "instead of tables. Keep contact info in the main document body, not in "
+            "headers/footers."
+        ),
+        "template": (
+            "Recommended: Plain single-column layout with text-based bullet points.\n"
+            "Avoid: Tables (visible or invisible), multi-column layouts, embedded images, "
+            "text boxes, headers/footers.\n"
+            "Tip: Re-export your resume as plain text to see what an ATS sees."
+        ),
+        "source": "Jobscan 2026 ATS Guide; Enhancv 2025 Study (25 recruiters, 10+ ATS platforms)",
+    },
 }
 
 
@@ -292,6 +317,9 @@ def _classify_issue(issue_text: str) -> Optional[str]:
     """Map a raw issue text from ATSScorer into a template key."""
     issue_lower = issue_text.lower()
 
+    # Check formatting FIRST so it doesn't get caught by other matches
+    if "ats-unfriendly" in issue_lower or "tables" in issue_lower or "embedded image" in issue_lower:
+        return "ats_formatting"
     if "missing contact info" in issue_lower:
         return "missing_contact"
     if "missing sections" in issue_lower:
@@ -304,9 +332,11 @@ def _classify_issue(issue_text: str) -> Optional[str]:
         return "length_too_short"
     if "too long" in issue_lower:
         return "length_too_long"
-    if "unprofessional" in issue_lower or "email" in issue_lower:
+    if "no email found" in issue_lower:
+        return "missing_contact"  # Missing email → missing contact suggestion
+    if "unprofessional" in issue_lower:
         return "unprofessional_email"
-    if "date format" in issue_lower or "mixed date" in issue_lower or "inconsistent date" in issue_lower:
+    if "date format" in issue_lower or "mixed date" in issue_lower or "inconsistent date" in issue_lower or "vague duration" in issue_lower:
         return "mixed_dates"
     if "buzzword" in issue_lower:
         return "too_many_buzzwords"
@@ -397,7 +427,8 @@ if __name__ == "__main__":
     from parsers.resume_parser import ResumeParser
     from ml.ats_scorer import ATSScorer
 
-    test_file = sys.argv[1] if len(sys.argv) > 1 else "../data/raw/test_resume2.txt"
+    test_file = sys.argv[1] if len(
+        sys.argv) > 1 else "../data/raw/test_resume2.txt"
 
     print(f"\n{'=' * 60}")
     print(f"Suggestion Engine Test: {test_file}")
@@ -422,7 +453,8 @@ if __name__ == "__main__":
         predictions = classifier.predict(parsed["text"], top_k=1)
         predicted = predictions[0]["category"] if predictions else None
     except Exception as e:
-        print(f"Warning: category classifier unavailable ({e}). Using default suggestion domain.\n")
+        print(
+            f"Warning: category classifier unavailable ({e}). Using default suggestion domain.\n")
 
     print(f"Predicted category: {predicted}\n")
 
@@ -431,7 +463,8 @@ if __name__ == "__main__":
     result = engine.generate(ats_result, predicted_category=predicted)
 
     print(f"{'=' * 60}")
-    print(f"GENERATED {result['total_suggestions']} SUGGESTIONS  (domain: {result['domain_used']})")
+    print(
+        f"GENERATED {result['total_suggestions']} SUGGESTIONS  (domain: {result['domain_used']})")
     print(f"{'=' * 60}\n")
 
     severity_emoji = {"critical": "🔴", "important": "🟡", "minor": "🟢"}

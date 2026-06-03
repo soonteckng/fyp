@@ -1,0 +1,43 @@
+Patrick Yeoh
+patrick.yeoh@gmail.com  |  +60 12-901 2345
+linkedin.com/in/patrickyeoh  |  github.com/patrickyeoh
+Petaling Jaya, Selangor
+
+PROFILE
+Full-stack engineer with 5 years of experience building production web applications. Strong background in Python, React, and cloud infrastructure.
+
+EXPERIENCE
+
+Senior Full-Stack Engineer at WebForge Technologies                        Jan 2022 - Present
+- Developed customer-facing platform serving 150,000+ monthly active users
+- Reduced API latency by 55% through query optimization and Redis caching
+- Led migration from monolithic Rails app to microservices using Python and Go
+- Mentored 5 junior engineers and conducted technical interviews
+- Built automated deployment pipeline reducing release time from 3 hours to 25 minutes
+
+Full-Stack Engineer at TechHub Sdn Bhd                                     Aug 2020 - Dec 2021
+- Built responsive web applications for 8 enterprise clients
+- Implemented OAuth2 authentication and role-based access control
+- Optimized PostgreSQL database achieving 40% query performance improvement
+- Collaborated with design team on 12+ product features
+- Conducted code reviews for team of 6 developers
+
+Software Engineer at StartupKL                                              May 2019 - Jul 2020
+- Developed mobile-responsive web interfaces using React and TypeScript
+- Built REST APIs handling 25,000 requests per day
+- Wrote unit and integration tests achieving 85% code coverage
+- Participated in agile sprint planning and retrospectives
+
+EDUCATION
+
+Bachelor of Computer Science                                                       2015 - 2019
+Universiti Malaya, Kuala Lumpur
+CGPA: 3.78/4.00 | Dean's List 2017, 2018, 2019
+
+PROJECTS
+- Open-source contribution to FastAPI with 12 merged pull requests
+- Personal portfolio site with 30,000+ monthly visitors
+
+CERTIFICATIONS
+AWS Certified Solutions Architect Associate (2022)
+Certified Kubernetes Administrator (2021)

@@ -1,0 +1,35 @@
+Linda Chiew
+linda.chiew@gmail.com  |  +60 11-789 0123
+linkedin.com/in/lindachiew  |  github.com/lindachiew
+Mont Kiara, Kuala Lumpur
+
+PROFILE
+Data scientist with 4 years of experience in machine learning and statistical modeling. Built production ML systems serving millions of users.
+
+EXPERIENCE
+
+Senior Data Scientist at AI Solutions Malaysia                              Mar 2022 - Present
+- Built recommendation engine increasing user engagement by 42%
+- Deployed 8 ML models to production serving 500,000+ daily predictions
+- Reduced model training time by 60% through distributed computing
+- Led data science team of 4 engineers on customer churn prediction project
+
+Data Scientist at FinTech Innovators                                       Sep 2020 - Feb 2022
+- Developed credit scoring model achieving 91% accuracy
+- Analyzed transaction data for 250,000+ customers monthly
+- Built automated reporting pipeline saving 20 hours weekly
+- Collaborated with business teams on 15+ analytics projects
+
+EDUCATION
+
+Master of Data Science                                                              2018 - 2020
+Universiti Malaya, Kuala Lumpur
+CGPA: 3.88/4.00
+
+Bachelor of Mathematics                                                             2014 - 2018
+Universiti Sains Malaysia, Penang
+CGPA: 3.72/4.00
+
+SKILLS
+
+I have many technical skills relevant to data science and machine learning roles.

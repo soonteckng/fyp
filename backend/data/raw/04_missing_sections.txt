@@ -1,0 +1,26 @@
+Marcus Wong
+marcus.wong@gmail.com  |  +60 11-234 5678
+linkedin.com/in/marcuswong  |  github.com/marcuswong
+Petaling Jaya, Selangor
+
+ABOUT ME
+
+I am a passionate full-stack developer who loves building things that solve real problems. I enjoy clean code, efficient algorithms, and good documentation.
+
+WHAT I HAVE DONE
+
+At my current role at WebForge Technologies (Jan 2023 to present), I developed a customer portal serving 80,000 users monthly. I optimized database queries that reduced page load times by 55%. I also implemented automated testing which reduced production bugs by 70%.
+
+Before that at StartupKL (Jul 2021 to Dec 2022), I built mobile-responsive web applications for 6 different clients. I delivered features on time and under budget. I mentored 3 junior developers on best practices.
+
+MY BACKGROUND
+
+I completed my Bachelor of Computer Science at Universiti Sains Malaysia in 2021 with CGPA 3.78/4.00. During my studies, I focused on software engineering and database systems.
+
+WHAT I KNOW
+
+I am proficient in Python, JavaScript, TypeScript, and Java. I have worked extensively with React, Vue, Django, and Node.js. I use Git, Docker, Jenkins, and AWS for DevOps. I am also familiar with PostgreSQL, MongoDB, and Redis.
+
+ADDITIONAL INFORMATION
+
+In my spare time I contribute to open-source projects and write technical blog posts. I have spoken at 2 local meetups about web performance optimization.

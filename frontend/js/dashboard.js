@@ -1,251 +1,554 @@
-// === Load data from sessionStorage ===
-const analysisData = sessionStorage.getItem('analysisResult');
-const fileName = sessionStorage.getItem('fileName') || 'resume.txt';
+// Dashboard renderer - 4-category framework, sidebar nav, blue brand
+(function() {
+  'use strict';
 
-const loadingState = document.getElementById('loading-state');
-const errorState = document.getElementById('error-state');
-const resultsContent = document.getElementById('results-content');
+  const CATEGORY_META = {
+    keywords: {
+      label: 'Keywords',
+      description: 'Skills detected and section keyword density.',
+      color: '#0d9488',
+      colorBg: '#ccfbf1',
+    },
+    formatting: {
+      label: 'Formatting',
+      description: 'File parseability, structure, and date consistency.',
+      color: '#d97706',
+      colorBg: '#fef3c7',
+    },
+    structure: {
+      label: 'Structure',
+      description: 'Contact info, standard sections, education detail.',
+      color: '#7c3aed',
+      colorBg: '#ede9fe',
+    },
+    content_quality: {
+      label: 'Content Quality',
+      description: 'Action verbs, quantification, length, and style.',
+      color: '#db2777',
+      colorBg: '#fce7f3',
+    },
+  };
 
-if (!analysisData) {
-    loadingState.classList.add('hidden');
-    errorState.classList.remove('hidden');
-} else {
+  const CHECK_LABELS = {
+    skills_detail: 'Skills Detail',
+    formatting: 'File Formatting',
+    date_format: 'Date Format',
+    contact_info: 'Contact Information',
+    sections: 'Standard Sections',
+    education_detail: 'Education Detail',
+    action_verbs: 'Action Verbs',
+    quantification: 'Quantification',
+    length: 'Resume Length',
+    professional_email: 'Professional Email',
+    buzzwords: 'Buzzwords',
+  };
+
+  const SEVERITY_LABELS = {
+    critical: 'Critical',
+    important: 'Important',
+    minor: 'Minor',
+  };
+
+  const loadingEl = document.getElementById('loading');
+  const errorEl = document.getElementById('error');
+  const contentEl = document.getElementById('content');
+
+  function show(el) { el.style.display = el === errorEl ? 'flex' : 'block'; }
+  function hide(el) { el.style.display = 'none'; }
+
+  function showError(msg) {
+    hide(loadingEl);
+    hide(contentEl);
+    document.getElementById('errorMessage').textContent = msg;
+    show(errorEl);
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    show(loadingEl);
+    let data;
     try {
-        const data = JSON.parse(analysisData);
-        renderDashboard(data, fileName);
-        loadingState.classList.add('hidden');
-        resultsContent.classList.remove('hidden');
-    } catch (err) {
-        console.error('Failed to render dashboard:', err);
-        loadingState.classList.add('hidden');
-        errorState.classList.remove('hidden');
+      const raw = sessionStorage.getItem('analysisResult');
+      if (!raw) {
+        showError('No analysis result found. Please upload a resume from the home page.');
+        return;
+      }
+      data = JSON.parse(raw);
+    } catch (e) {
+      showError('Could not load analysis result: ' + e.message);
+      return;
     }
-}
 
-// === Main render function ===
-function renderDashboard(data, fileName) {
-    // File name
-    document.getElementById('file-display-name').textContent = fileName;
-    
-    // === ATS Score card ===
-    const atsScore = data.stage4b_ats?.score ?? 0;
-    document.getElementById('ats-score').textContent = atsScore;
-    
-    const atsBar = document.getElementById('ats-bar');
-    const atsBadge = document.getElementById('ats-badge');
-    
+    if (!data || !data.success) {
+      showError(data && data.error ? data.error : 'Analysis was unsuccessful.');
+      return;
+    }
+
+    try {
+      render(data);
+      hide(loadingEl);
+      show(contentEl);
+      setupNavigation();
+    } catch (e) {
+      console.error(e);
+      showError('Could not render the report: ' + e.message);
+    }
+  });
+
+  function render(data) {
+    document.getElementById('fileName').textContent = (data.file && data.file.original_name) || 'resume';
+    renderOverview(data);
+    renderSuggestions(data);
+    renderATSDetails(data);
+    renderEntities(data);
+    renderJobs(data);
+  }
+
+  // -----------------------------
+  // OVERVIEW
+  // -----------------------------
+  function renderOverview(data) {
+    const ats = data.stage4b_ats || {};
+    const score = ats.score || 0;
+
+    // Number animation
+    animateCount('overviewScore', 0, score, 1200);
+
+    // Verdict
+    const verdict = getVerdict(score);
+    const tag = document.getElementById('verdictTag');
+    tag.textContent = verdict.label;
+    tag.style.background = verdict.bg;
+    tag.style.color = verdict.color;
+    document.getElementById('verdictDesc').textContent = verdict.desc;
+
+    // Score circle fill
+    const circumference = 2 * Math.PI * 84;
+    const fillLength = (score / 100) * circumference;
+    const circle = document.getElementById('scoreCircleFill');
     setTimeout(() => {
-        atsBar.style.width = atsScore + '%';
+      circle.setAttribute('stroke-dasharray', `${fillLength} ${circumference}`);
     }, 100);
-    
-    let badgeColor, badgeText, barColor, summary;
-    if (atsScore >= 80) {
-        badgeColor = 'bg-emerald-100 text-emerald-700';
-        badgeText = 'Excellent';
-        barColor = 'bg-emerald-500';
-        summary = 'Resume is highly ATS-compatible';
-    } else if (atsScore >= 60) {
-        badgeColor = 'bg-amber-100 text-amber-700';
-        badgeText = 'Good';
-        barColor = 'bg-amber-500';
-        summary = 'Some improvements recommended';
-    } else if (atsScore >= 40) {
-        badgeColor = 'bg-orange-100 text-orange-700';
-        badgeText = 'Needs work';
-        barColor = 'bg-orange-500';
-        summary = 'Multiple issues to address';
-    } else {
-        badgeColor = 'bg-red-100 text-red-700';
-        badgeText = 'Critical';
-        barColor = 'bg-red-500';
-        summary = 'Major revisions needed';
+
+    // Category breakdown bars
+    renderCategoryBars(ats);
+
+    // Quick stats
+    const cls = data.stage4a_classification || {};
+    document.getElementById('topCategory').textContent = cls.predicted_category || '—';
+    const topPct = (cls.top_3 && cls.top_3[0]) ? (cls.top_3[0].probability * 100).toFixed(1) : '0';
+    document.getElementById('topCategoryDetail').textContent = `${topPct}% confidence`;
+
+    const sug = data.stage5_suggestions || {};
+    const totalSug = sug.total || 0;
+    document.getElementById('suggestionCount').textContent = totalSug;
+    const sevCounts = sug.by_severity || {};
+    const critical = (sevCounts.critical || []).length;
+    const important = (sevCounts.important || []).length;
+    const minor = (sevCounts.minor || []).length;
+    document.getElementById('suggestionDetail').textContent = `${critical} critical · ${important} important · ${minor} minor`;
+
+    // Sidebar badge
+    if (totalSug > 0) {
+      const badge = document.getElementById('sugBadge');
+      badge.textContent = totalSug;
+      badge.classList.remove('hidden');
     }
-    atsBadge.className = `px-2 py-1 rounded-md text-xs font-bold uppercase ${badgeColor}`;
-    atsBadge.textContent = badgeText;
-    atsBar.className = `h-full rounded-full transition-all duration-1000 ease-out ${barColor}`;
-    document.getElementById('ats-breakdown-summary').textContent = summary;
-    
-    // === Predicted category ===
-    const topCategory = data.stage4a_classification?.predicted_category ?? 'Unknown';
-    document.getElementById('predicted-category').textContent = topCategory;
-    
-    const top3 = data.stage4a_classification?.top_3 ?? [];
-    const categoryList = document.getElementById('category-list');
-    categoryList.innerHTML = top3.map((cat, i) => `
-        <div class="flex items-center justify-between text-slate-600">
-            <span>${i + 1}. ${cat.category}</span>
-            <span class="font-mono font-semibold">${(cat.probability * 100).toFixed(1)}%</span>
+
+    const jobs = data.stage4c_jobs || {};
+    const jobCount = (jobs.matches && jobs.matches.length) || 0;
+    document.getElementById('jobsCount').textContent = jobCount;
+    if (jobCount > 0) {
+      document.getElementById('jobsDetail').textContent = `Top match: ${jobs.matches[0].match_score}% similarity`;
+      const jBadge = document.getElementById('jobsBadge');
+      jBadge.textContent = jobCount;
+      jBadge.classList.remove('hidden');
+    } else {
+      document.getElementById('jobsDetail').textContent = 'No matches found';
+    }
+  }
+
+  function renderCategoryBars(ats) {
+    const container = document.getElementById('categoryList');
+    container.innerHTML = '';
+    const cats = ats.category_scores || {};
+
+    if (Object.keys(cats).length === 0) {
+      container.innerHTML = '<div class="text-sm text-slate-400 py-8 text-center">Category data unavailable. The hybrid scorer may need updating to pass category_scores through.</div>';
+      return;
+    }
+
+    Object.entries(cats).forEach(([catKey, cat]) => {
+      const meta = CATEGORY_META[catKey];
+      if (!meta) return;
+
+      const pct = cat.percentage != null ? cat.percentage : 0;
+      const weight = cat.weight || 0;
+      const displayScore = cat.display_score != null ? cat.display_score : Math.round(cat.weighted_contribution || 0);
+      const checksCount = (cat.checks || []).length;
+      const passCount = (cat.checks || []).filter(c => c.pass).length;
+
+      const row = document.createElement('div');
+      row.innerHTML = `
+        <div class="flex items-center justify-between mb-1.5">
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2 h-2 rounded-full" style="background:${meta.color};"></span>
+            <span class="text-sm font-semibold text-slate-900">${meta.label}</span>
+            <span class="text-[11px] font-medium text-slate-400">· ${weight}% weight</span>
+          </div>
+          <div class="text-sm font-bold text-slate-900">
+            ${displayScore}<span class="text-slate-400 font-medium">/${weight}</span>
+          </div>
         </div>
-    `).join('');
-    
-    // === Job count ===
-    const jobs = data.stage4c_jobs?.matches ?? [];
-    document.getElementById('jobs-count').textContent = jobs.length;
-    if (jobs.length > 0) {
-        const topMatch = jobs[0].match_score ?? 0;
-        document.getElementById('jobs-summary').textContent = `Top match: ${topMatch}% similarity`;
-    } else {
-        document.getElementById('jobs-summary').textContent = 'No jobs found';
-    }
-    
-    // === ATS Breakdown grid ===
-    const breakdown = data.stage4b_ats?.breakdown ?? {};
-    const breakdownGrid = document.getElementById('ats-breakdown-grid');
-    breakdownGrid.innerHTML = Object.entries(breakdown).map(([key, check]) => {
-        const passed = check.pass;
-        const score = check.score;
-        const max = check.max;
-        const name = key.replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-        
-        return `
-            <div class="bg-white border border-slate-200 rounded-xl p-3 hover:shadow-md transition">
-                <div class="flex items-start justify-between mb-1">
-                    <div class="text-xs font-semibold text-slate-600">${name}</div>
-                    ${passed 
-                        ? '<svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>'
-                        : '<svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M6 18L18 6M6 6l12 12"/></svg>'
-                    }
-                </div>
-                <div class="flex items-baseline gap-1 mb-1">
-                    <span class="text-xl font-black ${passed ? 'text-slate-900' : 'text-red-600'}">${score}</span>
-                    <span class="text-xs text-slate-400">/${max}</span>
-                </div>
-                <div class="text-xs text-slate-500 leading-tight">${check.note ?? ''}</div>
+        <div class="cat-bar-track">
+          <div class="cat-bar-fill" data-target="${pct}" style="background:${meta.color};"></div>
+        </div>
+        <div class="flex items-center justify-between mt-1.5">
+          <span class="text-[11px] text-slate-500">${pct.toFixed(0)}% achieved</span>
+          <span class="text-[11px] text-slate-500">${passCount}/${checksCount} checks passing</span>
+        </div>
+      `;
+      container.appendChild(row);
+    });
+
+    // Trigger bar animations
+    setTimeout(() => {
+      container.querySelectorAll('.cat-bar-fill').forEach(bar => {
+        bar.style.width = bar.dataset.target + '%';
+      });
+    }, 100);
+  }
+
+  // -----------------------------
+  // SUGGESTIONS
+  // -----------------------------
+  function renderSuggestions(data) {
+    const list = document.getElementById('suggestionsList');
+    list.innerHTML = '';
+    const suggestions = (data.stage5_suggestions && data.stage5_suggestions.by_severity) || {};
+    const order = ['critical', 'important', 'minor'];
+    const severityColors = {
+      critical: { border: '#dc2626', badge: 'bg-red-100 text-red-700' },
+      important: { border: '#d97706', badge: 'bg-amber-100 text-amber-700' },
+      minor: { border: '#65a30d', badge: 'bg-lime-100 text-lime-700' },
+    };
+
+    let any = false;
+    order.forEach(severity => {
+      const items = suggestions[severity] || [];
+      items.forEach((item) => {
+        any = true;
+        const colors = severityColors[severity];
+        const card = document.createElement('div');
+        card.className = 'bg-white border border-slate-200 rounded-xl shadow-sm p-5';
+        card.style.borderLeft = `3px solid ${colors.border}`;
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-3 mb-2">
+            <h3 class="text-base font-bold text-slate-900">${escapeHtml(item.title || 'Suggestion')}</h3>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${colors.badge}">
+              ${SEVERITY_LABELS[severity] || severity}
+            </span>
+          </div>
+          ${item.source ? `<div class="text-[11px] text-slate-400 mb-2">Source: ${escapeHtml(item.source)}</div>` : ''}
+          <p class="text-sm text-slate-600 leading-relaxed mb-3">${escapeHtml(item.explanation || item.issue_detected || '')}</p>
+          ${item.fix_advice ? `
+            <div class="bg-slate-50 border border-slate-100 rounded-lg p-3 text-sm text-slate-700 leading-relaxed">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">How to fix</div>
+              ${escapeHtml(item.fix_advice)}
             </div>
+          ` : ''}
+          ${item.template ? `
+            <div class="bg-slate-50 border border-slate-100 rounded-lg p-3 text-xs font-mono whitespace-pre-wrap text-slate-700 mt-2">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1 font-sans">Example</div>
+              ${escapeHtml(item.template)}
+            </div>
+          ` : ''}
         `;
-    }).join('');
-    
-    // === Suggestions ===
-    const suggestions = data.stage5_suggestions?.by_severity ?? {};
-    const allSuggestions = [
-        ...(suggestions.critical ?? []).map(s => ({...s, severity: 'critical'})),
-        ...(suggestions.important ?? []).map(s => ({...s, severity: 'important'})),
-        ...(suggestions.minor ?? []).map(s => ({...s, severity: 'minor'})),
+        list.appendChild(card);
+      });
+    });
+
+    if (!any) {
+      list.innerHTML = `
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-8 text-center">
+          <div class="w-12 h-12 mx-auto mb-3 bg-emerald-100 rounded-xl flex items-center justify-center">
+            <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <p class="text-sm text-slate-600">No suggestions — your resume looks great.</p>
+        </div>
+      `;
+    }
+  }
+
+  // -----------------------------
+  // ATS DETAILED BREAKDOWN
+  // -----------------------------
+  function renderATSDetails(data) {
+    const cats = (data.stage4b_ats && data.stage4b_ats.category_scores) || {};
+    const tabs = document.querySelectorAll('.tab-btn');
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        tabs.forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const catKey = tab.dataset.cat;
+        renderCategoryChecks(catKey, cats[catKey]);
+      });
+    });
+
+    // Default tab
+    renderCategoryChecks('keywords', cats.keywords);
+  }
+
+  function renderCategoryChecks(catKey, catData) {
+    const container = document.getElementById('checksContent');
+    container.innerHTML = '';
+
+    if (!catData) {
+      container.innerHTML = `
+        <div class="text-center py-12 text-slate-400 text-sm">
+          <div class="mb-2">Category data unavailable</div>
+          <div class="text-xs">Make sure the hybrid scorer is passing category_scores through to the API.</div>
+        </div>
+      `;
+      return;
+    }
+
+    const meta = CATEGORY_META[catKey];
+
+    // Category summary
+    const summary = document.createElement('div');
+    summary.className = 'flex justify-between items-center pb-4 border-b border-slate-100 mb-3';
+    summary.innerHTML = `
+      <div>
+        <div class="text-sm text-slate-600 mb-1">${meta.description}</div>
+        <div class="text-[11px] text-slate-400">Category weight: ${catData.weight}% of total ATS score</div>
+      </div>
+      <div class="text-right">
+        <div class="text-2xl font-extrabold" style="color:${meta.color};">${catData.percentage.toFixed(0)}%</div>
+        <div class="text-[11px] text-slate-400 mt-0.5">category score</div>
+      </div>
+    `;
+    container.appendChild(summary);
+
+    // Check rows
+    (catData.checks || []).forEach(check => {
+      const row = document.createElement('div');
+      row.className = 'check-row';
+      const label = CHECK_LABELS[check.name] || check.name.replace(/_/g, ' ');
+      const statusClass = check.pass ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700';
+      const statusIcon = check.pass ? '✓' : '✗';
+      row.innerHTML = `
+        <div>
+          <div class="text-sm font-semibold text-slate-900">${label}</div>
+          <div class="text-xs text-slate-500 mt-0.5 leading-relaxed">${escapeHtml(check.note || '')}</div>
+        </div>
+        <div class="text-sm font-mono font-medium text-slate-600">${check.score}/${check.max}</div>
+        <div class="w-7 h-7 rounded-lg flex items-center justify-center text-sm font-bold ${statusClass}">${statusIcon}</div>
+      `;
+      container.appendChild(row);
+    });
+  }
+
+  // -----------------------------
+  // ENTITIES
+  // -----------------------------
+  function renderEntities(data) {
+    const container = document.getElementById('entitiesContent');
+    container.innerHTML = '';
+    const e = data.stage3_entities || {};
+
+    const contact = e.contact || {};
+    if (contact.email || contact.phone || contact.linkedin || contact.github) {
+      const group = document.createElement('div');
+      group.className = 'mb-5';
+      group.innerHTML = `<div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Contact</div>`;
+      const chips = document.createElement('div');
+      chips.className = 'flex flex-wrap gap-1.5';
+      ['email', 'phone', 'linkedin', 'github'].forEach(k => {
+        if (contact[k]) {
+          const chip = document.createElement('span');
+          chip.className = 'entity-chip';
+          chip.textContent = `${k}: ${contact[k]}`;
+          chips.appendChild(chip);
+        }
+      });
+      group.appendChild(chips);
+      container.appendChild(group);
+    }
+
+    const groups = [
+      { key: 'skills', label: 'Skills detected', limit: 50 },
+      { key: 'organizations', label: 'Organizations', limit: 30 },
+      { key: 'locations', label: 'Locations', limit: 20 },
+      { key: 'dates', label: 'Dates', limit: 30 },
     ];
-    
-    document.getElementById('suggestions-count').textContent = allSuggestions.length;
-    
-    const suggestionsList = document.getElementById('suggestions-list');
-    if (allSuggestions.length === 0) {
-        suggestionsList.innerHTML = `
-            <div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-slate-600">
-                <div class="w-12 h-12 bg-emerald-100 rounded-full flex items-center justify-center mx-auto mb-3">
-                    <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
-                    </svg>
-                </div>
-                <p class="font-semibold text-slate-900">Great news!</p>
-                <p class="text-sm">No major improvements needed.</p>
+
+    groups.forEach(group => {
+      const arr = e[group.key];
+      if (!Array.isArray(arr) || arr.length === 0) return;
+      const div = document.createElement('div');
+      div.className = 'mb-5';
+      div.innerHTML = `<div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">${group.label} <span class="font-normal normal-case tracking-normal text-slate-400">(${arr.length})</span></div>`;
+      const chips = document.createElement('div');
+      chips.className = 'flex flex-wrap gap-1.5';
+      arr.slice(0, group.limit).forEach(item => {
+        const chip = document.createElement('span');
+        chip.className = 'entity-chip';
+        chip.textContent = item;
+        chips.appendChild(chip);
+      });
+      if (arr.length > group.limit) {
+        const more = document.createElement('span');
+        more.className = 'entity-chip';
+        more.style.color = '#94a3b8';
+        more.textContent = `+ ${arr.length - group.limit} more`;
+        chips.appendChild(more);
+      }
+      div.appendChild(chips);
+      container.appendChild(div);
+    });
+
+    if (container.children.length === 0) {
+      container.innerHTML = '<div class="text-sm text-slate-400">No entities detected.</div>';
+    }
+  }
+
+  // -----------------------------
+  // JOBS
+  // -----------------------------
+  function renderJobs(data) {
+    const list = document.getElementById('jobsList');
+    list.innerHTML = '';
+    const matches = (data.stage4c_jobs && data.stage4c_jobs.matches) || [];
+
+    if (matches.length === 0) {
+      list.innerHTML = `
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-8 text-center text-sm text-slate-500">
+          No matching jobs found at this time.
+        </div>
+      `;
+      return;
+    }
+
+    matches.forEach((job) => {
+      const card = document.createElement('div');
+      card.className = 'bg-white border border-slate-200 rounded-xl shadow-sm p-5 hover:shadow-md transition';
+
+      const match = job.match_score || 0;
+      let matchBg, matchColor;
+      if (match >= 60) { matchBg = 'bg-emerald-100'; matchColor = 'text-emerald-700'; }
+      else if (match >= 40) { matchBg = 'bg-blue-100'; matchColor = 'text-blue-700'; }
+      else { matchBg = 'bg-slate-100'; matchColor = 'text-slate-600'; }
+
+      card.innerHTML = `
+        <div class="flex items-start justify-between gap-4">
+          <div class="flex-1 min-w-0">
+            <h3 class="text-base font-bold text-slate-900 leading-tight">${escapeHtml(job.title || 'Untitled')}</h3>
+            <div class="text-sm text-slate-600 mt-0.5">${escapeHtml(job.company || 'Unknown company')}</div>
+            <div class="flex flex-wrap gap-3 mt-3 text-xs text-slate-500">
+              ${job.location ? `
+                <div class="flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                  ${escapeHtml(job.location)}
+                </div>` : ''}
+              ${job.employment_type ? `
+                <div class="flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                  ${escapeHtml(job.employment_type)}
+                </div>` : ''}
+              ${job.salary ? `
+                <div class="flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                  ${escapeHtml(job.salary)}
+                </div>` : ''}
             </div>
-        `;
-    } else {
-        suggestionsList.innerHTML = allSuggestions.map(s => {
-            const colorMap = {
-                critical: { bg: 'bg-red-50', border: 'border-red-200', text: 'text-red-700', icon: 'bg-red-100 text-red-600' },
-                important: { bg: 'bg-amber-50', border: 'border-amber-200', text: 'text-amber-700', icon: 'bg-amber-100 text-amber-600' },
-                minor: { bg: 'bg-blue-50', border: 'border-blue-200', text: 'text-blue-700', icon: 'bg-blue-100 text-blue-600' },
-            };
-            const c = colorMap[s.severity];
-            
-            return `
-                <div class="bg-white border ${c.border} rounded-2xl p-5 shadow-sm">
-                    <div class="flex items-start gap-3">
-                        <div class="w-10 h-10 ${c.icon} rounded-lg flex items-center justify-center flex-shrink-0">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
-                            </svg>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <div class="flex items-center gap-2 mb-1">
-                                <span class="text-xs font-bold uppercase ${c.text}">${s.severity}</span>
-                                <span class="text-xs text-slate-400">·</span>
-                                <span class="text-xs text-slate-500">${s.source ?? 'Industry source'}</span>
-                            </div>
-                            <h3 class="font-bold text-slate-900 mb-2">${s.title ?? ''}</h3>
-                            <p class="text-sm text-slate-600 mb-3 leading-relaxed">${s.explanation ?? ''}</p>
-                            <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
-                                <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">How to fix</div>
-                                <p class="text-sm text-slate-700">${s.fix_advice ?? ''}</p>
-                            </div>
-                            ${s.template ? `
-                                <div class="mt-2 bg-slate-900 text-slate-100 rounded-lg p-3 font-mono text-xs whitespace-pre-line">${s.template}</div>
-                            ` : ''}
-                        </div>
-                    </div>
-                </div>
-            `;
-        }).join('');
+            ${job.url ? `<a href="${escapeAttr(job.url)}" target="_blank" rel="noopener noreferrer" class="inline-block mt-3 text-sm font-semibold text-brand hover:text-brand-dark transition">View opportunity →</a>` : ''}
+          </div>
+          <div class="w-14 h-14 rounded-full flex items-center justify-center font-bold text-base flex-shrink-0 ${matchBg} ${matchColor}">${match}</div>
+        </div>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  // -----------------------------
+  // NAVIGATION
+  // -----------------------------
+  function setupNavigation() {
+    const buttons = document.querySelectorAll('.nav-btn[data-target]');
+    buttons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.dataset.target;
+        const target = document.getElementById(targetId);
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          setActive(targetId);
+        }
+      });
+    });
+
+    // Auto-update active sidebar on scroll
+    const sections = ['overview', 'suggestions', 'ats', 'entities', 'jobs'];
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          setActive(entry.target.id);
+        }
+      });
+    }, { rootMargin: '-30% 0px -60% 0px', threshold: 0 });
+
+    sections.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+  }
+
+  function setActive(targetId) {
+    document.querySelectorAll('.nav-btn[data-target]').forEach(b => b.classList.remove('active'));
+    const btn = document.querySelector(`.nav-btn[data-target="${targetId}"]`);
+    if (btn) btn.classList.add('active');
+  }
+
+  // -----------------------------
+  // HELPERS
+  // -----------------------------
+  function getVerdict(score) {
+    if (score >= 85) {
+      return { label: 'Excellent', bg: '#d1fae5', color: '#065f46', desc: 'Highly ATS-compatible. Minor tweaks at best.' };
     }
-    
-    // === Job matches ===
-    const jobsList = document.getElementById('jobs-list');
-    if (jobs.length === 0) {
-        jobsList.innerHTML = '<div class="bg-white border border-slate-200 rounded-2xl p-6 text-center text-slate-500">No jobs found</div>';
-    } else {
-        jobsList.innerHTML = jobs.map(job => {
-            const matchPct = job.match_score ?? 0;
-            let barColor = 'bg-slate-400';
-            if (matchPct >= 60) barColor = 'bg-emerald-500';
-            else if (matchPct >= 40) barColor = 'bg-blue-500';
-            else if (matchPct >= 25) barColor = 'bg-amber-500';
-            else barColor = 'bg-slate-400';
-            
-            return `
-                <a href="${job.url}" target="_blank" class="block bg-white border border-slate-200 rounded-2xl p-5 shadow-sm hover:shadow-md hover:border-brand transition group">
-                    <div class="flex items-start justify-between gap-4 mb-3">
-                        <div class="min-w-0 flex-1">
-                            <h3 class="font-bold text-slate-900 group-hover:text-brand transition mb-1">${job.title ?? 'Untitled'}</h3>
-                            <p class="text-sm text-slate-600">${job.company ?? 'Unknown company'}</p>
-                            <div class="flex flex-wrap items-center gap-2 mt-2 text-xs text-slate-500">
-                                <span class="flex items-center gap-1">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                    </svg>
-                                    ${job.location ?? 'MY'}
-                                </span>
-                                ${job.employment_type ? `
-                                    <span>·</span>
-                                    <span>${job.employment_type}</span>
-                                ` : ''}
-                                ${job.is_remote ? `
-                                    <span>·</span>
-                                    <span class="px-1.5 py-0.5 bg-emerald-100 text-emerald-700 rounded font-semibold">Remote</span>
-                                ` : ''}
-                            </div>
-                        </div>
-                        <div class="text-right flex-shrink-0">
-                            <div class="text-2xl font-black text-slate-900">${matchPct}%</div>
-                            <div class="text-xs text-slate-500 font-medium">match</div>
-                        </div>
-                    </div>
-                    <div class="h-1.5 bg-slate-100 rounded-full overflow-hidden">
-                        <div class="h-full ${barColor} rounded-full transition-all duration-1000" style="width: ${matchPct}%"></div>
-                    </div>
-                </a>
-            `;
-        }).join('');
+    if (score >= 70) {
+      return { label: 'Good', bg: '#dbeafe', color: '#1e40af', desc: 'Solid foundation with room for improvement.' };
     }
-    
-    // === Entities ===
-    const entities = data.stage3_entities ?? {};
-    
-    const skillsContainer = document.getElementById('entities-skills');
-    skillsContainer.innerHTML = (entities.skills ?? []).slice(0, 30).map(s => `
-        <span class="px-3 py-1 bg-blue-50 text-blue-700 border border-blue-200 rounded-full text-sm font-medium">${s}</span>
-    `).join('') || '<span class="text-sm text-slate-500">No skills detected</span>';
-    
-    const orgsContainer = document.getElementById('entities-orgs');
-    orgsContainer.innerHTML = (entities.organizations ?? []).slice(0, 20).map(o => `
-        <span class="px-3 py-1 bg-purple-50 text-purple-700 border border-purple-200 rounded-full text-sm font-medium">${o}</span>
-    `).join('') || '<span class="text-sm text-slate-500">No organizations detected</span>';
-    
-    const contactContainer = document.getElementById('entities-contact');
-    const contact = entities.contact ?? {};
-    const contactItems = [];
-    if (contact.email) contactItems.push(`<div><strong>Email:</strong> ${contact.email}</div>`);
-    if (contact.phone) contactItems.push(`<div><strong>Phone:</strong> ${contact.phone}</div>`);
-    if (contact.linkedin) contactItems.push(`<div><strong>LinkedIn:</strong> ${contact.linkedin}</div>`);
-    if (contact.github) contactItems.push(`<div><strong>GitHub:</strong> ${contact.github}</div>`);
-    contactContainer.innerHTML = contactItems.join('') || '<span class="text-slate-500">No contact info detected</span>';
-}
+    if (score >= 55) {
+      return { label: 'Fair', bg: '#fef3c7', color: '#854d0e', desc: 'Several issues to address before applying.' };
+    }
+    return { label: 'Needs Work', bg: '#fee2e2', color: '#991b1b', desc: 'Substantial revisions recommended.' };
+  }
+
+  function animateCount(elementId, from, to, duration) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    const start = performance.now();
+    function tick(now) {
+      const elapsed = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - elapsed, 3);
+      const value = Math.round(from + (to - from) * eased);
+      el.textContent = value;
+      if (elapsed < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function escapeHtml(str) {
+    if (str == null) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function escapeAttr(str) { return escapeHtml(str); }
+
+})();

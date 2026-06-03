@@ -138,7 +138,8 @@ def analyze():
         predicted_category = predictions[0]["category"] if predictions else None
 
         # === Stage 4b: ATS scoring ===
-        ats_result = _pipeline["ats_scorer"].score(text)
+        ats_result = _pipeline["ats_scorer"].score(
+            text, file_path=str(saved_path))
 
         # === Stage 4c: Job matching ===
         match_result = _pipeline["job_matcher"].match(
@@ -178,6 +179,7 @@ def analyze():
                 "rule_score": ats_result.get("rule_score"),
                 "ml_score": ats_result.get("ml_score"),
                 "breakdown": ats_result["breakdown"],
+                "category_scores": ats_result.get("category_scores", {}),
                 "issues": ats_result["issues"],
                 "strengths": ats_result["strengths"],
             },

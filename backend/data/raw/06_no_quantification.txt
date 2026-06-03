@@ -1,0 +1,43 @@
+Ryan Kumar
+ryan.kumar@gmail.com  |  +60 11-345 6789
+linkedin.com/in/ryankumar  |  github.com/ryankumar
+Bangsar, Kuala Lumpur
+
+PROFILE
+Backend engineer specializing in distributed systems and microservices architecture. Strong background in cloud-native development and database optimization.
+
+EXPERIENCE
+
+Senior Backend Engineer at CloudScale Solutions                            Feb 2023 - Present
+- Designed and implemented event-driven microservices architecture
+- Built REST and GraphQL APIs for the core platform
+- Led the migration from monolithic to distributed services
+- Optimized database queries for the customer dashboard
+- Mentored junior engineers on backend best practices
+- Implemented caching strategies to improve performance
+
+Backend Engineer at TechMy Sdn Bhd                                          Mar 2021 - Jan 2023
+- Developed RESTful APIs for the company's mobile applications
+- Refactored legacy code to improve maintainability
+- Implemented automated testing across the codebase
+- Built CI/CD pipelines using Jenkins and Docker
+- Designed database schemas for new product features
+- Collaborated with frontend team on API contracts
+
+EDUCATION
+
+Bachelor of Computer Engineering                                                    2016 - 2021
+Universiti Teknologi Malaysia
+CGPA: 3.82/4.00
+
+PROJECTS
+- Built a real-time chat application using WebSocket
+- Open-source contribution to Django framework
+- Personal blog platform with markdown rendering
+
+SKILLS
+Programming: Python, Java, Go, JavaScript, SQL
+Frameworks: Django, Flask, Spring Boot, FastAPI, Express
+Databases: PostgreSQL, MySQL, MongoDB, Redis, Cassandra
+Cloud: AWS, GCP, Docker, Kubernetes, Terraform
+Tools: Git, Jenkins, Jira, Postman, Datadog

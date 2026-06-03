@@ -1,0 +1,39 @@
+Mei Ling Chong
+meiling.chong@gmail.com  |  +60 11-234 5678
+linkedin.com/in/meilingchong  |  github.com/meilingchong
+Petaling Jaya, Selangor
+
+PROFILE
+Backend developer with 3 years of experience building web services. Strong in Python and Java with growing expertise in cloud platforms.
+
+EXPERIENCE
+
+Backend Developer at TechMalaysia Sdn Bhd                                   Jan 2023 - Present
+- Developed REST APIs for the company's flagship product
+- Implemented authentication and authorization using OAuth2
+- Optimized database queries improving performance significantly
+- Built automated testing pipeline for the backend services
+- Collaborated with frontend team on API design
+
+Junior Developer at WebStart Solutions                                     Jul 2021 - Dec 2022
+- Built backend services for 3 client projects
+- Wrote unit tests for new features
+- Participated in code reviews and pair programming
+- Documented APIs using Swagger
+- Helped maintain the company's internal tools
+
+EDUCATION
+
+Bachelor of Computer Science                                                        2017 - 2021
+Sunway University, Selangor
+CGPA: 3.55/4.00
+
+PROJECTS
+- Personal portfolio website built with Vue.js
+- Open-source contribution to small Python library
+
+SKILLS
+Programming: Python, Java, JavaScript, SQL
+Frameworks: Django, Flask, Spring Boot
+Databases: PostgreSQL, MySQL, MongoDB
+Tools: Git, Docker, Postman, Jira

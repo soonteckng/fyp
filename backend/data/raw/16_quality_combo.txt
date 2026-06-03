@@ -1,0 +1,27 @@
+Tom Chee
+hotguytom123@gmail.com  |  +60 11-345 6789
+linkedin.com/in/tomchee  |  github.com/tomchee
+Kuala Lumpur
+
+EXPERIENCE
+
+Junior Web Developer at WebTech Sdn Bhd                                    Mar 2023 - Present
+- Responsible for maintaining company website
+- Helped with bug fixes and minor features
+- Assisted with deployment tasks
+- Worked on documentation updates
+
+Intern at StartupKL                                                        Jun 2022 - Feb 2023
+- Was tasked with frontend development
+- Involved in client meetings
+- Participated in code reviews
+
+EDUCATION
+
+Bachelor of Computer Science                                                        2019 - 2022
+Universiti Malaya, Kuala Lumpur
+CGPA: 3.10/4.00
+
+SKILLS
+Programming: HTML, CSS, JavaScript, Python
+Tools: Git, VS Code

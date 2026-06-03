@@ -1,0 +1,36 @@
+Alex Chen
+Petaling Jaya, Selangor, Malaysia
++60 12-345 6789
+linkedin.com/in/alexchen-dev
+github.com/alexchen
+
+PROFILE
+Software engineer with 3 years of experience building scalable web applications. Specialized in Python, Django, and cloud infrastructure on AWS.
+
+EXPERIENCE
+
+Software Engineer at TechMalaysia Sdn Bhd                                  Jan 2023 - Present
+- Developed RESTful APIs serving 50,000+ daily active users
+- Reduced server response time by 40% through query optimization
+- Led migration from monolithic to microservices architecture
+
+Junior Developer at WebStart Solutions                                     Jun 2021 - Dec 2022
+- Built responsive web interfaces using React and Tailwind CSS
+- Managed deployment pipelines, reducing release cycles by 60%
+- Mentored 2 interns on Git workflows and code review practices
+
+EDUCATION
+
+Bachelor of Computer Science                                                          2018 - 2021
+University of Malaya, Kuala Lumpur
+CGPA: 3.75/4.00
+
+PROJECTS
+- E-commerce platform handling 10,000+ transactions monthly
+- Open-source contribution to Django REST Framework
+
+SKILLS
+Programming: Python, JavaScript, Java, SQL
+Frameworks: Django, Flask, React, Vue.js
+Cloud: AWS, Docker, Kubernetes, Jenkins
+Tools: Git, Jira, Postman, VS Code

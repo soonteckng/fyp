@@ -1,0 +1,16 @@
+Brian Lim
+brian.lim@gmail.com  |  +60 12-678 9012
+linkedin.com/in/brianlim  |  github.com/brianlim
+Kuala Lumpur, Malaysia
+
+EXPERIENCE
+Software Developer at WebTech Sdn Bhd                                       Jan 2023 - Present
+Developed web applications using React and Node.js.
+
+EDUCATION
+Bachelor of Computer Science                                                        2018 - 2022
+Universiti Malaya, Kuala Lumpur
+
+SKILLS
+Programming: JavaScript, Python, SQL
+Frameworks: React, Node.js, Express

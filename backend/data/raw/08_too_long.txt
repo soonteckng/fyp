@@ -1,0 +1,81 @@
+Christopher Yap
+christopher.yap@gmail.com  |  +60 11-456 7890
+linkedin.com/in/christopheryap  |  github.com/chrisyap
+Mont Kiara, Kuala Lumpur, Malaysia
+
+PROFILE
+Highly experienced full-stack software engineer with over 10 years of professional experience designing, developing, and deploying enterprise-scale web applications across financial services, e-commerce, healthcare, and education sectors. Proven track record of leading cross-functional engineering teams of 5 to 25 people across multiple time zones. Deep expertise in modern web technologies including React, Vue.js, Angular, Node.js, Django, Flask, and Spring Boot. Extensive cloud infrastructure experience on AWS, Google Cloud Platform, and Microsoft Azure. Specialized in building scalable microservices architectures, real-time data processing pipelines, and machine learning model deployment. Strong advocate for software craftsmanship, test-driven development, continuous integration, DevOps culture, and engineering excellence. Adept at translating complex business requirements into technical solutions and communicating effectively with both technical and non-technical stakeholders.
+
+PROFESSIONAL EXPERIENCE
+
+Principal Software Engineer at Enterprise Solutions Malaysia                Jan 2022 - Present
+- Led the architecture and development of a multi-tenant SaaS platform serving over 250,000 active users across 15 countries in Southeast Asia
+- Designed and implemented microservices architecture using Docker, Kubernetes, and AWS EKS, reducing infrastructure costs by 42% while improving system reliability to 99.97% uptime
+- Built real-time data analytics pipeline processing 2.5 million events per day using Apache Kafka, Apache Spark, and ClickHouse for sub-second query performance
+- Spearheaded migration from monolithic Ruby on Rails application to event-driven microservices in Go and Python, completed 3 months ahead of schedule
+- Established engineering best practices, code review standards, and CI/CD pipelines using GitHub Actions, reducing deployment time from 4 hours to 12 minutes
+- Mentored 8 senior engineers and 4 staff engineers, supporting their career progression and conducting weekly one-on-one meetings
+- Collaborated with product management, design, and business stakeholders to define technical roadmap and prioritize engineering investments
+
+Senior Software Engineer at FinTech Innovators                              Mar 2019 - Dec 2021
+- Architected and built core payment processing engine handling $500M in annual transaction volume with 99.99% uptime
+- Implemented PCI-DSS compliant payment gateway integration with Stripe, PayPal, and local Malaysian payment providers including iPay88, MOLPay, and FPX
+- Reduced payment processing latency from 1.2 seconds to 180 milliseconds through algorithm optimization and Redis caching strategies
+- Led the design and implementation of fraud detection system using machine learning, achieving 94% accuracy with 0.3% false positive rate
+- Built customer-facing dashboard used by 45,000 merchants for transaction analytics and reporting, with sub-100ms response times
+- Mentored 5 junior engineers through pair programming sessions, code reviews, and architectural design discussions
+- Established engineering metrics and KPIs for the platform team, presenting monthly progress reports to executive leadership
+
+Software Engineer at HealthTech Malaysia                                    Aug 2016 - Feb 2019
+- Developed electronic health records system used by 320 hospitals and clinics across Malaysia, supporting 1.8 million patient records
+- Implemented HL7 FHIR integration for interoperability with major hospital information systems
+- Built real-time appointment scheduling system processing 50,000 bookings per day with conflict resolution algorithms
+- Designed and developed patient mobile application reaching 4.2 stars on Apple App Store with 180,000 downloads
+- Led code migration from PHP to Python/Django, improving system performance by 65% and reducing infrastructure costs by 30%
+- Collaborated with medical professionals to ensure clinical workflow accuracy and regulatory compliance
+
+Junior Software Engineer at WebStart Solutions                              Jun 2014 - Jul 2016
+- Built responsive e-commerce websites for 25+ clients using PHP, MySQL, jQuery, and Bootstrap
+- Implemented payment integration, inventory management, and customer relationship management features
+- Optimized website performance achieving 90+ scores on Google PageSpeed Insights consistently
+- Provided technical support and training for client teams on content management systems
+- Participated in agile sprint planning, retrospectives, and daily standup meetings
+
+EDUCATION
+
+Master of Computer Science (Distributed Systems)                                    2012 - 2014
+Universiti Malaya, Kuala Lumpur
+CGPA: 3.92/4.00 | Thesis: "Scalable Real-Time Data Processing in Distributed Systems"
+
+Bachelor of Computer Science (Software Engineering)                                 2008 - 2012
+Universiti Sains Malaysia, Penang
+CGPA: 3.85/4.00 | Dean's List 2009, 2010, 2011, 2012
+
+CERTIFICATIONS
+- AWS Certified Solutions Architect - Professional (2023)
+- Google Cloud Professional Cloud Architect (2022)
+- Certified Kubernetes Administrator (CKA) - 2022
+- HashiCorp Certified: Terraform Associate (2021)
+- Microsoft Certified: Azure Solutions Architect Expert (2020)
+
+PROJECTS
+- Open-source contributor to Django REST Framework, FastAPI, and Vue.js with 50+ merged pull requests
+- Personal blog on software engineering reaching 25,000 monthly readers with 200+ technical articles published
+- Built and open-sourced library for distributed task scheduling with 1,200+ GitHub stars
+
+SPEAKING ENGAGEMENTS
+- PyCon Malaysia 2023 keynote on "Building Resilient Microservices"
+- DevOps Days Kuala Lumpur 2022 talk on "Observability at Scale"
+- 8 internal company tech talks at previous employers
+
+LANGUAGES
+- English (Native), Mandarin (Professional), Malay (Professional), Cantonese (Conversational)
+
+SKILLS
+Programming: Python, Go, Java, JavaScript, TypeScript, Ruby, PHP, SQL, Bash
+Frontend: React, Vue.js, Angular, Next.js, Nuxt.js, Tailwind CSS, Material UI
+Backend: Django, Flask, FastAPI, Spring Boot, Node.js, Express, Ruby on Rails
+Databases: PostgreSQL, MySQL, MongoDB, Redis, Cassandra, Elasticsearch, ClickHouse
+Cloud: AWS, GCP, Azure, Docker, Kubernetes, Terraform, Helm, Istio
+Data: Apache Kafka, Apache Spark, Airflow, dbt, Snowflake
+Tools: Git, GitHub Actions, Jenkins, CircleCI, ArgoCD, Datadog, Grafana, Prometheus

@@ -1,0 +1,35 @@
+Daniel Tan
+Bukit Bintang, Kuala Lumpur, Malaysia
+daniel.tan@gmail.com
++60 12-987 6543
+
+PROFILE
+Data analyst with 3 years of experience turning raw data into business insights. Strong background in SQL, Python, and visualization tools.
+
+EXPERIENCE
+
+Data Analyst at FinanceFirst Bank                                          Feb 2023 - Present
+- Analyzed transaction data for 500,000+ customers monthly
+- Built 15+ Tableau dashboards used by C-suite executives daily
+- Reduced reporting cycle from 3 days to 4 hours through automation
+
+Junior Analyst at RetailMy Sdn Bhd                                          Sep 2021 - Jan 2023
+- Created weekly sales reports covering 200+ retail outlets
+- Identified $2M cost-saving opportunity through supply chain analysis
+- Trained 5 team members on SQL and Excel best practices
+
+EDUCATION
+
+Bachelor of Science in Statistics                                                   2017 - 2021
+Universiti Malaya, Kuala Lumpur
+CGPA: 3.65/4.00
+
+PROJECTS
+- Customer churn prediction model achieving 87% accuracy
+- Sales forecasting dashboard with 92% accuracy on weekly predictions
+
+SKILLS
+Programming: Python, R, SQL, VBA
+Analytics: Pandas, NumPy, Scikit-learn, Statsmodels
+Visualization: Tableau, Power BI, Matplotlib, Seaborn
+Databases: PostgreSQL, MySQL, MongoDB

@@ -1,0 +1,32 @@
+Sarah Lim
+Subang Jaya, Selangor, Malaysia
+sarah.lim@gmail.com
+linkedin.com/in/sarahlim-uxd
+github.com/sarahlim
+
+PROFILE
+UX designer with 4 years of experience crafting user-centered digital experiences. Passionate about accessibility and design systems.
+
+EXPERIENCE
+
+Senior UX Designer at DigitalKL Studios                                    Mar 2022 - Present
+- Led redesign of mobile banking app used by 200,000+ customers
+- Increased user engagement by 35% through onboarding flow improvements
+- Established design system adopted across 8 product teams
+
+UX Designer at StartupHub Malaysia                                          Aug 2020 - Feb 2022
+- Designed responsive web interfaces for 12+ client projects
+- Conducted 50+ user interviews to inform design decisions
+- Reduced design-to-development handoff time by 40%
+
+EDUCATION
+
+Bachelor of Design (Hons) in Visual Communication                                  2016 - 2020
+Taylor's University, Subang Jaya
+CGPA: 3.85/4.00
+
+SKILLS
+Design: Figma, Adobe XD, Sketch, Photoshop, Illustrator
+Prototyping: Principle, ProtoPie, Framer
+Research: User interviews, A/B testing, usability testing, surveys
+Other: HTML, CSS, basic JavaScript

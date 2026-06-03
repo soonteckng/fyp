@@ -286,6 +286,7 @@ class ResumeEntityExtractor:
                 contact["phone"] = match.group(0).strip()
                 break
 
+        # Try URL form first (gives clean URL)
         linkedin_match = re.search(
             r"(?:linkedin\.com/in/|linkedin\.com/pub/)[a-zA-Z0-9_-]+",
             text,
@@ -293,6 +294,18 @@ class ResumeEntityExtractor:
         )
         if linkedin_match:
             contact["linkedin"] = linkedin_match.group(0)
+        else:
+            # Fallback: detect "LinkedIn: <name>" or just "LinkedIn" mention
+            # (PDF hyperlinks lose the URL during text extraction)
+            linkedin_text_match = re.search(
+                r"linkedin\s*[:\-]\s*([A-Za-z][A-Za-z0-9_\s-]{1,40})",
+                text,
+                re.IGNORECASE,
+            )
+            if linkedin_text_match:
+                contact["linkedin"] = f"LinkedIn: {linkedin_text_match.group(1).strip()}"
+            elif re.search(r"\blinkedin\b", text, re.IGNORECASE):
+                contact["linkedin"] = "LinkedIn (URL not extracted - check resume)"
 
         github_match = re.search(
             r"github\.com/[a-zA-Z0-9_-]+",
@@ -301,6 +314,16 @@ class ResumeEntityExtractor:
         )
         if github_match:
             contact["github"] = github_match.group(0)
+        else:
+            github_text_match = re.search(
+                r"github\s*[:\-]\s*([A-Za-z][A-Za-z0-9_\s-]{1,40})",
+                text,
+                re.IGNORECASE,
+            )
+            if github_text_match:
+                contact["github"] = f"GitHub: {github_text_match.group(1).strip()}"
+            elif re.search(r"\bgithub\b", text, re.IGNORECASE):
+                contact["github"] = "GitHub (URL not extracted - check resume)"
 
         return contact
 

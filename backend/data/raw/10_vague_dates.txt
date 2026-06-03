@@ -1,0 +1,41 @@
+David Ng
+david.ng@gmail.com  |  +60 11-567 8901
+linkedin.com/in/davidng  |  github.com/davidng
+Damansara, Selangor
+
+PROFILE
+Backend developer with extensive experience in Python and cloud infrastructure. Passionate about building scalable systems.
+
+EXPERIENCE
+
+Senior Backend Engineer at CloudTech Solutions
+- I worked there for a few years building microservices
+- Designed REST APIs serving 100,000+ daily users
+- Reduced infrastructure costs by 35% through optimization
+- Led a team of 5 engineers on platform redesign
+- Implemented CI/CD pipelines reducing deployment time by 70%
+
+Backend Engineer at DataHub Sdn Bhd
+- Worked there for several years on data processing systems
+- Built ETL pipelines processing 2M records daily
+- Optimized database queries reducing latency by 60%
+- Mentored 3 junior developers on Python best practices
+
+Software Engineer at WebCraft Studios
+- Was there for quite a while developing web applications
+- Built responsive web interfaces for 15+ clients
+- Improved page load times by 45% through optimization
+- Collaborated with design team on UI/UX improvements
+
+EDUCATION
+
+Bachelor of Computer Science                                                        2014 - 2018
+Universiti Teknologi Malaysia, Johor
+CGPA: 3.78/4.00
+
+SKILLS
+Programming: Python, Java, Go, JavaScript, SQL
+Frameworks: Django, Flask, FastAPI, Spring Boot
+Cloud: AWS, GCP, Docker, Kubernetes
+Databases: PostgreSQL, MongoDB, Redis, Elasticsearch
+Tools: Git, Jenkins, Jira, Datadog

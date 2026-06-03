@@ -1,0 +1,51 @@
+Rachel Lim
+rachel.lim@gmail.com  |  +60 12-456 7890
+linkedin.com/in/rachellim  |  github.com/rachellim
+Bukit Bintang, Kuala Lumpur
+
+PROFILE
+Senior software engineer with 6 years of experience building scalable distributed systems. Specialized in cloud-native architecture, microservices, and DevOps practices.
+
+EXPERIENCE
+
+Senior Software Engineer at CloudScale Solutions                           Feb 2022 - Present
+- Designed and implemented event-driven microservices serving 350,000 daily active users
+- Reduced API latency by 62% through Redis caching and database query optimization
+- Led migration from monolithic to microservices architecture across 4 quarters
+- Built CI/CD pipeline reducing deployment time from 4 hours to 18 minutes
+- Mentored 6 junior engineers and conducted 25+ technical interviews
+- Saved $120,000 annually through AWS infrastructure cost optimization
+
+Software Engineer at FinTech Innovators                                    Aug 2019 - Jan 2022
+- Built payment processing engine handling $80M in annual transaction volume
+- Implemented fraud detection ML model achieving 93% accuracy with 0.4% false positive rate
+- Reduced server response times from 800ms to 240ms through algorithm optimization
+- Developed customer dashboard used by 18,000 merchants daily
+- Led adoption of automated testing increasing code coverage from 35% to 88%
+
+Junior Engineer at WebStart Malaysia                                       Jun 2018 - Jul 2019
+- Built RESTful APIs serving 8,000 daily active users
+- Optimized database queries achieving 45% performance improvement
+- Mentored 2 interns on Git workflows and code review practices
+- Contributed 25 merged pull requests to internal libraries
+
+EDUCATION
+
+Bachelor of Computer Science (Software Engineering)                                 2014 - 2018
+Universiti Malaya, Kuala Lumpur
+CGPA: 3.86/4.00 | Dean's List 2016, 2017, 2018
+
+CERTIFICATIONS
+AWS Certified Solutions Architect - Professional (2023)
+Certified Kubernetes Administrator (2022)
+
+PROJECTS
+- Open-source contributor to Django REST Framework with 45+ merged pull requests
+- Personal blog reaching 12,000 monthly readers with 80+ technical articles
+
+SKILLS
+Programming: Python, Go, Java, JavaScript, TypeScript, SQL
+Frameworks: Django, Flask, FastAPI, Spring Boot, React, Vue.js
+Cloud: AWS, GCP, Docker, Kubernetes, Terraform
+Databases: PostgreSQL, MongoDB, Redis, Elasticsearch
+Tools: Git, GitHub Actions, Jenkins, Datadog, Grafana

@@ -1,0 +1,38 @@
+Jessica Tan
+cutejessica1999@gmail.com  |  +60 12-789 0123
+linkedin.com/in/jessicatan  |  github.com/jessicatan
+Petaling Jaya, Selangor
+
+PROFILE
+Frontend developer with 3 years of experience building responsive web applications. Specialized in React, TypeScript, and modern CSS frameworks.
+
+EXPERIENCE
+
+Frontend Developer at WebStudio KL                                          Apr 2023 - Present
+- Built responsive web interfaces serving 75,000+ monthly active users
+- Reduced bundle size by 45% through code splitting and lazy loading
+- Implemented design system used across 6 production applications
+- Mentored 2 junior developers on React best practices
+
+Junior Frontend Developer at PixelCraft Sdn Bhd                             Jun 2021 - Mar 2023
+- Developed React components for client e-commerce sites
+- Improved page load times by 38% through performance optimization
+- Collaborated with 4 designers to translate Figma mockups into code
+- Built 12+ landing pages with average conversion rate of 8.5%
+
+EDUCATION
+
+Bachelor of Computer Science                                                        2017 - 2021
+Sunway University, Selangor
+CGPA: 3.72/4.00
+
+PROJECTS
+- E-commerce site redesign improving conversion by 25%
+- Personal portfolio with 50,000+ visitors
+
+SKILLS
+Languages: JavaScript, TypeScript, HTML5, CSS3, Python
+Frameworks: React, Next.js, Vue.js, Svelte
+Styling: Tailwind CSS, Sass, Styled Components, Material UI
+Tools: Git, Webpack, Vite, npm, Storybook
+Testing: Jest, React Testing Library, Cypress
