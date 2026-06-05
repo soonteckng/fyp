@@ -17,6 +17,14 @@ from pathlib import Path
 import spacy
 from spacy.matcher import PhraseMatcher
 
+# LLM client — optional; falls back gracefully if unavailable
+try:
+    import sys as _sys
+    _sys.path.insert(0, str(Path(__file__).parent.parent))
+    from ml.llm_client import llm_client
+except Exception:
+    llm_client = None
+
 
 GENERIC_SKILL_NOISE = {
     "operations", "transactions", "programming", "interactive", "analytical",
@@ -95,8 +103,9 @@ class ResumeEntityExtractor:
 
     DEFAULT_SKILLS_PATH = Path(__file__).parent.parent / "data" / "processed" / "skills_combined.txt"
 
-    def __init__(self, skills_path=None, verbose=True):
+    def __init__(self, skills_path=None, verbose=True, use_llm_cleanup=True):
         self.verbose = verbose
+        self.use_llm_cleanup = use_llm_cleanup
 
         self._log("Loading spaCy model (en_core_web_sm)...")
         self.nlp = spacy.load("en_core_web_sm")
@@ -133,6 +142,18 @@ class ResumeEntityExtractor:
         entities = self._extract_general_entities(doc)
         skills = self._extract_skills(doc)
         entities = self._apply_filters(entities, skills)
+
+        # Optional LLM cleanup pass: reclassifies all four lists in one call
+        llm_cleanup_ran = False
+        if self.use_llm_cleanup and llm_client is not None and llm_client.is_available():
+            cleaned = self._llm_cleanup_entities(entities, skills)
+            if cleaned is not None:
+                entities["persons"] = cleaned["persons"]
+                entities["organizations"] = cleaned["organizations"]
+                entities["locations"] = cleaned["locations"]
+                skills = cleaned["skills"]
+                llm_cleanup_ran = True
+
         contact = self._extract_contact(text)
 
         return {
@@ -142,6 +163,7 @@ class ResumeEntityExtractor:
             "locations": entities["locations"],
             "dates": entities["dates"],
             "skills": skills,
+            "llm_cleanup_ran": llm_cleanup_ran,
             "stats": {
                 "char_count": len(text),
                 "word_count": len(text.split()),
@@ -265,6 +287,116 @@ class ResumeEntityExtractor:
         if len(text) <= 4 and text.isupper() and " " not in text:
             return True
         return False
+
+    def _llm_cleanup_entities(self, entities, skills):
+        """
+        ONE Groq call that reclassifies all four entity lists simultaneously.
+
+        spaCy commonly mislabels technologies as ORG/GPE/PERSON and the
+        PhraseMatcher picks up degree names and generic terms as skills.
+        This method asks the LLM to sort every item into the correct bucket.
+
+        Returns {"persons": [...], "organizations": [...], "locations": [...], "skills": [...]}
+        or None on failure (caller keeps the spaCy/matcher output unchanged).
+        """
+        persons = entities.get("persons", [])
+        orgs = entities.get("organizations", [])
+        locs = entities.get("locations", [])
+
+        # Trim skill list sent to LLM — only items that look potentially noisy
+        # (short words, title-cased, no version numbers) to keep prompt size down.
+        # Real single-word technologies are fine to send; the LLM will keep them.
+        skills_to_check = skills  # send all; LLM is fast and context is cheap
+
+        if not any([persons, orgs, locs, skills_to_check]):
+            return None
+
+        system_prompt = (
+            "You are a strict resume data classifier. "
+            "You receive items extracted by an NLP model from a resume, each labelled with its "
+            "current (possibly wrong) category. Reclassify every item into exactly one of: "
+            "'person' (a real human name — first name + last name or recognisable full name), "
+            "'organization' (a real named company, university, school, or institution), "
+            "'location' (a real city, country, state, or geographic place), "
+            "'skill' (a specific technology, programming language, framework, tool, library, "
+            "or methodology — e.g. Python, React, Docker, PostgreSQL, Kubernetes, Agile), "
+            "or 'discard' (anything that does not fit the above). "
+            "\n\nPERSON rules: only real human names. Discard place names, single words like "
+            "'Dean', tool names like 'Git', 'Spring Boot', 'Grafana', job titles, "
+            "and anything that is not obviously a person's name. "
+            "\n\nSKILL rules — DISCARD these even if they look skill-like: "
+            "degree names ('Bachelor of Computer Science', 'Software Engineering'), "
+            "institution names ('Universiti Malaya', 'Sunway University'), "
+            "achievement phrases ('Dean\\'s List', 'First Class Honours'), "
+            "certification titles phrased as achievements ('Certified Kubernetes Administrator'), "
+            "generic nouns ('architecture', 'workflows', 'database', 'requests', 'queries', "
+            "'migration', 'performance improvement', 'CGPA', 'Computer Science'). "
+            "KEEP specific named technologies, languages, and tools. "
+            "When unsure whether something is a real skill or a generic term, discard it. "
+            "\n\nReturn ONLY a JSON object — no prose, no markdown, no explanation."
+        )
+
+        items_lines = (
+            [f'  - (person) "{p}"' for p in persons]
+            + [f'  - (organization) "{o}"' for o in orgs]
+            + [f'  - (location) "{l}"' for l in locs]
+            + [f'  - (skill) "{s}"' for s in skills_to_check]
+        )
+        user_prompt = (
+            "Items to reclassify:\n" + "\n".join(items_lines) + "\n\n"
+            "Return a JSON object with exactly these four keys:\n"
+            '{"persons": ["real human names only"], '
+            '"organizations": ["real companies/institutions only"], '
+            '"locations": ["real geographic places only"], '
+            '"skills": ["specific technologies/tools/languages/frameworks only"]}'
+        )
+
+        self._log(
+            f"LLM cleanup: reclassifying {len(persons)} persons, {len(orgs)} orgs, "
+            f"{len(locs)} locations, {len(skills_to_check)} skills..."
+        )
+        result = llm_client.json_complete(system_prompt, user_prompt, max_tokens=1200)
+
+        if not isinstance(result, dict):
+            self._log("LLM cleanup returned invalid result — skipping.")
+            return None
+
+        def _clean_list(key):
+            return [s.strip() for s in result.get(key, []) if isinstance(s, str) and s.strip()]
+
+        cleaned_persons = _clean_list("persons")
+        cleaned_orgs = _clean_list("organizations")
+        cleaned_locs = _clean_list("locations")
+        cleaned_skills = _clean_list("skills")
+
+        # Dedupe each list case-insensitively, preserving first-seen casing
+        def _dedupe(lst):
+            seen = set()
+            out = []
+            for item in lst:
+                if item.lower() not in seen:
+                    seen.add(item.lower())
+                    out.append(item)
+            return out
+
+        cleaned_persons = _dedupe(cleaned_persons)
+        cleaned_orgs = _dedupe(cleaned_orgs)
+        cleaned_locs = _dedupe(cleaned_locs)
+        cleaned_skills = _dedupe(cleaned_skills)
+
+        self._log(
+            f"LLM cleanup done: "
+            f"persons {len(persons)}→{len(cleaned_persons)}, "
+            f"orgs {len(orgs)}→{len(cleaned_orgs)}, "
+            f"locs {len(locs)}→{len(cleaned_locs)}, "
+            f"skills {len(skills_to_check)}→{len(cleaned_skills)}"
+        )
+        return {
+            "persons": cleaned_persons,
+            "organizations": cleaned_orgs,
+            "locations": cleaned_locs,
+            "skills": cleaned_skills,
+        }
 
     def _extract_contact(self, text):
         contact = {"email": None, "phone": None, "linkedin": None, "github": None}

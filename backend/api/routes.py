@@ -148,7 +148,7 @@ def analyze():
 
         # === Stage 5: Suggestions ===
         suggestion_result = _pipeline["suggester"].generate(
-            ats_result, predicted_category=predicted_category
+            ats_result, predicted_category=predicted_category, resume_text=text
         )
 
         # === Assemble response ===

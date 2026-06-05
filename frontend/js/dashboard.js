@@ -259,7 +259,7 @@
           ${item.template ? `
             <div class="bg-slate-50 border border-slate-100 rounded-lg p-3 text-xs font-mono whitespace-pre-wrap text-slate-700 mt-2">
               <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1 font-sans">Example</div>
-              ${escapeHtml(item.template)}
+<div>${escapeHtml(item.template).split('\n').map(l => l.trim()).join('\n')}</div>
             </div>
           ` : ''}
         `;

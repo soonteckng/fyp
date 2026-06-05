@@ -16,6 +16,14 @@ import re
 from typing import List, Dict, Optional
 from pathlib import Path
 
+# LLM client — optional; falls back gracefully if unavailable
+try:
+    import sys as _sys
+    _sys.path.insert(0, str(Path(__file__).parent.parent))
+    from ml.llm_client import llm_client
+except Exception:
+    llm_client = None
+
 
 # Severity levels
 CRITICAL = "critical"
@@ -355,19 +363,26 @@ class SuggestionEngine:
     def __init__(self, verbose: bool = False):
         self.verbose = verbose
 
-    def generate(self, ats_result: Dict, predicted_category: Optional[str] = None) -> Dict:
+    def generate(
+        self,
+        ats_result: Dict,
+        predicted_category: Optional[str] = None,
+        resume_text: Optional[str] = None,
+    ) -> Dict:
         """
         Generate suggestions from ATS Scorer output.
 
         Args:
             ats_result: dict from ATSScorer.score() containing 'issues' and 'breakdown'
             predicted_category: optional category from Stage 4a for domain-aware examples
+            resume_text: full parsed resume text; enables LLM-personalised suggestions
 
         Returns:
             {
                 "total_suggestions": int,
                 "by_severity": {"critical": [..], "important": [..], "minor": [..]},
-                "suggestions": [structured suggestion dicts, sorted by severity]
+                "suggestions": [structured suggestion dicts, sorted by severity],
+                "llm_enhanced": bool  (True if any suggestion was personalised by LLM)
             }
         """
         domain = _detect_domain(predicted_category)
@@ -393,11 +408,21 @@ class SuggestionEngine:
                 "template": template.get("template"),
                 "examples": [{"before": b, "after": a} for b, a in examples],
                 "source": template["source"],
+                "llm_enhanced": False,
             }
             suggestions.append(suggestion)
 
         # Sort by severity
         suggestions.sort(key=lambda s: self.SEVERITY_ORDER[s["severity"]])
+
+        # ── LLM personalisation pass ─────────────────────────────────────────
+        any_enhanced = False
+        if resume_text and llm_client is not None and llm_client.is_available() and suggestions:
+            enhanced = self._llm_enhance(suggestions, resume_text)
+            if enhanced:
+                any_enhanced = True
+                suggestions = enhanced
+        # ─────────────────────────────────────────────────────────────────────
 
         by_severity = {CRITICAL: [], IMPORTANT: [], MINOR: []}
         for s in suggestions:
@@ -412,7 +437,86 @@ class SuggestionEngine:
             },
             "suggestions": suggestions,
             "domain_used": domain,
+            "llm_enhanced": any_enhanced,
         }
+
+    # ------------------------------------------------------------------
+    # LLM enhancement (private)
+    # ------------------------------------------------------------------
+
+    def _llm_enhance(self, suggestions: List[Dict], resume_text: str) -> Optional[List[Dict]]:
+        """
+        Send ONE Groq call to personalise explanation/fix_advice for every suggestion.
+
+        Returns the updated suggestions list, or None if the LLM call failed
+        (caller keeps the original list unchanged).
+        """
+        system_prompt = (
+            "You are a professional resume reviewer. "
+            "You will receive a resume and a list of issues detected by an ATS scanner. "
+            "For each issue, write a personalised explanation and fix_advice that references "
+            "the candidate's ACTUAL content (quote real weak phrases, real dates, real bullets). "
+            "Rules: "
+            "(1) Each explanation must be under 50 words. "
+            "(2) Each fix_advice must be under 60 words. "
+            "(3) Do NOT invent content that is not in the resume. "
+            "(4) For date issues, quote the actual conflicting formats you see. "
+            "(5) For weak verb issues, quote the actual weak phrases found. "
+            "(6) Return ONLY a JSON array — no prose, no markdown."
+        )
+
+        issues_summary = "\n".join(
+            f'- id: "{s["id"]}" | issue: {s["issue_detected"]}'
+            for s in suggestions
+        )
+
+        user_prompt = (
+            f"RESUME:\n{resume_text}\n\n"
+            f"DETECTED ISSUES:\n{issues_summary}\n\n"
+            "Return a JSON array where each element has exactly these keys:\n"
+            '  {"id": "<template id from the list above>", '
+            '"explanation": "<personalised, under 50 words>", '
+            '"fix_advice": "<specific actionable fix referencing actual resume content, under 60 words>"}'
+        )
+
+        if self.verbose:
+            print("[SuggestionEngine] Calling LLM for personalised suggestions...")
+
+        llm_result = llm_client.json_complete(system_prompt, user_prompt, max_tokens=1500)
+        if not isinstance(llm_result, list):
+            if self.verbose:
+                print("[SuggestionEngine] LLM returned invalid/None result — using templates.")
+            return None
+
+        # Index LLM output by id for O(1) lookup
+        llm_by_id = {}
+        for item in llm_result:
+            if isinstance(item, dict) and "id" in item:
+                llm_by_id[item["id"]] = item
+
+        updated = []
+        for sug in suggestions:
+            llm_item = llm_by_id.get(sug["id"])
+            if (
+                llm_item
+                and isinstance(llm_item.get("explanation"), str)
+                and isinstance(llm_item.get("fix_advice"), str)
+                and llm_item["explanation"].strip()
+                and llm_item["fix_advice"].strip()
+            ):
+                sug = {
+                    **sug,
+                    "explanation": llm_item["explanation"].strip(),
+                    "fix_advice": llm_item["fix_advice"].strip(),
+                    "llm_enhanced": True,
+                }
+            updated.append(sug)
+
+        if self.verbose:
+            n = sum(1 for s in updated if s["llm_enhanced"])
+            print(f"[SuggestionEngine] LLM enhanced {n}/{len(updated)} suggestions.")
+
+        return updated
 
 
 # === Test harness ===
@@ -458,13 +562,19 @@ if __name__ == "__main__":
 
     print(f"Predicted category: {predicted}\n")
 
-    # Generate suggestions
-    engine = SuggestionEngine(verbose=False)
-    result = engine.generate(ats_result, predicted_category=predicted)
+    # Generate suggestions (pass resume_text to enable LLM enhancement)
+    engine = SuggestionEngine(verbose=True)
+    result = engine.generate(
+        ats_result,
+        predicted_category=predicted,
+        resume_text=parsed["text"],
+    )
 
+    llm_tag = " [LLM-enhanced]" if result.get("llm_enhanced") else " [template-only]"
     print(f"{'=' * 60}")
     print(
-        f"GENERATED {result['total_suggestions']} SUGGESTIONS  (domain: {result['domain_used']})")
+        f"GENERATED {result['total_suggestions']} SUGGESTIONS  "
+        f"(domain: {result['domain_used']}){llm_tag}")
     print(f"{'=' * 60}\n")
 
     severity_emoji = {"critical": "🔴", "important": "🟡", "minor": "🟢"}
@@ -475,7 +585,8 @@ if __name__ == "__main__":
             continue
         print(f"\n{severity_emoji[sev]} {sev.upper()} ({len(items)})\n")
         for i, sug in enumerate(items, start=1):
-            print(f"  {i}. {sug['title']}")
+            enhanced_tag = " ✨LLM" if sug.get("llm_enhanced") else " [template]"
+            print(f"  {i}. {sug['title']}{enhanced_tag}")
             print(f"     Detected: {sug['issue_detected']}")
             print(f"     Why: {sug['explanation']}")
             print(f"     Fix: {sug['fix_advice']}")
