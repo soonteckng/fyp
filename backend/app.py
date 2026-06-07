@@ -18,7 +18,7 @@ if sys.stdout.encoding != "utf-8":
     except Exception:
         pass
 
-from flask import Flask, jsonify, redirect, send_from_directory
+from flask import Flask, jsonify, send_from_directory
 from flask_cors import CORS
 from flask_login import LoginManager
 from dotenv import load_dotenv
@@ -90,16 +90,6 @@ def create_app() -> Flask:
     @app.route("/register.html")
     def register_page():
         return send_from_directory(str(FRONTEND_DIR), "register.html")
-
-    @app.route("/home.html")
-    @app.route("/home")
-    def home_page():
-        return redirect("/", code=301)
-
-    @app.route("/history.html")
-    @app.route("/history")
-    def history_page():
-        return redirect("/", code=301)
 
     @app.route("/profile")
     @app.route("/profile.html")
