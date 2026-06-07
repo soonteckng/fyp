@@ -49,6 +49,25 @@
     minor: 'Minor',
   };
 
+  // ── Bookmark state ──────────────────────────────────────────────────
+  const bookmarkState = {
+    isLoggedIn: false,
+    savedMap: new Map(), // job url → bookmark id
+  };
+
+  const STAR_FILLED = `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.601a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z"/></svg>`;
+  const STAR_OUTLINE = `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.601a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z"/></svg>`;
+
+  function setStarSaved(btn, saved) {
+    const base = 'star-btn w-8 h-8 rounded-lg flex items-center justify-center transition-all border';
+    const on   = 'border-brand bg-blue-50 text-brand';
+    const off  = 'border-slate-200 bg-white text-slate-400 hover:border-brand hover:text-brand';
+    btn.className = `${base} ${saved ? on : off}`;
+    btn.title = saved ? 'Remove from saved jobs' : 'Save job';
+    btn.setAttribute('aria-label', btn.title);
+    btn.innerHTML = saved ? STAR_FILLED : STAR_OUTLINE;
+  }
+
   const loadingEl = document.getElementById('loading');
   const errorEl = document.getElementById('error');
   const contentEl = document.getElementById('content');
@@ -63,7 +82,7 @@
     show(errorEl);
   }
 
-  document.addEventListener('DOMContentLoaded', function() {
+  document.addEventListener('DOMContentLoaded', async function() {
     show(loadingEl);
     let data;
     try {
@@ -82,6 +101,26 @@
       showError(data && data.error ? data.error : 'Analysis was unsuccessful.');
       return;
     }
+
+    // Fetch auth + bookmarks in parallel before rendering job cards
+    try {
+      const [authFetch, bmFetch] = await Promise.allSettled([
+        fetch('/api/auth/me', { credentials: 'include' }),
+        fetch('/api/bookmarks', { credentials: 'include' }),
+      ]);
+      if (authFetch.status === 'fulfilled' && authFetch.value.ok) {
+        const { user } = await authFetch.value.json();
+        if (user) {
+          bookmarkState.isLoggedIn = true;
+          if (bmFetch.status === 'fulfilled' && bmFetch.value.ok) {
+            const bms = await bmFetch.value.json();
+            if (Array.isArray(bms)) {
+              bms.forEach(bm => { if (bm.url) bookmarkState.savedMap.set(bm.url, bm.id); });
+            }
+          }
+        }
+      }
+    } catch {}
 
     try {
       render(data);
@@ -436,9 +475,16 @@
 
       const match = job.match_score || 0;
       let matchBg, matchColor;
-      if (match >= 60) { matchBg = 'bg-emerald-100'; matchColor = 'text-emerald-700'; }
-      else if (match >= 40) { matchBg = 'bg-blue-100'; matchColor = 'text-blue-700'; }
-      else { matchBg = 'bg-slate-100'; matchColor = 'text-slate-600'; }
+      if (match >= 60)      { matchBg = 'bg-emerald-100'; matchColor = 'text-emerald-700'; }
+      else if (match >= 40) { matchBg = 'bg-blue-100';    matchColor = 'text-blue-700'; }
+      else                  { matchBg = 'bg-slate-100';   matchColor = 'text-slate-600'; }
+
+      const jobUrl   = job.url || '';
+      const isSaved  = !!jobUrl && bookmarkState.savedMap.has(jobUrl);
+      const starCls  = isSaved
+        ? 'border-brand bg-blue-50 text-brand'
+        : 'border-slate-200 bg-white text-slate-400 hover:border-brand hover:text-brand';
+      const starTitle = isSaved ? 'Remove from saved jobs' : 'Save job';
 
       card.innerHTML = `
         <div class="flex items-start justify-between gap-4">
@@ -462,11 +508,68 @@
                   ${escapeHtml(job.salary)}
                 </div>` : ''}
             </div>
-            ${job.url ? `<a href="${escapeAttr(job.url)}" target="_blank" rel="noopener noreferrer" class="inline-block mt-3 text-sm font-semibold text-brand hover:text-brand-dark transition">View opportunity →</a>` : ''}
+            ${jobUrl ? `<a href="${escapeAttr(jobUrl)}" target="_blank" rel="noopener noreferrer" class="inline-block mt-3 text-sm font-semibold text-brand hover:text-brand-dark transition">View opportunity →</a>` : ''}
           </div>
-          <div class="w-14 h-14 rounded-full flex items-center justify-center font-bold text-base flex-shrink-0 ${matchBg} ${matchColor}">${match}</div>
+          <div class="flex items-start gap-2 flex-shrink-0">
+            <div class="relative">
+              <button class="star-btn w-8 h-8 rounded-lg flex items-center justify-center transition-all border ${starCls}"
+                      title="${starTitle}" aria-label="${starTitle}">
+                ${isSaved ? STAR_FILLED : STAR_OUTLINE}
+              </button>
+              <div class="star-tooltip hidden absolute right-0 top-full mt-2 z-20 bg-slate-900 text-white text-xs rounded-lg px-3 py-2 shadow-lg whitespace-nowrap">
+                <a href="/login.html" class="text-blue-300 hover:text-blue-200 font-medium">Sign in</a> to save jobs
+              </div>
+            </div>
+            <div class="w-14 h-14 rounded-full flex items-center justify-center font-bold text-base flex-shrink-0 ${matchBg} ${matchColor}">${match}</div>
+          </div>
         </div>
       `;
+
+      // Attach click handler after innerHTML is set
+      const starBtn = card.querySelector('.star-btn');
+      const tooltip = card.querySelector('.star-tooltip');
+
+      starBtn.addEventListener('click', async () => {
+        if (!bookmarkState.isLoggedIn) {
+          tooltip.classList.remove('hidden');
+          setTimeout(() => tooltip.classList.add('hidden'), 3000);
+          return;
+        }
+
+        const alreadySaved = bookmarkState.savedMap.has(jobUrl);
+
+        // Optimistic update
+        setStarSaved(starBtn, !alreadySaved);
+
+        try {
+          if (alreadySaved) {
+            const bmId = bookmarkState.savedMap.get(jobUrl);
+            const r = await fetch(`/api/bookmarks/${bmId}`, { method: 'DELETE', credentials: 'include' });
+            if (!r.ok) throw new Error('delete failed');
+            bookmarkState.savedMap.delete(jobUrl);
+          } else {
+            const r = await fetch('/api/bookmarks', {
+              method: 'POST',
+              credentials: 'include',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                job_title:   job.title    || '',
+                company:     job.company  || '',
+                location:    job.location || '',
+                url:         jobUrl,
+                match_score: job.match_score,
+              }),
+            });
+            if (!r.ok) throw new Error('create failed');
+            const bm = await r.json();
+            bookmarkState.savedMap.set(jobUrl, bm.id);
+          }
+        } catch {
+          // Revert on failure
+          setStarSaved(starBtn, alreadySaved);
+        }
+      });
+
       list.appendChild(card);
     });
   }

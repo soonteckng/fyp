@@ -229,3 +229,67 @@ def analyze():
             saved_path.unlink()
         except Exception:
             pass
+
+
+# ── Bookmark endpoints ────────────────────────────────────────────────────────
+
+def _bm_dict(bm):
+    return {
+        "id": bm.id,
+        "job_title": bm.job_title,
+        "company": bm.company,
+        "location": bm.location,
+        "url": bm.url,
+        "match_score": bm.match_score,
+        "saved_at": bm.saved_at.isoformat() if bm.saved_at else None,
+    }
+
+
+@api_bp.get("/bookmarks")
+def bookmarks_list():
+    if not current_user.is_authenticated:
+        return jsonify({"error": "Authentication required"}), 401
+    from models import Bookmark
+    rows = (Bookmark.query
+            .filter_by(user_id=current_user.id)
+            .order_by(Bookmark.saved_at.desc())
+            .all())
+    return jsonify([_bm_dict(r) for r in rows])
+
+
+@api_bp.post("/bookmarks")
+def bookmarks_create():
+    if not current_user.is_authenticated:
+        return jsonify({"error": "Authentication required"}), 401
+    from models import db, Bookmark
+    data = request.get_json(silent=True) or {}
+    url = (data.get("url") or "").strip()
+    if not url:
+        return jsonify({"error": "url is required"}), 400
+    existing = Bookmark.query.filter_by(user_id=current_user.id, url=url).first()
+    if existing:
+        return jsonify(_bm_dict(existing)), 200
+    bm = Bookmark(
+        user_id=current_user.id,
+        job_title=data.get("job_title") or "",
+        company=data.get("company") or "",
+        location=data.get("location") or "",
+        url=url,
+        match_score=data.get("match_score"),
+    )
+    db.session.add(bm)
+    db.session.commit()
+    return jsonify(_bm_dict(bm)), 201
+
+
+@api_bp.delete("/bookmarks/<int:bookmark_id>")
+def bookmarks_delete(bookmark_id):
+    if not current_user.is_authenticated:
+        return jsonify({"error": "Authentication required"}), 401
+    from models import db, Bookmark
+    bm = Bookmark.query.get(bookmark_id)
+    if bm is None or bm.user_id != current_user.id:
+        return jsonify({"error": "Not found"}), 404
+    db.session.delete(bm)
+    db.session.commit()
+    return jsonify({"success": True})
