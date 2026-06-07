@@ -66,6 +66,10 @@ backend/data/raw/*.docx
 # ===== Large datasets =====
 backend/data/labeled/resume_atlas.csv
 
+# ===== SQLite databases =====
+*.db
+resume_platform.db
+
 # ===== Temporary files =====
 tmp/
 temp/

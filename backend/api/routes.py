@@ -14,6 +14,7 @@ from ml.ats_scorer_hybrid import HybridATSScorer
 from ml.category_classifier import JobCategoryClassifier
 from ml.entity_extractor import ResumeEntityExtractor
 from parsers.resume_parser import ResumeParser
+import json
 import os
 import sys
 import time
@@ -22,6 +23,7 @@ from pathlib import Path
 from typing import Dict
 
 from flask import Blueprint, request, jsonify
+from flask_login import current_user
 from werkzeug.utils import secure_filename
 
 
@@ -194,6 +196,22 @@ def analyze():
                 "domain_used": suggestion_result["domain_used"],
             },
         }
+
+        # === Auto-save for logged-in users ===
+        if current_user.is_authenticated:
+            try:
+                from models import db, Analysis
+                record = Analysis(
+                    user_id=current_user.id,
+                    filename=file.filename,
+                    ats_score=ats_result["ats_score"],
+                    predicted_category=predicted_category,
+                    result_json=json.dumps(response),
+                )
+                db.session.add(record)
+                db.session.commit()
+            except Exception as db_err:
+                print(f"[routes] WARNING: failed to save analysis to DB: {db_err}")
 
         return jsonify(response)
 
