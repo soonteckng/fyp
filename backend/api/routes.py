@@ -10,7 +10,7 @@ Endpoints:
 
 from ml.template_suggester import SuggestionEngine
 from ml.job_matcher import JobMatcher
-from ml.ats_scorer_hybrid import HybridATSScorer
+from ml.ats_scorer import ATSScorer
 from ml.category_classifier import JobCategoryClassifier
 from ml.entity_extractor import ResumeEntityExtractor
 from parsers.resume_parser import ResumeParser
@@ -67,7 +67,7 @@ def _load_pipeline():
     _pipeline["parser"] = ResumeParser(verbose=False)
     _pipeline["entity_extractor"] = ResumeEntityExtractor(verbose=False)
     _pipeline["classifier"] = JobCategoryClassifier(verbose=False)
-    _pipeline["ats_scorer"] = HybridATSScorer(verbose=False)
+    _pipeline["ats_scorer"] = ATSScorer(verbose=False)
     _pipeline["job_matcher"] = JobMatcher(verbose=False)
     _pipeline["suggester"] = SuggestionEngine(verbose=False)
     _pipeline["loaded"] = True
