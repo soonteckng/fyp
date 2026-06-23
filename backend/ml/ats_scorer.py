@@ -640,28 +640,43 @@ class ATSScorer:
     def _check_length(self, text):
         """Resume length check.
 
-        Source: Resume Worded "Score My Resume" - Brevity category.
-        SHRM Resume Best Practices (2022) - 1-2 pages typically optimal.
+        Source: TalentWorks (2018, 6,000+ applications) - resumes of 475-600 words achieve
+        roughly double the interview rate, with only 23% of resumes in this range; over 600
+        words shows a ~43% drop in perceived hireability (Forbes reporting on TalentWorks
+        data). ResumeGo (482 hiring professionals, ~7,700 resumes) - recruiters 2.3x more
+        likely to prefer two-page resumes. NOTE: resume length is a human-reviewer factor,
+        not an ATS-parsing factor (major ATS such as Workday, Greenhouse, Lever, iCIMS,
+        Taleo parse regardless of length); hence length sits in the Content Quality category
+        at the lowest weight (20%).
         """
         max_pts = 10
         words = len(text.split())
-        if 400 <= words <= 800:
-            return {"score": max_pts, "max": max_pts, "pass": True,
+        if 475 <= words <= 600:
+            return {"score": 10, "max": max_pts, "pass": True,
                     "note": f"Good length ({words} words)"}
-        if 300 <= words < 400 or 800 < words <= 1000:
-            return {"score": 7, "max": max_pts, "pass": True,
-                    "note": f"Acceptable length ({words} words)"}
-        if words < 300:
-            return {"score": 3, "max": max_pts, "pass": False,
-                    "note": f"Too short ({words} words) - aim for 400-800"}
-        return {"score": 4, "max": max_pts, "pass": False,
-                "note": f"Too long ({words} words) - condense to under 800"}
+        if (400 <= words < 475) or (600 < words <= 700):
+            return {"score": 8, "max": max_pts, "pass": True,
+                    "note": f"Near-optimal length ({words} words) - aim for 475-600"}
+        if (300 <= words < 400) or (700 < words <= 900):
+            return {"score": 6, "max": max_pts, "pass": True,
+                    "note": f"Acceptable length ({words} words) - aim for 475-600"}
+        if (200 <= words < 300) or (900 < words <= 1100):
+            side = "short" if words < 300 else "long"
+            return {"score": 4, "max": max_pts, "pass": False,
+                    "note": f"Too {side} ({words} words) - aim for 475-600"}
+        side = "short" if words < 200 else "long"
+        return {"score": 2, "max": max_pts, "pass": False,
+                "note": f"Too {side} ({words} words) - aim for 475-600"}
 
     def _check_email(self, text):
         """Email professionalism check.
 
-        Source: Resume Worded Style category - word choice signals
-        professionalism to recruiters.
+        Source: ~76% of hiring managers dismiss applications with unprofessional email
+        addresses (The Interview Guys, 2026); ~30% disregarded for unprofessional emails
+        (Motley Fool, via StandOut CV). Unprofessionalism stems from inappropriate
+        words/handles (Glassdoor, 2018), not numeric content; birth-year emails are an
+        age-discrimination risk (SeltzerFontaine, 2024) so digits alone are not penalized
+        — only a purely numeric handle or inappropriate words are flagged.
         """
         max_pts = 5
         m = re.search(r"[a-zA-Z0-9._+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+", text)
@@ -670,7 +685,7 @@ class ATSScorer:
         email = m.group(0).lower()
         local = email.split("@")[0]
         red_flags = [
-            r"\d{4,}",
+            r"^\d+$",
             r"^(cute|sexy|hot|cool|crazy|wild|funny|lazy)",
             r"(love|kiss|hate|baby|princess|prince)",
         ]

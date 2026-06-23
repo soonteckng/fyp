@@ -355,6 +355,84 @@ def _classify_issue(issue_text: str) -> Optional[str]:
     return None
 
 
+# Capitalized words that appear in generic resume advice but are NOT proper-noun
+# claims about resume content.  Used by the hallucination validator to avoid
+# false positives when checking mid-sentence capitalized tokens.
+_VALIDATION_SKIP = frozenset({
+    # Function words
+    "a", "an", "the", "for", "in", "on", "at", "by", "to", "of", "or",
+    "and", "but", "nor", "so", "yet", "with", "from", "as", "if", "not",
+    "into", "about", "above", "below", "between",
+    # Auxiliary verbs
+    "is", "are", "was", "were", "be", "been", "being", "have", "has", "had",
+    "do", "does", "did", "will", "would", "could", "should", "may", "might",
+    "must", "can", "shall",
+    # Pronouns / determiners
+    "i", "you", "he", "she", "it", "we", "they", "your", "their", "its",
+    "my", "our", "this", "that", "these", "those", "which", "what", "who",
+    # Generic advice verbs
+    "add", "use", "try", "include", "replace", "consider", "ensure",
+    "avoid", "keep", "check", "review", "update", "remove", "start",
+    "show", "list", "describe", "highlight", "mention", "provide", "make",
+    # Common adjectives / adverbs in advice prose
+    "also", "each", "all", "any", "more", "very", "only", "well",
+    "strong", "clear", "specific", "professional", "effective", "relevant",
+    "current", "new", "recent", "standard", "general", "better", "good",
+    # Resume section names used in generic advice
+    "resume", "cv", "section", "bullet", "format", "layout",
+    "experience", "education", "skills", "achievements", "certifications",
+    "projects", "summary", "objective", "profile", "contact",
+    "work", "job", "role", "position", "title", "career",
+    # Academic terms
+    "bachelor", "master", "phd", "degree", "gpa", "cgpa",
+    "university", "college", "graduate",
+    # Recruitment / ATS meta-terms
+    "ats", "recruiter", "keyword",
+    # Platforms routinely referenced in resume advice (not claims about resume content)
+    "linkedin", "github", "gmail", "outlook",
+    # Month names (abbreviated and full)
+    "january", "february", "march", "april", "june", "july", "august",
+    "september", "october", "november", "december",
+    "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "oct", "nov", "dec",
+})
+
+
+def _validate_against_resume(text: str, resume_lower: str) -> bool:
+    """
+    Return False if *text* makes a concrete claim about resume content that
+    cannot be verified in *resume_lower* (case-insensitive resume text).
+
+    Three checks:
+      1. Double-quoted phrases must appear verbatim in the resume.
+      2. Single-quoted phrases (not apostrophes) must appear verbatim.
+      3. Capitalised tokens in mid-sentence position that are not common English
+         words must appear in the resume.
+
+    Generic advice with no quotes or unusual proper nouns passes automatically.
+    """
+    # Check 1: double-quoted strings
+    for quoted in re.findall(r'"([^"]{2,})"', text):
+        if quoted.lower() not in resume_lower:
+            return False
+
+    # Check 2: single-quoted phrases (skip contractions like don't / it's)
+    for quoted in re.findall(r"(?<!\w)'([^']{3,})'(?!\w)", text):
+        if quoted.lower() not in resume_lower:
+            return False
+
+    # Check 3: mid-sentence capitalised tokens (potential company / skill names)
+    # Split on sentence boundaries so the first word of each sentence is excluded.
+    for sentence in re.split(r"[.!?]\s+", text):
+        words = sentence.split()
+        for word in words[1:]:  # first word of a sentence is always capitalised
+            clean = word.strip('",;:()[]')
+            if re.match(r"^[A-Z][a-zA-Z]{2,}$", clean):
+                if clean.lower() not in _VALIDATION_SKIP and clean.lower() not in resume_lower:
+                    return False
+
+    return True
+
+
 class SuggestionEngine:
     """Generate user-facing suggestions from ATS Scorer issues."""
 
@@ -451,18 +529,24 @@ class SuggestionEngine:
         Returns the updated suggestions list, or None if the LLM call failed
         (caller keeps the original list unchanged).
         """
+        # Layer 2: grounding constraints baked into the system prompt
         system_prompt = (
             "You are a professional resume reviewer. "
-            "You will receive a resume and a list of issues detected by an ATS scanner. "
-            "For each issue, write a personalised explanation and fix_advice that references "
-            "the candidate's ACTUAL content (quote real weak phrases, real dates, real bullets). "
-            "Rules: "
-            "(1) Each explanation must be under 50 words. "
-            "(2) Each fix_advice must be under 60 words. "
-            "(3) Do NOT invent content that is not in the resume. "
-            "(4) For date issues, quote the actual conflicting formats you see. "
-            "(5) For weak verb issues, quote the actual weak phrases found. "
-            "(6) Return ONLY a JSON array — no prose, no markdown."
+            "You will receive the FULL TEXT of a resume and a list of issues detected by an ATS scanner. "
+            "For each issue, write a personalised explanation and fix_advice.\n\n"
+            "GROUNDING RULES — follow all of these strictly:\n"
+            "(1) Only reference skills, companies, job titles, dates, and phrases that appear "
+            "VERBATIM in the resume text provided.\n"
+            "(2) Do NOT invent, assume, or infer any information that is not explicitly present "
+            "in the resume text.\n"
+            "(3) When you reference something from the resume, quote the exact text as it appears.\n"
+            "(4) If you cannot find a concrete example in the resume to support a suggestion, "
+            "give general advice for that issue instead of inventing specifics.\n"
+            "(5) Each explanation must be under 50 words.\n"
+            "(6) Each fix_advice must be under 60 words.\n"
+            "(7) For date issues, quote the actual conflicting formats you see in the resume.\n"
+            "(8) For weak verb issues, quote the actual weak phrases found in the resume.\n"
+            "(9) Return ONLY a JSON array — no prose, no markdown."
         )
 
         issues_summary = "\n".join(
@@ -470,19 +554,26 @@ class SuggestionEngine:
             for s in suggestions
         )
 
+        # Layer 2: resume text clearly delineated as the sole source of truth
         user_prompt = (
-            f"RESUME:\n{resume_text}\n\n"
+            "RESUME TEXT (the only source of truth — do not reference anything not found here):\n"
+            "=== BEGIN RESUME ===\n"
+            f"{resume_text}\n"
+            "=== END RESUME ===\n\n"
             f"DETECTED ISSUES:\n{issues_summary}\n\n"
             "Return a JSON array where each element has exactly these keys:\n"
             '  {"id": "<template id from the list above>", '
-            '"explanation": "<personalised, under 50 words>", '
-            '"fix_advice": "<specific actionable fix referencing actual resume content, under 60 words>"}'
+            '"explanation": "<personalised, ≤50 words, only reference content from the resume above>", '
+            '"fix_advice": "<actionable fix referencing ACTUAL content from the resume above, ≤60 words>"}'
         )
 
         if self.verbose:
             print("[SuggestionEngine] Calling LLM for personalised suggestions...")
 
-        llm_result = llm_client.json_complete(system_prompt, user_prompt, max_tokens=1500)
+        # Layer 1: temperature=0 for deterministic, factually grounded output
+        llm_result = llm_client.json_complete(
+            system_prompt, user_prompt, max_tokens=1500, temperature=0
+        )
         if not isinstance(llm_result, list):
             if self.verbose:
                 print("[SuggestionEngine] LLM returned invalid/None result — using templates.")
@@ -512,11 +603,39 @@ class SuggestionEngine:
                 }
             updated.append(sug)
 
-        if self.verbose:
-            n = sum(1 for s in updated if s["llm_enhanced"])
-            print(f"[SuggestionEngine] LLM enhanced {n}/{len(updated)} suggestions.")
+        # Layer 3: validate each LLM-enhanced suggestion against the resume text;
+        # revert any that reference content not present in the resume.
+        resume_lower = resume_text.lower()
+        validated = []
+        for sug in updated:
+            if not sug.get("llm_enhanced"):
+                validated.append(sug)
+                continue
+            combined = f"{sug['explanation']} {sug['fix_advice']}"
+            if _validate_against_resume(combined, resume_lower):
+                validated.append(sug)
+            else:
+                template = SUGGESTION_TEMPLATES[sug["id"]]
+                print(
+                    f"[SuggestionEngine] VALIDATION REJECT ({sug['id']}): "
+                    "LLM referenced content not found in resume — reverting to template."
+                )
+                validated.append({
+                    **sug,
+                    "explanation": template["explanation"],
+                    "fix_advice": template["fix_advice"],
+                    "llm_enhanced": False,
+                })
 
-        return updated
+        if self.verbose:
+            n_kept = sum(1 for s in validated if s["llm_enhanced"])
+            n_rejected = sum(1 for s in updated if s["llm_enhanced"]) - n_kept
+            print(
+                f"[SuggestionEngine] LLM enhanced {n_kept}/{len(validated)} suggestions "
+                f"({n_rejected} rejected by hallucination validator)."
+            )
+
+        return validated
 
 
 # === Test harness ===

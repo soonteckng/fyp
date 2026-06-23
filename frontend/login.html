@@ -36,6 +36,25 @@
                 radial-gradient(circle at 25% 25%, rgba(37, 99, 235, 0.05) 0%, transparent 50%),
                 radial-gradient(circle at 75% 75%, rgba(59, 130, 246, 0.05) 0%, transparent 50%);
         }
+
+        /* ── Visual Polish ──────────────────────────────────────── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        *:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 6px; }
+        button:not(:disabled):active { transform: scale(0.97); }
+        /* Form card entry animation */
+        main .bg-white { animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        /* Input enhanced focus glow */
+        input:focus { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important; }
     </style>
 </head>
 

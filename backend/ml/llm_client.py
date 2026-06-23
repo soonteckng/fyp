@@ -113,7 +113,7 @@ class GroqClient:
         system_prompt: str,
         user_prompt: str,
         max_tokens: int = 1000,
-        temperature: float = 0.2,
+        temperature: float = 0,
     ) -> Optional[Union[dict, list]]:
         """
         Like complete(), but instructs the model to return only valid JSON

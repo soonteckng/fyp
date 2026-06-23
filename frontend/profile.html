@@ -58,6 +58,55 @@
         }
         .profile-tab-btn:hover { color: #1e293b; }
         .profile-tab-btn.active { color: #2563eb; border-bottom-color: #2563eb; }
+
+        /* ── Visual Polish ──────────────────────────────────────── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes shimmer {
+            0%   { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        *:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 6px; }
+        button:not(:disabled):active { transform: scale(0.97); }
+        /* History list — stagger fade-up + hover lift */
+        #history-list > div { animation: fadeUp .38s ease-out both; }
+        #history-list > div:nth-child(2)  { animation-delay:  55ms; }
+        #history-list > div:nth-child(3)  { animation-delay: 110ms; }
+        #history-list > div:nth-child(4)  { animation-delay: 165ms; }
+        #history-list > div:nth-child(5)  { animation-delay: 220ms; }
+        #history-list > div:nth-child(6)  { animation-delay: 275ms; }
+        #history-list > div:nth-child(7)  { animation-delay: 330ms; }
+        #history-list > div:nth-child(8)  { animation-delay: 385ms; }
+        #history-list > div:nth-child(9)  { animation-delay: 440ms; }
+        #history-list > div:nth-child(10) { animation-delay: 495ms; }
+        #history-list > div:hover { transform: translateY(-2px); }
+        /* Saved jobs list — stagger fade-up + hover lift */
+        #saved-jobs-list > div { animation: fadeUp .38s ease-out both; }
+        #saved-jobs-list > div:nth-child(2)  { animation-delay:  55ms; }
+        #saved-jobs-list > div:nth-child(3)  { animation-delay: 110ms; }
+        #saved-jobs-list > div:nth-child(4)  { animation-delay: 165ms; }
+        #saved-jobs-list > div:nth-child(5)  { animation-delay: 220ms; }
+        #saved-jobs-list > div:nth-child(6)  { animation-delay: 275ms; }
+        #saved-jobs-list > div:nth-child(7)  { animation-delay: 330ms; }
+        #saved-jobs-list > div:nth-child(8)  { animation-delay: 385ms; }
+        #saved-jobs-list > div:nth-child(9)  { animation-delay: 440ms; }
+        #saved-jobs-list > div:nth-child(10) { animation-delay: 495ms; }
+        #saved-jobs-list > div:hover { transform: translateY(-2px); }
+        /* Shimmer skeleton (replaces Tailwind pulse) */
+        .animate-pulse {
+            background: linear-gradient(90deg, #f1f5f9 25%, #e8edf5 50%, #f1f5f9 75%) !important;
+            background-size: 400% 100% !important;
+            animation: shimmer 1.5s ease-in-out infinite !important;
+        }
     </style>
 </head>
 
@@ -149,6 +198,13 @@
                         <div class="text-xs text-slate-400 mt-1">bookmarked opportunities</div>
                     </div>
                 </div>
+            </div>
+
+            <!-- Score trend -->
+            <div id="trendSection" style="display:none"
+                class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 mb-8">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-4">ATS Score Trend</div>
+                <div id="trendChart"></div>
             </div>
 
             <!-- Tabs: Analysis History / Saved Jobs -->
@@ -284,7 +340,7 @@
             <a href="/" class="text-sm font-medium text-slate-600 hover:text-slate-900 transition hidden sm:inline">Home</a>
             <a href="/" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 bg-gradient-to-r from-brand to-brand-dark text-white text-sm rounded-xl font-semibold shadow hover:shadow-md transition-all">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-                + Analyse Resume
+                Analyse Resume
             </a>
             <div class="relative" id="pill-wrap">
                 <button id="pill-btn" class="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-slate-200 bg-white hover:bg-slate-50 transition-all cursor-pointer">
@@ -389,6 +445,8 @@
         if (allAnalyses.length === 0) {
             document.getElementById('history-empty').style.display = '';
         } else {
+            document.getElementById('trendSection').style.display = '';
+            renderTrend(allAnalyses);
             const hcEl = document.getElementById('history-count');
             hcEl.textContent = allAnalyses.length;
             hcEl.classList.remove('hidden');
@@ -536,6 +594,65 @@
             });
 
             return card;
+        }
+
+        // ── Score trend SVG ──────────────────────────────────────────
+        function renderTrend(list) {
+            const trendChart = document.getElementById('trendChart');
+            const ordered = [...list].reverse();
+            const scores  = ordered.map(a => a.ats_score ?? 0);
+            const labels  = ordered.map(a => formatDate(a.created_at));
+            const n = scores.length;
+
+            if (n === 1) {
+                trendChart.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <div class="text-5xl font-extrabold text-brand">${scores[0]}</div>
+                        <div class="text-sm text-slate-500">ATS score<br><span class="text-xs text-slate-400">${labels[0]}</span></div>
+                    </div>`;
+                return;
+            }
+
+            const W = 600, H = 140, padL = 36, padR = 16, padT = 12, padB = 28;
+            const plotW = W - padL - padR;
+            const plotH = H - padT - padB;
+            const minS  = Math.max(0,   Math.min(...scores) - 10);
+            const maxS  = Math.min(100, Math.max(...scores) + 10);
+            const range = maxS - minS || 1;
+            const px = i => padL + (i / (n - 1)) * plotW;
+            const py = s => padT + plotH - ((s - minS) / range) * plotH;
+
+            const pts      = scores.map((s, i) => `${px(i)},${py(s)}`).join(' ');
+            const areaPath = `M${px(0)},${py(scores[0])} ` +
+                scores.map((s, i) => `L${px(i)},${py(s)}`).join(' ') +
+                ` L${px(n-1)},${padT+plotH} L${px(0)},${padT+plotH} Z`;
+            const yTicks = [0, 50, 100].filter(v => v >= minS - 5 && v <= maxS + 5);
+
+            let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full" style="max-height:160px;">
+                <defs>
+                    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#2563eb" stop-opacity="0.15"/>
+                        <stop offset="100%" stop-color="#2563eb" stop-opacity="0"/>
+                    </linearGradient>
+                </defs>`;
+            for (const v of yTicks) {
+                const y = py(v);
+                svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>
+                        <text x="${padL-4}" y="${y+4}" text-anchor="end" font-size="10" fill="#94a3b8">${v}</text>`;
+            }
+            svg += `<path d="${areaPath}" fill="url(#areaGrad)"/>`;
+            svg += `<polyline points="${pts}" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+            for (let i = 0; i < n; i++) {
+                const x = px(i), y = py(scores[i]);
+                const dc = scores[i] >= 85 ? '#059669' : scores[i] >= 70 ? '#1e40af' : scores[i] >= 55 ? '#d97706' : '#dc2626';
+                svg += `<circle cx="${x}" cy="${y}" r="4" fill="${dc}" stroke="white" stroke-width="2"/>`;
+                if (n <= 6 || i === 0 || i === n - 1) {
+                    const short = labels[i].replace(/\s\d{4}$/, '');
+                    svg += `<text x="${x}" y="${H-4}" text-anchor="middle" font-size="9" fill="#94a3b8">${short}</text>`;
+                }
+            }
+            svg += '</svg>';
+            trendChart.innerHTML = svg;
         }
 
         async function openReport(id) {

@@ -153,7 +153,7 @@
         }
 
         /* Section transitions */
-        section { scroll-margin-top: 24px; }
+        section { scroll-margin-top: 80px; }
 
         /* Sidebar fixed positioning */
         .sidebar-shell {
@@ -178,6 +178,63 @@
                 border-bottom: 1px solid #e2e8f0;
             }
             .main-content { margin-left: 0 !important; }
+        }
+
+        /* ── Visual Polish ──────────────────────────────────────── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes shimmer {
+            0%   { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        *:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 6px; }
+        button:not(:disabled):active { transform: scale(0.97); }
+        /* Check rows — subtle hover highlight */
+        .check-row { transition: background-color .12s ease; border-radius: 8px; }
+        .check-row:hover { background-color: #f8fafc; }
+        /* Job cards — stagger fade-up */
+        #jobsList > div { animation: fadeUp .38s ease-out both; }
+        #jobsList > div:nth-child(2)  { animation-delay:  55ms; }
+        #jobsList > div:nth-child(3)  { animation-delay: 110ms; }
+        #jobsList > div:nth-child(4)  { animation-delay: 165ms; }
+        #jobsList > div:nth-child(5)  { animation-delay: 220ms; }
+        #jobsList > div:nth-child(6)  { animation-delay: 275ms; }
+        #jobsList > div:nth-child(7)  { animation-delay: 330ms; }
+        #jobsList > div:nth-child(8)  { animation-delay: 385ms; }
+        #jobsList > div:nth-child(9)  { animation-delay: 440ms; }
+        #jobsList > div:nth-child(10) { animation-delay: 495ms; }
+        /* Job card hover lift */
+        #jobsList > div { transition: transform .18s ease, box-shadow .18s ease; }
+        #jobsList > div:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(15,23,42,0.09), 0 2px 6px rgba(15,23,42,0.05); }
+        /* Suggestion cards — stagger + lift */
+        #suggestionsList > div {
+            animation: fadeUp .38s ease-out both;
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+        #suggestionsList > div:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(15,23,42,0.09), 0 2px 6px rgba(15,23,42,0.05); }
+        #suggestionsList > div:nth-child(2)  { animation-delay:  55ms; }
+        #suggestionsList > div:nth-child(3)  { animation-delay: 110ms; }
+        #suggestionsList > div:nth-child(4)  { animation-delay: 165ms; }
+        #suggestionsList > div:nth-child(5)  { animation-delay: 220ms; }
+        #suggestionsList > div:nth-child(6)  { animation-delay: 275ms; }
+        #suggestionsList > div:nth-child(7)  { animation-delay: 330ms; }
+        #suggestionsList > div:nth-child(8)  { animation-delay: 385ms; }
+        #suggestionsList > div:nth-child(9)  { animation-delay: 440ms; }
+        #suggestionsList > div:nth-child(10) { animation-delay: 495ms; }
+        /* Shimmer skeleton (replaces Tailwind pulse) */
+        .animate-pulse {
+            background: linear-gradient(90deg, #f1f5f9 25%, #e8edf5 50%, #f1f5f9 75%) !important;
+            background-size: 400% 100% !important;
+            animation: shimmer 1.5s ease-in-out infinite !important;
         }
     </style>
 </head>
@@ -420,7 +477,7 @@
                     <a href="/" class="text-sm font-medium text-slate-600 hover:text-slate-900 transition hidden sm:inline">Home</a>
                     <a href="/" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 bg-gradient-to-r from-brand to-brand-dark text-white text-sm rounded-xl font-semibold shadow hover:shadow-md transition-all">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-                        + Analyse Resume
+                        Analyse Resume
                     </a>
                     <div class="relative" id="pill-wrap">
                         <button id="pill-btn" class="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-slate-200 bg-white hover:bg-slate-50 transition-all cursor-pointer">

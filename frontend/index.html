@@ -45,6 +45,58 @@
         .score-good      { color: #1e40af; background: #dbeafe; border-color: #bfdbfe; }
         .score-ok        { color: #92400e; background: #fef3c7; border-color: #fde68a; }
         .score-poor      { color: #991b1b; background: #fee2e2; border-color: #fecaca; }
+
+        /* ── Visual Polish ──────────────────────────────────────── */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes shimmer {
+            0%   { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        *:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 6px; }
+        button:not(:disabled):active { transform: scale(0.97); }
+        /* Drop zone enhanced hover + drag */
+        #drop-inner {
+            transition: border-color .18s ease, background .18s ease, box-shadow .18s ease, transform .18s ease;
+        }
+        #drop-zone:hover #drop-inner {
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+            transform: scale(1.003);
+        }
+        .drop-zone-active {
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15) !important;
+        }
+        /* Feature grid card lift (guest section) */
+        #guest-section .grid > div {
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+        #guest-section .grid > div:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.05);
+        }
+        /* Stat card lift (logged-in section) */
+        #auth-section .grid > div {
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+        #auth-section .grid > div:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 28px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.05);
+        }
+        /* Recent analysis list — stagger fade-up */
+        #analysisList > div { animation: fadeUp .38s ease-out both; }
+        #analysisList > div:nth-child(2) { animation-delay:  55ms; }
+        #analysisList > div:nth-child(3) { animation-delay: 110ms; }
+        #analysisList > div:nth-child(4) { animation-delay: 165ms; }
+        #analysisList > div:nth-child(5) { animation-delay: 220ms; }
     </style>
 </head>
 
@@ -274,13 +326,6 @@
                     </div>
                     <div class="text-xs text-slate-400 mt-1">bookmarked opportunities</div>
                 </div>
-            </div>
-
-            <!-- Score trend -->
-            <div id="trendSection" style="display:none"
-                class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 mb-8">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-4">ATS Score Trend</div>
-                <div id="trendChart"></div>
             </div>
 
             <!-- Empty state -->
@@ -535,18 +580,13 @@
         }
 
         const emptyState   = document.getElementById('emptyState');
-        const trendSection = document.getElementById('trendSection');
         const listSection  = document.getElementById('listSection');
         const analysisList = document.getElementById('analysisList');
-        const trendChart   = document.getElementById('trendChart');
 
         if (analyses.length === 0) {
             emptyState.style.display = '';
             return;
         }
-
-        trendSection.style.display = '';
-        renderTrend(analyses);
 
         listSection.style.display = '';
         const recent = analyses.slice(0, 5);
@@ -596,64 +636,6 @@
                     setTimeout(() => { btn.textContent = 'View report'; btn.disabled = false; }, 2000);
                 }
             }
-        }
-
-        // ── Score trend SVG ──────────────────────────────────────────
-        function renderTrend(list) {
-            const ordered = [...list].reverse();
-            const scores  = ordered.map(a => a.ats_score ?? 0);
-            const labels  = ordered.map(a => formatDate(a.created_at));
-            const n = scores.length;
-
-            if (n === 1) {
-                trendChart.innerHTML = `
-                    <div class="flex items-center gap-4">
-                        <div class="text-5xl font-extrabold text-brand">${scores[0]}</div>
-                        <div class="text-sm text-slate-500">ATS score<br><span class="text-xs text-slate-400">${labels[0]}</span></div>
-                    </div>`;
-                return;
-            }
-
-            const W = 600, H = 140, padL = 36, padR = 16, padT = 12, padB = 28;
-            const plotW = W - padL - padR;
-            const plotH = H - padT - padB;
-            const minS  = Math.max(0,   Math.min(...scores) - 10);
-            const maxS  = Math.min(100, Math.max(...scores) + 10);
-            const range = maxS - minS || 1;
-            const px = i => padL + (i / (n - 1)) * plotW;
-            const py = s => padT + plotH - ((s - minS) / range) * plotH;
-
-            const pts      = scores.map((s, i) => `${px(i)},${py(s)}`).join(' ');
-            const areaPath = `M${px(0)},${py(scores[0])} ` +
-                scores.map((s, i) => `L${px(i)},${py(s)}`).join(' ') +
-                ` L${px(n-1)},${padT+plotH} L${px(0)},${padT+plotH} Z`;
-            const yTicks = [0, 50, 100].filter(v => v >= minS - 5 && v <= maxS + 5);
-
-            let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full" style="max-height:160px;">
-                <defs>
-                    <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#2563eb" stop-opacity="0.15"/>
-                        <stop offset="100%" stop-color="#2563eb" stop-opacity="0"/>
-                    </linearGradient>
-                </defs>`;
-            for (const v of yTicks) {
-                const y = py(v);
-                svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>
-                        <text x="${padL-4}" y="${y+4}" text-anchor="end" font-size="10" fill="#94a3b8">${v}</text>`;
-            }
-            svg += `<path d="${areaPath}" fill="url(#areaGrad)"/>`;
-            svg += `<polyline points="${pts}" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
-            for (let i = 0; i < n; i++) {
-                const x = px(i), y = py(scores[i]);
-                const dc = scores[i] >= 85 ? '#059669' : scores[i] >= 70 ? '#1e40af' : scores[i] >= 55 ? '#d97706' : '#dc2626';
-                svg += `<circle cx="${x}" cy="${y}" r="4" fill="${dc}" stroke="white" stroke-width="2"/>`;
-                if (n <= 6 || i === 0 || i === n - 1) {
-                    const short = labels[i].replace(/\s\d{4}$/, '');
-                    svg += `<text x="${x}" y="${H-4}" text-anchor="middle" font-size="9" fill="#94a3b8">${short}</text>`;
-                }
-            }
-            svg += '</svg>';
-            trendChart.innerHTML = svg;
         }
 
     })();
