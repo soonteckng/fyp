@@ -145,7 +145,7 @@ def analyze():
 
         # === Stage 4c: Job matching ===
         match_result = _pipeline["job_matcher"].match(
-            text, location="Malaysia", top_k=10
+            text, location="Malaysia"
         )
 
         # === Stage 5: Suggestions ===
@@ -188,6 +188,9 @@ def analyze():
             "stage4c_jobs": {
                 "search_query": match_result["search_query"],
                 "total_fetched": match_result["total_jobs_fetched"],
+                "sources_queried": match_result.get("sources_queried", []),
+                "per_source_counts": match_result.get("per_source_counts", {}),
+                "duplicates_removed": match_result.get("duplicates_removed", 0),
                 "matches": match_result["top_matches"],
             },
             "stage5_suggestions": {

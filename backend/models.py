@@ -19,19 +19,30 @@ db = SQLAlchemy()
 class User(UserMixin, db.Model):
     __tablename__ = "users"
 
-    id = db.Column(db.Integer, primary_key=True)
-    email = db.Column(db.String(255), unique=True, nullable=False)
-    password_hash = db.Column(db.String(255), nullable=False)
-    name = db.Column(db.String(120), nullable=False)
-    created_at = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
+    id            = db.Column(db.Integer, primary_key=True)
+    email         = db.Column(db.String(255), unique=True, nullable=False)
+    password_hash = db.Column(db.String(255), nullable=True)   # None for Google-only accounts
+    name          = db.Column(db.String(120), nullable=False)
+    created_at    = db.Column(db.DateTime, default=lambda: datetime.now(timezone.utc))
 
-    analyses = db.relationship("Analysis", backref="user", lazy=True, cascade="all, delete-orphan")
-    bookmarks = db.relationship("Bookmark", backref="user", lazy=True, cascade="all, delete-orphan")
+    # Google OAuth
+    google_id = db.Column(db.String(64), unique=True, nullable=True)
+
+    # Email verification (OTP)
+    is_verified    = db.Column(db.Boolean, default=False, nullable=False)
+    otp_hash       = db.Column(db.String(255), nullable=True)
+    otp_expires_at = db.Column(db.DateTime, nullable=True)
+    otp_attempts   = db.Column(db.Integer, default=0, nullable=False)
+
+    analyses  = db.relationship("Analysis",  backref="user", lazy=True, cascade="all, delete-orphan")
+    bookmarks = db.relationship("Bookmark",  backref="user", lazy=True, cascade="all, delete-orphan")
 
     def set_password(self, password: str):
         self.password_hash = generate_password_hash(password)
 
     def check_password(self, password: str) -> bool:
+        if not self.password_hash:
+            return False  # Google-only account
         return check_password_hash(self.password_hash, password)
 
     def to_dict(self):

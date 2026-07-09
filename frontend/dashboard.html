@@ -406,7 +406,7 @@
                 <div class="mb-6">
                     <div class="text-xs font-bold uppercase tracking-wider text-brand mb-2">ATS Compliance</div>
                     <h2 class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">Detailed breakdown</h2>
-                    <p class="text-sm text-slate-500 mt-1">Each check belongs to one of four industry-aligned categories. Weights follow published frameworks from HiringMessage and Scale.jobs.</p>
+                    <p class="text-sm text-slate-500 mt-1">Each check belongs to one of four industry-aligned categories. Weights follow a Weighted Scoring Model — transparent design choices validated by sensitivity analysis.</p>
                 </div>
                 <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
                     <div class="flex border-b border-slate-200 px-3 overflow-x-auto" id="checksTabs">
@@ -444,14 +444,15 @@
                 <div class="mb-6">
                     <div class="text-xs font-bold uppercase tracking-wider text-brand mb-2">Job Matching</div>
                     <h2 class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">Matched Malaysian opportunities</h2>
-                    <p class="text-sm text-slate-500 mt-1">Real-time results from JSearch, ranked by semantic similarity using Sentence Transformer embeddings.</p>
+                    <p class="text-sm text-slate-500 mt-1">Real-time results from JSearch and LinkedIn Job Search, merged and ranked by semantic similarity using Sentence Transformer embeddings.</p>
                 </div>
                 <div id="jobsList" class="space-y-3"></div>
+                <div id="jobsPagination"></div>
             </section>
 
             <footer class="pt-8 border-t border-slate-200 text-center text-xs text-slate-400">
                 <p>Smart Resume Analyser · 2026</p>
-                <p class="mt-1">Powered by spaCy, Sentence Transformers, Llama 3.3 (Groq), and JSearch API</p>
+                <p class="mt-1">Powered by spaCy, Sentence Transformers, Llama 3.3 (Groq), JSearch, and LinkedIn Job Search APIs</p>
             </footer>
         </div>
     </main>

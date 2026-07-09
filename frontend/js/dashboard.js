@@ -455,123 +455,182 @@
   // -----------------------------
   // JOBS
   // -----------------------------
-  function renderJobs(data) {
-    const list = document.getElementById('jobsList');
-    list.innerHTML = '';
-    const matches = (data.stage4c_jobs && data.stage4c_jobs.matches) || [];
+  const PAGE_SIZE = 10;
+  let _jobsAllMatches = [];
+  let _jobsCurrentPage = 1;
 
-    if (matches.length === 0) {
+  function renderJobs(data) {
+    _jobsAllMatches = (data.stage4c_jobs && data.stage4c_jobs.matches) || [];
+    _jobsCurrentPage = 1;
+    _renderJobsPage();
+  }
+
+  function _buildJobCard(job) {
+    const card = document.createElement('div');
+    card.className = 'bg-white border border-slate-200 rounded-xl shadow-sm p-5 hover:shadow-md transition';
+
+    const match = job.match_score || 0;
+    let matchBg, matchColor;
+    if (match >= 60)      { matchBg = 'bg-emerald-100'; matchColor = 'text-emerald-700'; }
+    else if (match >= 40) { matchBg = 'bg-blue-100';    matchColor = 'text-blue-700'; }
+    else                  { matchBg = 'bg-slate-100';   matchColor = 'text-slate-600'; }
+
+    const jobUrl   = job.url || '';
+    const isSaved  = !!jobUrl && bookmarkState.savedMap.has(jobUrl);
+    const starCls  = isSaved
+      ? 'border-brand bg-blue-50 text-brand'
+      : 'border-slate-200 bg-white text-slate-400 hover:border-brand hover:text-brand';
+    const starTitle = isSaved ? 'Remove from saved jobs' : 'Save job';
+
+    card.innerHTML = `
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex-1 min-w-0">
+          <h3 class="text-base font-bold text-slate-900 leading-tight">${escapeHtml(job.title || 'Untitled')}</h3>
+          <div class="text-sm text-slate-600 mt-0.5">${escapeHtml(job.company || 'Unknown company')}</div>
+          ${job.source ? `<span class="inline-block mt-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded ${job.source === 'linkedin' ? 'bg-blue-50 text-blue-600' : 'bg-orange-50 text-orange-600'}">${job.source === 'linkedin' ? 'via LinkedIn' : 'via JSearch'}</span>` : ''}
+          <div class="flex flex-wrap gap-3 mt-3 text-xs text-slate-500">
+            ${job.location ? `
+              <div class="flex items-center gap-1">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                ${escapeHtml(job.location)}
+              </div>` : ''}
+            ${job.employment_type ? `
+              <div class="flex items-center gap-1">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                ${escapeHtml(job.employment_type)}
+              </div>` : ''}
+            ${job.salary ? `
+              <div class="flex items-center gap-1">
+                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                ${escapeHtml(job.salary)}
+              </div>` : ''}
+          </div>
+          ${jobUrl ? `<a href="${escapeAttr(jobUrl)}" target="_blank" rel="noopener noreferrer" class="inline-block mt-3 text-sm font-semibold text-brand hover:text-brand-dark transition">View opportunity →</a>` : ''}
+        </div>
+        <div class="flex items-start gap-2 flex-shrink-0">
+          <div class="relative">
+            <button class="star-btn w-8 h-8 rounded-lg flex items-center justify-center transition-all border ${starCls}"
+                    title="${starTitle}" aria-label="${starTitle}">
+              ${isSaved ? STAR_FILLED : STAR_OUTLINE}
+            </button>
+            <div class="star-tooltip hidden absolute right-0 top-full mt-2 z-20 bg-slate-900 text-white text-xs rounded-lg px-3 py-2 shadow-lg whitespace-nowrap">
+              <a href="/login.html" class="text-blue-300 hover:text-blue-200 font-medium">Sign in</a> to save jobs
+            </div>
+          </div>
+          <div class="w-14 h-14 rounded-full flex items-center justify-center font-bold text-base flex-shrink-0 ${matchBg} ${matchColor}">${match}</div>
+        </div>
+      </div>
+    `;
+
+    const starBtn = card.querySelector('.star-btn');
+    const tooltip = card.querySelector('.star-tooltip');
+
+    starBtn.addEventListener('click', async () => {
+      if (!bookmarkState.isLoggedIn) {
+        tooltip.classList.remove('hidden');
+        setTimeout(() => tooltip.classList.add('hidden'), 3000);
+        return;
+      }
+
+      const alreadySaved = bookmarkState.savedMap.has(jobUrl);
+      setStarSaved(starBtn, !alreadySaved);
+
+      try {
+        if (alreadySaved) {
+          const bmId = bookmarkState.savedMap.get(jobUrl);
+          const r = await fetch(`/api/bookmarks/${bmId}`, { method: 'DELETE', credentials: 'include' });
+          if (!r.ok) throw new Error('delete failed');
+          bookmarkState.savedMap.delete(jobUrl);
+        } else {
+          const r = await fetch('/api/bookmarks', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              job_title:   job.title    || '',
+              company:     job.company  || '',
+              location:    job.location || '',
+              url:         jobUrl,
+              match_score: job.match_score,
+            }),
+          });
+          if (!r.ok) throw new Error('create failed');
+          const bm = await r.json();
+          bookmarkState.savedMap.set(jobUrl, bm.id);
+        }
+      } catch {
+        setStarSaved(starBtn, alreadySaved);
+      }
+    });
+
+    return card;
+  }
+
+  function _renderJobsPage() {
+    const list = document.getElementById('jobsList');
+    const pagination = document.getElementById('jobsPagination');
+    list.innerHTML = '';
+
+    if (_jobsAllMatches.length === 0) {
       list.innerHTML = `
         <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-8 text-center text-sm text-slate-500">
           No matching jobs found at this time.
         </div>
       `;
+      pagination.innerHTML = '';
       return;
     }
 
-    matches.forEach((job) => {
-      const card = document.createElement('div');
-      card.className = 'bg-white border border-slate-200 rounded-xl shadow-sm p-5 hover:shadow-md transition';
-
-      const match = job.match_score || 0;
-      let matchBg, matchColor;
-      if (match >= 60)      { matchBg = 'bg-emerald-100'; matchColor = 'text-emerald-700'; }
-      else if (match >= 40) { matchBg = 'bg-blue-100';    matchColor = 'text-blue-700'; }
-      else                  { matchBg = 'bg-slate-100';   matchColor = 'text-slate-600'; }
-
-      const jobUrl   = job.url || '';
-      const isSaved  = !!jobUrl && bookmarkState.savedMap.has(jobUrl);
-      const starCls  = isSaved
-        ? 'border-brand bg-blue-50 text-brand'
-        : 'border-slate-200 bg-white text-slate-400 hover:border-brand hover:text-brand';
-      const starTitle = isSaved ? 'Remove from saved jobs' : 'Save job';
-
-      card.innerHTML = `
-        <div class="flex items-start justify-between gap-4">
-          <div class="flex-1 min-w-0">
-            <h3 class="text-base font-bold text-slate-900 leading-tight">${escapeHtml(job.title || 'Untitled')}</h3>
-            <div class="text-sm text-slate-600 mt-0.5">${escapeHtml(job.company || 'Unknown company')}</div>
-            <div class="flex flex-wrap gap-3 mt-3 text-xs text-slate-500">
-              ${job.location ? `
-                <div class="flex items-center gap-1">
-                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-                  ${escapeHtml(job.location)}
-                </div>` : ''}
-              ${job.employment_type ? `
-                <div class="flex items-center gap-1">
-                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-                  ${escapeHtml(job.employment_type)}
-                </div>` : ''}
-              ${job.salary ? `
-                <div class="flex items-center gap-1">
-                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
-                  ${escapeHtml(job.salary)}
-                </div>` : ''}
-            </div>
-            ${jobUrl ? `<a href="${escapeAttr(jobUrl)}" target="_blank" rel="noopener noreferrer" class="inline-block mt-3 text-sm font-semibold text-brand hover:text-brand-dark transition">View opportunity →</a>` : ''}
-          </div>
-          <div class="flex items-start gap-2 flex-shrink-0">
-            <div class="relative">
-              <button class="star-btn w-8 h-8 rounded-lg flex items-center justify-center transition-all border ${starCls}"
-                      title="${starTitle}" aria-label="${starTitle}">
-                ${isSaved ? STAR_FILLED : STAR_OUTLINE}
-              </button>
-              <div class="star-tooltip hidden absolute right-0 top-full mt-2 z-20 bg-slate-900 text-white text-xs rounded-lg px-3 py-2 shadow-lg whitespace-nowrap">
-                <a href="/login.html" class="text-blue-300 hover:text-blue-200 font-medium">Sign in</a> to save jobs
-              </div>
-            </div>
-            <div class="w-14 h-14 rounded-full flex items-center justify-center font-bold text-base flex-shrink-0 ${matchBg} ${matchColor}">${match}</div>
-          </div>
-        </div>
-      `;
-
-      // Attach click handler after innerHTML is set
-      const starBtn = card.querySelector('.star-btn');
-      const tooltip = card.querySelector('.star-tooltip');
-
-      starBtn.addEventListener('click', async () => {
-        if (!bookmarkState.isLoggedIn) {
-          tooltip.classList.remove('hidden');
-          setTimeout(() => tooltip.classList.add('hidden'), 3000);
-          return;
-        }
-
-        const alreadySaved = bookmarkState.savedMap.has(jobUrl);
-
-        // Optimistic update
-        setStarSaved(starBtn, !alreadySaved);
-
-        try {
-          if (alreadySaved) {
-            const bmId = bookmarkState.savedMap.get(jobUrl);
-            const r = await fetch(`/api/bookmarks/${bmId}`, { method: 'DELETE', credentials: 'include' });
-            if (!r.ok) throw new Error('delete failed');
-            bookmarkState.savedMap.delete(jobUrl);
-          } else {
-            const r = await fetch('/api/bookmarks', {
-              method: 'POST',
-              credentials: 'include',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                job_title:   job.title    || '',
-                company:     job.company  || '',
-                location:    job.location || '',
-                url:         jobUrl,
-                match_score: job.match_score,
-              }),
-            });
-            if (!r.ok) throw new Error('create failed');
-            const bm = await r.json();
-            bookmarkState.savedMap.set(jobUrl, bm.id);
-          }
-        } catch {
-          // Revert on failure
-          setStarSaved(starBtn, alreadySaved);
-        }
-      });
-
-      list.appendChild(card);
+    const start = (_jobsCurrentPage - 1) * PAGE_SIZE;
+    _jobsAllMatches.slice(start, start + PAGE_SIZE).forEach(job => {
+      list.appendChild(_buildJobCard(job));
     });
+
+    _renderJobsPagination();
+  }
+
+  function _renderJobsPagination() {
+    const container = document.getElementById('jobsPagination');
+    const totalPages = Math.ceil(_jobsAllMatches.length / PAGE_SIZE);
+
+    if (totalPages <= 1) {
+      container.innerHTML = '';
+      return;
+    }
+
+    const base = 'px-4 py-1.5 text-sm font-medium rounded-lg border transition';
+    const active = 'border-slate-200 bg-white text-slate-600 hover:border-brand hover:text-brand';
+    const disabled = 'border-slate-100 bg-slate-50 text-slate-300 cursor-not-allowed';
+    const isPrev = _jobsCurrentPage > 1;
+    const isNext = _jobsCurrentPage < totalPages;
+
+    container.innerHTML = `
+      <div class="flex items-center justify-center gap-3 mt-6">
+        <button id="jobsPrev" class="${base} ${isPrev ? active : disabled}" ${isPrev ? '' : 'disabled'}>← Prev</button>
+        <span class="text-sm text-slate-500 font-medium">Page ${_jobsCurrentPage} of ${totalPages}</span>
+        <button id="jobsNext" class="${base} ${isNext ? active : disabled}" ${isNext ? '' : 'disabled'}>Next →</button>
+      </div>
+    `;
+
+    const scrollToJobs = () => {
+      document.getElementById('jobs').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      window.scrollBy(0, -80);
+    };
+
+    if (isPrev) {
+      document.getElementById('jobsPrev').addEventListener('click', () => {
+        _jobsCurrentPage--;
+        _renderJobsPage();
+        scrollToJobs();
+      });
+    }
+    if (isNext) {
+      document.getElementById('jobsNext').addEventListener('click', () => {
+        _jobsCurrentPage++;
+        _renderJobsPage();
+        scrollToJobs();
+      });
+    }
   }
 
   // -----------------------------

@@ -5,36 +5,42 @@ Architecture: 11 weighted compliance checks organized into 4 industry-standard
 categories, producing a 0-100 score with detailed breakdown and actionable
 issues for the suggestion engine.
 
-CATEGORY WEIGHTS (aligned with published industry frameworks):
+CATEGORY WEIGHTS:
 - Keywords (30%): Skill matching and section completeness
 - Formatting (25%): File parseability, structure, date consistency
 - Structure (25%): Contact info, standard sections, education detail
 - Content Quality (20%): Action verbs, quantification, length, style
 
-Industry references for category weights:
-- HiringMessage (2026) ATS Resume Checker - publishes explicit 4-category
-  weights: Keywords 40%, Formatting 30%, Structure 20%, Content Quality 10%
-- Scale.jobs (2026) ATS Score Guide - publishes weight ranges: Keyword
-  Relevance 30-40%, Formatting Compatibility 25-35%, Section Completeness
-  20-30%
-- Enhancv (2026) Resume Checker - 16 criteria across 5 categories (content
-  quality, design, ATS compatibility, impact, completeness)
+CATEGORY WEIGHTS — methodological basis:
+The scorer implements a Weighted Scoring Model (a standard multi-criteria
+decision method): criteria weights sum to 100, no criterion exceeds 50%, and
+the final score is the weighted sum of category percentages. The individual
+structural checks follow the deterministic resume quality-audit approach of
+Ayaz et al., "AI-Based Resume Parser with ATS Scoring" (CMR University),
+which scores contact info, section completeness, formatting, quantified
+achievements, and date consistency.
 
-Note: A 15-20 percentage-point spread across commercial ATS scoring tools
-on identical resumes is documented (Resumly.ai 2025 cross-tool study),
-indicating no single "correct" weighting exists. Weights in this
-implementation prioritize universal resume quality factors as this system
-does not require job description input (unlike Jobscan/Resume Worded which
-require JD for keyword matching).
+The RELATIVE ordering of weights is principled: keyword/skill alignment is
+weighted highest (30%), consistent with evidence that demonstrated competency
+predicts job suitability more strongly than credentials (Schmidt & Hunter,
+1998; Harvard Business School & Accenture, "Hidden Workers", 2021). Content-
+quality factors, which influence a human reviewer after parsing rather than
+machine parseability, are weighted lowest (20%).
+
+The EXACT weight values are transparent design choices, not empirically-derived
+optima — no published source derives optimal ATS category weights. Their
+robustness is validated by sensitivity analysis (see scripts/sensitivity_analysis.py),
+which confirms that perturbing the weights does not change the relative ranking
+of resumes.
 
 Individual check rules sourced from:
-- Jobscan Match Rate documentation (2025): hard skills, education, job
-  title, soft skills factors
+- Ayaz et al., "AI-Based Resume Parser with ATS Scoring" (CMR University):
+  structural scoring framework
+- Jobscan Match Rate documentation (2025): hard skills, job title factors
 - Resume Worded Score My Resume (2025): impact, brevity, style criteria
 - HiringMessage (2026): formatting and structure factors
-- Harvard Business Review (Smith, 2014): weak vs strong action verbs
 - LinkedIn Annual Buzzwords Report: overused terms to avoid
-- SHRM Resume Best Practices (2022): length guidelines
+- TalentWorks (2018): length optimisation evidence
 """
 
 import re
@@ -44,13 +50,14 @@ from pathlib import Path
 
 # ====================================================================
 # CATEGORY WEIGHTS (must sum to 100)
-# Sourced from HiringMessage 2026 + Scale.jobs 2026 published frameworks
+# Transparent design choices; robustness validated by sensitivity analysis
+# (see scripts/sensitivity_analysis.py)
 # ====================================================================
 CATEGORY_WEIGHTS = {
-    "keywords": 30,        # Scale.jobs: 30-40%; HiringMessage: 40%
-    "formatting": 25,      # Scale.jobs: 25-35%; HiringMessage: 30%
-    "structure": 25,       # Scale.jobs: 20-30%; HiringMessage: 20%
-    "content_quality": 20,  # HiringMessage: 10%; Resume Worded categories
+    "keywords": 30,
+    "formatting": 25,
+    "structure": 25,
+    "content_quality": 20,
 }
 
 # ====================================================================
@@ -58,7 +65,7 @@ CATEGORY_WEIGHTS = {
 # Each check belongs to exactly one category
 # ====================================================================
 CHECK_CATEGORIES = {
-    # Keywords category (30%) - hard skills are #1 ATS factor (Jobscan)
+    # Keywords category (30%) — primary ATS matching factor
     "skills_detail": "keywords",
 
     # Formatting category (25%) - parseability factors
@@ -228,11 +235,10 @@ class ATSScorer:
     # =================================================================
 
     def _check_skills_detail(self, text):
-        """Hard skills detection - the #1 ATS scoring factor per Jobscan.
+        """Hard skills detection - primary ATS keyword matching factor.
 
-        Source: Jobscan Match Rate documentation - "Your match rate is based
-        on your hard skills, education level, job title, soft skills, and
-        other keywords."
+        Source: Hard skills are a primary ATS matching factor (industry ATS
+        guidance; Jobscan Match Rate documentation).
         """
         max_pts = 15
         text_lower = text.lower()
@@ -259,10 +265,8 @@ class ATSScorer:
     def _check_formatting(self, file_path):
         """Check file formatting for ATS-unfriendly elements.
 
-        Source: HiringMessage 2026 - "Formatting (30%): Whether ATS can parse
-        your resume correctly (file type, fonts, tables, columns, headers)"
-        Jobscan 2025: text boxes misread by 72% of ATS systems
-        ResumeWorded 2024: multi-column layouts reduce ATS readability by 41%
+        Tables, images, and multi-column layouts can scramble ATS text
+        extraction (Enhancv 2025; EDLIGO 2025).
         """
         if not file_path:
             return {
@@ -358,8 +362,7 @@ class ATSScorer:
     def _check_date_format(self, text):
         """Date format consistency check.
 
-        Source: HiringMessage 2026 - formatting category includes parseability.
-        Workday ATS Documentation - non-standard date formats hinder parsing.
+        Inconsistent date formats hinder ATS parsing (industry ATS guidance).
         """
         # Date format patterns - tightened to avoid false positives from phone numbers,
         # zip codes, and other numeric sequences that contain digit-dash-digit patterns
@@ -484,9 +487,8 @@ class ATSScorer:
     def _check_sections(self, text):
         """Standard resume sections check.
 
-        Source: Indeed Hiring Lab 2024 - "Resumes using standard section
-        headings (e.g., 'Work Experience', 'Education', 'Skills') have a 58%
-        higher parse rate than those with creative alternatives."
+        Standard section headings parse more reliably than creative
+        alternatives (Ayaz et al.; industry ATS guidance).
         """
         max_pts = 10
         text_lower = text.lower()
@@ -509,9 +511,8 @@ class ATSScorer:
     def _check_education_detail(self, text):
         """Education section completeness check.
 
-        Source: Jobscan Match Rate documentation - "education level (when
-        an advanced degree is included in the job description)" is one of
-        the core matching factors.
+        Education detail is a core ATS matching factor (industry ATS
+        guidance).
         """
         text_lower = text.lower()
 
@@ -587,8 +588,8 @@ class ATSScorer:
     def _check_action_verbs(self, text):
         """Action verb strength check.
 
-        Source: Resume Worded "Score My Resume" - Style category includes
-        action verb usage. HBR (Smith, 2014) - weak openers reduce impact.
+        Weak openers reduce impact (general resume-writing guidance; Resume
+        Worded style criteria).
         """
         max_pts = 10
         text_lower = text.lower()
@@ -611,9 +612,8 @@ class ATSScorer:
     def _check_quantification(self, text):
         """Quantified achievements check.
 
-        Source: Resume Worded "Score My Resume" - Impact category measures
-        quantified accomplishments. Jobscan tutorial recommends "5 or more
-        measurable results" for strong resumes.
+        Quantified accomplishments demonstrate concrete impact (industry ATS
+        guidance; Resume Worded impact criteria).
         """
         max_pts = 10
         patterns = [

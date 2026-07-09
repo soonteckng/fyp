@@ -5,11 +5,14 @@ Transforms ATS Scorer issues into structured, user-friendly suggestions
 with severity, fix advice, and concrete examples.
 
 Sources for advice templates:
-- Jobscan ATS Annual Report (2023)
-- Society for Human Resource Management Resume Best Practices (2022)
-- Harvard Business Review Resume Writing Standards (Smith, 2014)
-- LinkedIn Talent Insights Report
-- TopResume Resume Writing Guidelines
+- TalentWorks (2018, 6,000+ applications): length and quantification evidence
+- LinkedIn Annual Most Overused Buzzwords Report: buzzword list
+- The Interview Guys (2026): email professionalism data
+- ResumeAdapter (2026); Jobscan date-parsing guidance: date format advice
+- Cultivated Culture (2021): buzzword prevalence data
+- Resume Worded style criteria: action verb guidance
+- Ayaz et al., "AI-Based Resume Parser with ATS Scoring" (CMR University):
+  structural framework
 """
 
 import re
@@ -134,7 +137,7 @@ SUGGESTION_TEMPLATES = {
             "Replace passive openers with strong action verbs: Led, Managed, Built, "
             "Designed, Optimized, Spearheaded, Delivered, Implemented, Achieved, Streamlined."
         ),
-        "source": "Harvard Business Review (Smith, 2014)",
+        "source": "Resume Worded style criteria; general resume-writing guidance",
     },
     "missing_quantification": {
         "severity": IMPORTANT,
@@ -148,14 +151,15 @@ SUGGESTION_TEMPLATES = {
             "Add specific numbers, percentages, dollar amounts, or counts to your bullet "
             "points. Even rough estimates are better than nothing."
         ),
-        "source": "LinkedIn Talent Insights Report",
+        "source": "TalentWorks (2018) — quantified achievements correlated with ~40% higher interview rates",
     },
     "length_too_short": {
         "severity": IMPORTANT,
         "title": "RESUME TOO SHORT",
         "explanation": (
-            "Resumes under 300 words appear underdeveloped. Optimal length is 400-800 words "
-            "for entry-to-mid level positions."
+            "Resumes shorter than the 475–600 word sweet spot appear underdeveloped. "
+            "TalentWorks (2018, 6,000+ applications) found resumes in this range achieved "
+            "roughly double the interview rate versus shorter resumes."
         ),
         "fix_advice": (
             "Expand sections that lack detail:\n"
@@ -163,14 +167,15 @@ SUGGESTION_TEMPLATES = {
             "  • Include projects, certifications, achievements\n"
             "  • Detail your technical skills with specific tools/frameworks"
         ),
-        "source": "Society for Human Resource Management (SHRM) 2022",
+        "source": "TalentWorks (2018) — 475–600 word sweet spot for interview rate",
     },
     "length_too_long": {
         "severity": MINOR,
         "title": "RESUME TOO LONG",
         "explanation": (
-            "Resumes over 800 words risk losing recruiter attention. Optimal length is "
-            "400-800 words for most positions."
+            "Resumes beyond 600 words risk diluting recruiter focus. TalentWorks (2018) "
+            "found that exceeding this range correlated with a ~43% drop in perceived "
+            "hireability. Aim for the 475–600 word sweet spot."
         ),
         "fix_advice": (
             "Trim by:\n"
@@ -178,7 +183,7 @@ SUGGESTION_TEMPLATES = {
             "  • Cutting generic bullet points without metrics\n"
             "  • Removing personal interests unless relevant"
         ),
-        "source": "Society for Human Resource Management (SHRM) 2022",
+        "source": "TalentWorks (2018) — 475–600 word sweet spot for interview rate",
     },
     "unprofessional_email": {
         "severity": MINOR,
@@ -197,7 +202,7 @@ SUGGESTION_TEMPLATES = {
             "  firstname.lastname@outlook.com\n"
             "  flastname@gmail.com (if name is taken)"
         ),
-        "source": "TopResume 2023 Guidelines",
+        "source": "The Interview Guys (2026) — 76% of hiring managers dismiss unprofessional emails",
     },
     "mixed_dates": {
         "severity": MINOR,
@@ -214,7 +219,7 @@ SUGGESTION_TEMPLATES = {
             "Also acceptable: 01/2022 - Present\n"
             "Avoid mixing: 'Jan 2022 - 12/2023' (inconsistent)"
         ),
-        "source": "Workday ATS Documentation",
+        "source": "ResumeAdapter (2026); Jobscan date-parsing guidance",
     },
     "too_many_buzzwords": {
         "severity": MINOR,
@@ -228,12 +233,12 @@ SUGGESTION_TEMPLATES = {
             "specific accomplishments."
         ),
         "template": (
-            "Instead of: 'team player with strong communication skills'\n"
-            "Try: 'Collaborated with cross-functional teams of 8+ to deliver 4 product launches'\n\n"
-            "Instead of: 'results-oriented hard worker'\n"
-            "Try: 'Exceeded quarterly targets by 25% for 3 consecutive quarters'"
+            "General example — weak: 'team player with strong communication skills'\n"
+            "→ stronger: 'Collaborated with cross-functional teams of 8+ to deliver 4 product launches'\n\n"
+            "General example — weak: 'results-oriented hard worker'\n"
+            "→ stronger: 'Exceeded quarterly targets by 25% for 3 consecutive quarters'"
         ),
-        "source": "LinkedIn Annual Most Overused Buzzwords Report",
+        "source": "LinkedIn Annual Most Overused Buzzwords Report; Cultivated Culture (2021) — 51% of resumes contain clichés",
     },
     "weak_education": {
         "severity": IMPORTANT,
@@ -246,11 +251,11 @@ SUGGESTION_TEMPLATES = {
             "Include all 4 elements: degree, institution, year, GPA (if strong)."
         ),
         "template": (
-            "Recommended format:\n"
-            "  Bachelor of Science in Computer Science | Sunway University | 2026\n"
-            "  CGPA: 3.75 / 4.00  |  Dean's List 2024, 2025"
+            "General example of a well-detailed entry:\n"
+            "  [Degree] | [University] | [Graduation Year]\n"
+            "  CGPA: [X.XX] / 4.00  (include if 3.5+)"
         ),
-        "source": "SHRM Resume Best Practices 2022",
+        "source": "Ayaz et al.; industry ATS guidance",
     },
     "weak_skills": {
         "severity": IMPORTANT,
@@ -355,82 +360,87 @@ def _classify_issue(issue_text: str) -> Optional[str]:
     return None
 
 
-# Capitalized words that appear in generic resume advice but are NOT proper-noun
-# claims about resume content.  Used by the hallucination validator to avoid
-# false positives when checking mid-sentence capitalized tokens.
-_VALIDATION_SKIP = frozenset({
-    # Function words
-    "a", "an", "the", "for", "in", "on", "at", "by", "to", "of", "or",
-    "and", "but", "nor", "so", "yet", "with", "from", "as", "if", "not",
-    "into", "about", "above", "below", "between",
-    # Auxiliary verbs
-    "is", "are", "was", "were", "be", "been", "being", "have", "has", "had",
-    "do", "does", "did", "will", "would", "could", "should", "may", "might",
-    "must", "can", "shall",
-    # Pronouns / determiners
-    "i", "you", "he", "she", "it", "we", "they", "your", "their", "its",
-    "my", "our", "this", "that", "these", "those", "which", "what", "who",
-    # Generic advice verbs
-    "add", "use", "try", "include", "replace", "consider", "ensure",
-    "avoid", "keep", "check", "review", "update", "remove", "start",
-    "show", "list", "describe", "highlight", "mention", "provide", "make",
-    # Common adjectives / adverbs in advice prose
-    "also", "each", "all", "any", "more", "very", "only", "well",
-    "strong", "clear", "specific", "professional", "effective", "relevant",
-    "current", "new", "recent", "standard", "general", "better", "good",
-    # Resume section names used in generic advice
-    "resume", "cv", "section", "bullet", "format", "layout",
-    "experience", "education", "skills", "achievements", "certifications",
-    "projects", "summary", "objective", "profile", "contact",
-    "work", "job", "role", "position", "title", "career",
-    # Academic terms
-    "bachelor", "master", "phd", "degree", "gpa", "cgpa",
-    "university", "college", "graduate",
-    # Recruitment / ATS meta-terms
-    "ats", "recruiter", "keyword",
-    # Platforms routinely referenced in resume advice (not claims about resume content)
-    "linkedin", "github", "gmail", "outlook",
-    # Month names (abbreviated and full)
-    "january", "february", "march", "april", "june", "july", "august",
-    "september", "october", "november", "december",
-    "jan", "feb", "mar", "apr", "jun", "jul", "aug", "sep", "oct", "nov", "dec",
-})
+# Pre-context patterns that signal the LLM is making a CLAIM about content
+# that it asserts is already present in the resume.  A quoted phrase that
+# follows one of these markers is validated against the resume text.
+# These are checked FIRST so that "phrases like" (claim) takes priority over
+# the generic "like" entry in _REC_PRE below.
+_CLAIM_PRE = re.compile(
+    r"""(?:
+        \bphrases?\s+like\s*$                        # "phrases like 'X'" → existing weakness
+        | \bopeners?\s+like\s*$                      # "openers like 'X'" → existing weakness
+        | \bexpressions?\s+like\s*$                  # "expressions like 'X'"
+        | \b(?:weak|passive|poor)\s+\w+\s+like\s*$  # "weak verbs like 'X'"
+        | \buses\s*$                                  # "your resume uses 'X'"
+        | \bcontains?\s*$                             # "contains 'X'"
+        | \bshows?\s*$                                # "shows 'X'"
+        | \bfound\s*$                                 # "found 'X'"
+        | \bdetected\s*$                              # "detected 'X'"
+        | \bnoticed\s*$                               # "noticed 'X'"
+        | \bwrote\s*$                                 # "you wrote 'X'"
+        | \bsays?\s*$                                 # "it says 'X'"
+        | \byou\s+(?:wrote|used|have|currently)\s*$  # "you wrote/used 'X'"
+        | \bcurrently\s+(?:has|have|uses|shows|reads?|states?|writes?)\s*$  # "currently uses/reads 'X'"
+        # Before-example markers: the LLM presents a quote AS IF it came from
+        # the resume in a before/after pattern.  These must be validated.
+        | \binstead\s+of\s*:?\s*$                    # "Instead of: 'X'" → must be real resume text
+        | \bbefore\s*:?\s*$                          # "Before: 'X'" → must be real resume text
+        | \bcurrent(?:ly)?\s*:?\s*$                  # "Currently: 'X'" → same
+        | \byour\s+(?:current|existing)\s+\w+\s*$   # "your current bullet 'X'"
+    )""",
+    re.IGNORECASE | re.VERBOSE,
+)
+
 
 
 def _validate_against_resume(text: str, resume_lower: str) -> bool:
     """
-    Return False if *text* makes a concrete claim about resume content that
-    cannot be verified in *resume_lower* (case-insensitive resume text).
+    Return False only when the LLM text makes a concrete CLAIM about resume
+    content — a phrase it presents as being IN the resume — that cannot be
+    found there.
 
-    Three checks:
-      1. Double-quoted phrases must appear verbatim in the resume.
-      2. Single-quoted phrases (not apostrophes) must appear verbatim.
-      3. Capitalised tokens in mid-sentence position that are not common English
-         words must appear in the resume.
-
-    Generic advice with no quotes or unusual proper nouns passes automatically.
+    Logic:
+      • Quoted phrases after CLAIM markers ("uses", "phrases like", "found",
+        "detected", etc.) are validated: if the phrase is absent from the
+        resume the suggestion is rejected.
+      • Everything else passes by default — including quoted phrases after
+        recommendation markers ("e.g.", "replace with", "add", "like", …)
+        which are the suggested fix, not a quote from the resume.
+      • _CLAIM_PRE is checked before _REC_PRE so that "phrases like 'X'"
+        (existing weakness = claim) is validated even though it ends in "like".
+      • The former blanket capitalized-token check (check 3) is removed; it
+        false-positived on ordinary recommendation words like "Expand" and
+        "Managed".
     """
-    # Check 1: double-quoted strings
-    for quoted in re.findall(r'"([^"]{2,})"', text):
-        if quoted.lower() not in resume_lower:
+    for m in re.finditer(r'"([^"]{2,})"', text):
+        pre = text[max(0, m.start() - 80):m.start()]
+        if _CLAIM_PRE.search(pre) and m.group(1).lower() not in resume_lower:
             return False
 
-    # Check 2: single-quoted phrases (skip contractions like don't / it's)
-    for quoted in re.findall(r"(?<!\w)'([^']{3,})'(?!\w)", text):
-        if quoted.lower() not in resume_lower:
+    for m in re.finditer(r"(?<!\w)'([^']{3,})'(?!\w)", text):
+        pre = text[max(0, m.start() - 80):m.start()]
+        if _CLAIM_PRE.search(pre) and m.group(1).lower() not in resume_lower:
             return False
-
-    # Check 3: mid-sentence capitalised tokens (potential company / skill names)
-    # Split on sentence boundaries so the first word of each sentence is excluded.
-    for sentence in re.split(r"[.!?]\s+", text):
-        words = sentence.split()
-        for word in words[1:]:  # first word of a sentence is always capitalised
-            clean = word.strip('",;:()[]')
-            if re.match(r"^[A-Z][a-zA-Z]{2,}$", clean):
-                if clean.lower() not in _VALIDATION_SKIP and clean.lower() not in resume_lower:
-                    return False
 
     return True
+
+
+def _find_rejection_reason(text: str, resume_lower: str) -> str:
+    """
+    Mirror of _validate_against_resume that returns the first failing
+    token/phrase for diagnostic logging.  Only called in the reject path.
+    """
+    for m in re.finditer(r'"([^"]{2,})"', text):
+        pre = text[max(0, m.start() - 80):m.start()]
+        if _CLAIM_PRE.search(pre) and m.group(1).lower() not in resume_lower:
+            return f'claim-context quoted phrase not in resume: "{m.group(1)}"'
+
+    for m in re.finditer(r"(?<!\w)'([^']{3,})'(?!\w)", text):
+        pre = text[max(0, m.start() - 80):m.start()]
+        if _CLAIM_PRE.search(pre) and m.group(1).lower() not in resume_lower:
+            return f"claim-context single-quoted phrase not in resume: '{m.group(1)}'"
+
+    return "(reason undetermined)"
 
 
 class SuggestionEngine:
@@ -546,7 +556,18 @@ class SuggestionEngine:
             "(6) Each fix_advice must be under 60 words.\n"
             "(7) For date issues, quote the actual conflicting formats you see in the resume.\n"
             "(8) For weak verb issues, quote the actual weak phrases found in the resume.\n"
-            "(9) Return ONLY a JSON array — no prose, no markdown."
+            "(9) BEFORE/AFTER examples: if your fix_advice contains a before/after or "
+            "'Instead of: X — Try: Y' pattern, the BEFORE / 'Instead of' part MUST be "
+            "copied VERBATIM from the resume text above. Do NOT invent or paraphrase a "
+            "'before' example. If no exact matching phrase exists in the resume, either "
+            "(a) omit the before/after example entirely, or (b) give the improvement "
+            "advice WITHOUT quotation marks so it is not presented as a resume quote. "
+            "The AFTER / 'Try' part is a recommendation and may be new text.\n"
+            "(10) Return ONLY a JSON array — no prose, no markdown.\n"
+            "(11) For formatting/ATS-compatibility findings (tables, images, multi-column "
+            "layouts), the result is based on deterministic file-structure analysis and is "
+            "authoritative. NEVER state that the resume has no tables or images. NEVER "
+            "suggest that the formatting finding might be a false positive."
         )
 
         issues_summary = "\n".join(
@@ -616,10 +637,13 @@ class SuggestionEngine:
                 validated.append(sug)
             else:
                 template = SUGGESTION_TEMPLATES[sug["id"]]
+                reason = _find_rejection_reason(combined, resume_lower)
                 print(
                     f"[SuggestionEngine] VALIDATION REJECT ({sug['id']}): "
                     "LLM referenced content not found in resume — reverting to template."
                 )
+                print(f"[SuggestionEngine] REJECTED LLM TEXT: {combined}")
+                print(f"[SuggestionEngine] MISSING TOKEN: {reason}")
                 validated.append({
                     **sug,
                     "explanation": template["explanation"],
@@ -641,7 +665,6 @@ class SuggestionEngine:
 # === Test harness ===
 if __name__ == "__main__":
     import sys
-    import io
     # Force UTF-8 output on Windows
     if sys.stdout.encoding != 'utf-8':
         sys.stdout.reconfigure(encoding='utf-8', errors='replace')

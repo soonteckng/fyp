@@ -36,8 +36,6 @@
                 radial-gradient(circle at 25% 25%, rgba(37, 99, 235, 0.05) 0%, transparent 50%),
                 radial-gradient(circle at 75% 75%, rgba(59, 130, 246, 0.05) 0%, transparent 50%);
         }
-
-        /* ── Visual Polish ──────────────────────────────────────── */
         @keyframes fadeUp {
             from { opacity: 0; transform: translateY(10px); }
             to   { opacity: 1; transform: translateY(0); }
@@ -51,9 +49,7 @@
         }
         *:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 6px; }
         button:not(:disabled):active { transform: scale(0.97); }
-        /* Form card entry animation */
         main .bg-white { animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
-        /* Input enhanced focus glow */
         input:focus { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important; }
     </style>
 </head>
@@ -80,98 +76,311 @@
         <div class="w-full max-w-md">
             <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-8">
 
-                <h1 class="text-2xl font-bold text-slate-900 mb-1">Create your account</h1>
-                <p class="text-sm text-slate-500 mb-7">Start analysing your resume in seconds.</p>
+                <!-- ── STEP 1: Registration form ── -->
+                <div id="register-step">
+                    <h1 class="text-2xl font-bold text-slate-900 mb-1">Create your account</h1>
+                    <p class="text-sm text-slate-500 mb-7">Start analysing your resume in seconds.</p>
 
-                <!-- Error message -->
-                <div id="error-msg" class="hidden mb-5 px-4 py-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl"></div>
+                    <div id="error-msg" class="hidden mb-5 px-4 py-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl"></div>
 
-                <form id="register-form" novalidate>
-                    <div class="space-y-4">
-                        <div>
-                            <label for="name" class="block text-sm font-medium text-slate-700 mb-1.5">Full name</label>
-                            <input id="name" type="text" autocomplete="name" required
-                                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-slate-900 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition"
-                                placeholder="Ahmad Razif">
+                    <form id="register-form" novalidate>
+                        <div class="space-y-4">
+                            <div>
+                                <label for="name" class="block text-sm font-medium text-slate-700 mb-1.5">Full name</label>
+                                <input id="name" type="text" autocomplete="name" required
+                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-slate-900 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition"
+                                    placeholder="Ahmad Razif">
+                            </div>
+                            <div>
+                                <label for="email" class="block text-sm font-medium text-slate-700 mb-1.5">Email address</label>
+                                <input id="email" type="email" autocomplete="email" required
+                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-slate-900 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition"
+                                    placeholder="you@example.com">
+                            </div>
+                            <div>
+                                <label for="password" class="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
+                                <input id="password" type="password" autocomplete="new-password" required
+                                    class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-slate-900 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition"
+                                    placeholder="At least 6 characters">
+                            </div>
                         </div>
 
-                        <div>
-                            <label for="email" class="block text-sm font-medium text-slate-700 mb-1.5">Email address</label>
-                            <input id="email" type="email" autocomplete="email" required
-                                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-slate-900 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition"
-                                placeholder="you@example.com">
-                        </div>
+                        <button type="submit" id="submit-btn"
+                            class="mt-6 w-full py-2.5 px-4 bg-gradient-to-r from-brand to-brand-dark text-white font-semibold rounded-xl shadow hover:shadow-md hover:from-brand-dark hover:to-brand-dark transition-all text-sm">
+                            Create Account
+                        </button>
+                    </form>
 
-                        <div>
-                            <label for="password" class="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
-                            <input id="password" type="password" autocomplete="new-password" required
-                                class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-slate-900 text-sm placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition"
-                                placeholder="At least 6 characters">
-                        </div>
+                    <!-- or divider -->
+                    <div class="my-5 flex items-center gap-3">
+                        <div class="flex-1 h-px bg-slate-200"></div>
+                        <span class="text-xs text-slate-400 font-medium">or</span>
+                        <div class="flex-1 h-px bg-slate-200"></div>
                     </div>
 
-                    <button type="submit" id="submit-btn"
-                        class="mt-6 w-full py-2.5 px-4 bg-gradient-to-r from-brand to-brand-dark text-white font-semibold rounded-xl shadow hover:shadow-md hover:from-brand-dark hover:to-brand-dark transition-all text-sm">
-                        Create Account
-                    </button>
-                </form>
+                    <!-- Google button -->
+                    <a href="/auth/google"
+                       class="flex items-center justify-center gap-3 w-full py-2.5 px-4 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 shadow-sm transition">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+                            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                        </svg>
+                        Continue with Google
+                    </a>
 
-                <p class="mt-6 text-center text-sm text-slate-500">
-                    Already have an account?
-                    <a href="/login.html" class="font-medium text-brand hover:text-brand-dark transition">Sign in</a>
-                </p>
-                <p class="mt-2 text-center text-sm text-slate-400">
-                    <a href="/" class="hover:text-slate-600 transition">← Back to home</a>
-                </p>
+                    <p class="mt-6 text-center text-sm text-slate-500">
+                        Already have an account?
+                        <a href="/login.html" class="font-medium text-brand hover:text-brand-dark transition">Sign in</a>
+                    </p>
+                    <p class="mt-2 text-center text-sm text-slate-400">
+                        <a href="/" class="hover:text-slate-600 transition">← Back to home</a>
+                    </p>
+                </div>
+
+                <!-- ── STEP 2: OTP verification ── -->
+                <div id="otp-step" class="hidden">
+                    <!-- Envelope icon -->
+                    <div class="flex flex-col items-center mb-6">
+                        <div class="w-16 h-16 bg-blue-50 rounded-full flex items-center justify-center mb-4">
+                            <svg class="w-8 h-8 text-brand" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75"/>
+                            </svg>
+                        </div>
+                        <h2 class="text-xl font-bold text-slate-900 mb-1">Check your email</h2>
+                        <p class="text-sm text-slate-500 text-center">
+                            We sent a 6-digit code to<br>
+                            <span id="otp-email-display" class="font-medium text-slate-700"></span>
+                        </p>
+                    </div>
+
+                    <div id="otp-error" class="hidden mb-4 px-4 py-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl"></div>
+                    <div id="otp-success" class="hidden mb-4 px-4 py-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm rounded-xl"></div>
+
+                    <div>
+                        <label for="otp-code" class="block text-sm font-medium text-slate-700 mb-1.5">Verification code</label>
+                        <input id="otp-code" type="text" inputmode="numeric" maxlength="6"
+                               autocomplete="one-time-code"
+                               class="w-full px-4 py-3 rounded-xl border border-slate-200 text-slate-900 text-center tracking-[0.5em] font-mono text-2xl placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-brand/30 focus:border-brand transition"
+                               placeholder="000000">
+                    </div>
+
+                    <button type="button" id="verify-btn"
+                        class="mt-5 w-full py-2.5 px-4 bg-gradient-to-r from-brand to-brand-dark text-white font-semibold rounded-xl shadow hover:shadow-md hover:from-brand-dark hover:to-brand-dark transition-all text-sm">
+                        Verify Email
+                    </button>
+
+                    <div class="mt-4 text-center text-sm">
+                        <span id="resend-countdown" class="text-slate-400">
+                            Resend in <span id="countdown-sec">60</span>s
+                        </span>
+                        <button type="button" id="resend-btn"
+                            class="hidden font-medium text-brand hover:text-brand-dark transition">
+                            Resend code
+                        </button>
+                    </div>
+
+                    <p class="mt-6 text-center text-sm text-slate-400">
+                        Wrong email?
+                        <a href="/register.html" class="text-brand hover:text-brand-dark transition font-medium">Start over</a>
+                    </p>
+                </div>
+
             </div>
         </div>
     </main>
 
     <script>
-        const form = document.getElementById('register-form');
-        const errorMsg = document.getElementById('error-msg');
-        const submitBtn = document.getElementById('submit-btn');
+        // ── State ────────────────────────────────────────────────────────────
+        let currentEmail = '';
+        let countdownTimer = null;
 
-        function showError(msg) {
+        // ── DOM refs ─────────────────────────────────────────────────────────
+        const registerStep   = document.getElementById('register-step');
+        const otpStep        = document.getElementById('otp-step');
+        const form           = document.getElementById('register-form');
+        const errorMsg       = document.getElementById('error-msg');
+        const submitBtn      = document.getElementById('submit-btn');
+        const otpEmailDisplay = document.getElementById('otp-email-display');
+        const otpCode        = document.getElementById('otp-code');
+        const verifyBtn      = document.getElementById('verify-btn');
+        const otpError       = document.getElementById('otp-error');
+        const otpSuccess     = document.getElementById('otp-success');
+        const resendBtn      = document.getElementById('resend-btn');
+        const resendCountdown = document.getElementById('resend-countdown');
+        const countdownSec   = document.getElementById('countdown-sec');
+
+        // ── Helpers ───────────────────────────────────────────────────────────
+        function showRegError(msg) {
             errorMsg.textContent = msg;
             errorMsg.classList.remove('hidden');
         }
+        function showOtpError(msg) {
+            otpError.textContent = msg;
+            otpError.classList.remove('hidden');
+            otpSuccess.classList.add('hidden');
+        }
+        function showOtpSuccess(msg) {
+            otpSuccess.textContent = msg;
+            otpSuccess.classList.remove('hidden');
+            otpError.classList.add('hidden');
+        }
+        function clearOtpMessages() {
+            otpError.classList.add('hidden');
+            otpSuccess.classList.add('hidden');
+        }
 
+        function showOtpStep(email) {
+            currentEmail = email;
+            otpEmailDisplay.textContent = email;
+            registerStep.classList.add('hidden');
+            otpStep.classList.remove('hidden');
+            otpCode.value = '';
+            otpCode.focus();
+            clearOtpMessages();
+            startCountdown();
+        }
+
+        function startCountdown() {
+            clearInterval(countdownTimer);
+            let secs = 60;
+            countdownSec.textContent = secs;
+            resendCountdown.classList.remove('hidden');
+            resendBtn.classList.add('hidden');
+
+            countdownTimer = setInterval(() => {
+                secs--;
+                countdownSec.textContent = secs;
+                if (secs <= 0) {
+                    clearInterval(countdownTimer);
+                    resendCountdown.classList.add('hidden');
+                    resendBtn.classList.remove('hidden');
+                }
+            }, 1000);
+        }
+
+        // ── Check URL params on load (from login.html pending_verification redirect) ──
+        (function() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('verify') === '1' && params.get('email')) {
+                showOtpStep(params.get('email'));
+            }
+        })();
+
+        // ── Register form submit ──────────────────────────────────────────────
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
             errorMsg.classList.add('hidden');
             submitBtn.disabled = true;
             submitBtn.textContent = 'Creating account…';
 
-            const name = document.getElementById('name').value.trim();
-            const email = document.getElementById('email').value.trim();
+            const name     = document.getElementById('name').value.trim();
+            const email    = document.getElementById('email').value.trim();
             const password = document.getElementById('password').value;
 
             if (password.length < 6) {
-                showError('Password must be at least 6 characters.');
+                showRegError('Password must be at least 6 characters.');
                 submitBtn.disabled = false;
                 submitBtn.textContent = 'Create Account';
                 return;
             }
 
             try {
-                const res = await fetch('/api/auth/register', {
+                const res  = await fetch('/api/auth/register', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     credentials: 'include',
                     body: JSON.stringify({ name, email, password }),
                 });
                 const data = await res.json();
-                if (data.success) {
-                    window.location.href = '/';
+                if (data.success && data.pending_verification) {
+                    showOtpStep(data.email);
                 } else {
-                    showError(data.error || 'Registration failed. Please try again.');
+                    showRegError(data.error || 'Registration failed. Please try again.');
                 }
             } catch {
-                showError('Network error — please try again.');
+                showRegError('Network error — please try again.');
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.textContent = 'Create Account';
+            }
+        });
+
+        // ── OTP only allow digits ─────────────────────────────────────────────
+        otpCode.addEventListener('input', () => {
+            otpCode.value = otpCode.value.replace(/\D/g, '').slice(0, 6);
+        });
+
+        // ── Verify button ─────────────────────────────────────────────────────
+        verifyBtn.addEventListener('click', async () => {
+            const code = otpCode.value.trim();
+            if (code.length !== 6) {
+                showOtpError('Please enter the 6-digit code.');
+                return;
+            }
+            clearOtpMessages();
+            verifyBtn.disabled = true;
+            verifyBtn.textContent = 'Verifying…';
+
+            try {
+                const res  = await fetch('/api/auth/verify-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ email: currentEmail, code }),
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showOtpSuccess('Email verified! Redirecting…');
+                    setTimeout(() => { window.location.href = '/'; }, 800);
+                } else {
+                    showOtpError(data.error || 'Verification failed.');
+                    if (data.locked || data.need_resend) {
+                        // Show resend immediately
+                        clearInterval(countdownTimer);
+                        resendCountdown.classList.add('hidden');
+                        resendBtn.classList.remove('hidden');
+                    }
+                }
+            } catch {
+                showOtpError('Network error — please try again.');
+            } finally {
+                verifyBtn.disabled = false;
+                verifyBtn.textContent = 'Verify Email';
+            }
+        });
+
+        // Submit OTP on Enter key in the input
+        otpCode.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') verifyBtn.click();
+        });
+
+        // ── Resend button ─────────────────────────────────────────────────────
+        resendBtn.addEventListener('click', async () => {
+            resendBtn.disabled = true;
+            clearOtpMessages();
+
+            try {
+                const res  = await fetch('/api/auth/resend-otp', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ email: currentEmail }),
+                });
+                const data = await res.json();
+                if (data.success) {
+                    showOtpSuccess('New code sent — check your inbox.');
+                    startCountdown();
+                    otpCode.value = '';
+                    otpCode.focus();
+                } else {
+                    showOtpError(data.error || 'Could not resend code.');
+                }
+            } catch {
+                showOtpError('Network error — please try again.');
+            } finally {
+                resendBtn.disabled = false;
             }
         });
     </script>

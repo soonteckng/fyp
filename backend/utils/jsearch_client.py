@@ -28,6 +28,7 @@ class JSearchClient:
 
     BASE_URL = "https://jsearch.p.rapidapi.com"
     HOST = "jsearch.p.rapidapi.com"
+    ENDPOINT = "/search-v2"
     CACHE_DIR = BASE_DIR / "data" / "cache" / "jsearch"
     CACHE_TTL_SECONDS = 24 * 60 * 60  # 24 hours
 
@@ -74,34 +75,44 @@ class JSearchClient:
             self._log(f"Cache HIT for '{full_query}' ({len(cached)} jobs)")
             return cached
 
-        # API call
+        # API call — one retry on transient 5xx/404; no retry on 403/429 (quota/auth).
         self._log(f"Cache MISS - calling JSearch API for '{full_query}'...")
-        try:
-            response = requests.get(
-                f"{self.BASE_URL}/search",
-                headers={
-                    "X-RapidAPI-Key": self.api_key,
-                    "X-RapidAPI-Host": self.HOST,
-                },
-                params={
-                    "query": full_query,
-                    "page": "1",
-                    "num_pages": str(num_pages),
-                    "date_posted": date_posted,
-                },
-                timeout=30,
-            )
-            response.raise_for_status()
-        except requests.exceptions.RequestException as e:
-            self._log(f"API call FAILED: {e}")
-            return []
+        for attempt in range(2):
+            try:
+                response = requests.get(
+                    f"{self.BASE_URL}{self.ENDPOINT}",
+                    headers={
+                        "Content-Type": "application/json",
+                        "x-rapidapi-key": self.api_key,
+                        "x-rapidapi-host": self.HOST,
+                    },
+                    params={
+                        "query": full_query,
+                        "num_pages": str(num_pages),
+                        "country": "my",
+                        "date_posted": date_posted,
+                    },
+                    timeout=30,
+                )
+                if response.status_code in (403, 429):
+                    self._log(f"API call failed ({response.status_code}) — not retrying")
+                    return []
+                response.raise_for_status()
+                break  # success
+            except requests.exceptions.RequestException as e:
+                if attempt == 0:
+                    self._log(f"API call failed (attempt 1): {e} — retrying in 2 s...")
+                    time.sleep(2)
+                    continue
+                self._log(f"API call FAILED: {e}")
+                return []
 
         data = response.json()
         if data.get("status") != "OK":
             self._log(f"API returned non-OK status: {data.get('status')}")
             return []
 
-        jobs = self._parse_jobs(data.get("data", []))
+        jobs = self._parse_jobs(data.get("data", {}).get("jobs", []))
         self._log(f"Fetched {len(jobs)} jobs.")
 
         # Save to cache

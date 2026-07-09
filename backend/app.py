@@ -7,6 +7,8 @@ Then visit: http://localhost:5000
 
 from api.routes import api_bp
 from api.auth_routes import auth_bp
+from google_auth import google_bp
+from utils.oauth_client import oauth
 import sys
 import io
 from pathlib import Path
@@ -66,9 +68,25 @@ def create_app() -> Flask:
     # Enable CORS for frontend
     CORS(app, resources={r"/api/*": {"origins": "*"}}, supports_credentials=True)
 
+    # ── Google OAuth ──────────────────────────────────────────────────
+    oauth.init_app(app)
+    client_id     = os.getenv("GOOGLE_CLIENT_ID")
+    client_secret = os.getenv("GOOGLE_CLIENT_SECRET")
+    if client_id and client_secret:
+        oauth.register(
+            name="google",
+            client_id=client_id,
+            client_secret=client_secret,
+            server_metadata_url="https://accounts.google.com/.well-known/openid-configuration",
+            client_kwargs={"scope": "openid email profile"},
+        )
+    else:
+        print("[WARNING] GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET not set — Google Sign-In disabled")
+
     # ── Blueprints ────────────────────────────────────────────────────
     app.register_blueprint(api_bp)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(google_bp)
 
     # ── Create tables ─────────────────────────────────────────────────
     with app.app_context():
