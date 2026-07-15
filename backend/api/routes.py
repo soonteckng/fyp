@@ -144,9 +144,22 @@ def analyze():
             text, file_path=str(saved_path))
 
         # === Stage 4c: Job matching ===
-        match_result = _pipeline["job_matcher"].match(
-            text, location="Malaysia"
-        )
+        # SKIP_JOB_MATCHING=1 bypasses the matcher entirely (zero API calls) for
+        # testing. Stages 2-5 still run normally; the jobs section returns empty.
+        if os.getenv("SKIP_JOB_MATCHING") == "1":
+            match_result = {
+                "search_query": None,
+                "total_jobs_fetched": 0,
+                "sources_queried": [],
+                "per_source_counts": {},
+                "duplicates_removed": 0,
+                "top_matches": [],
+                "note": "job matching disabled (test mode)",
+            }
+        else:
+            match_result = _pipeline["job_matcher"].match(
+                text, location="Malaysia"
+            )
 
         # === Stage 5: Suggestions ===
         suggestion_result = _pipeline["suggester"].generate(
@@ -192,6 +205,7 @@ def analyze():
                 "per_source_counts": match_result.get("per_source_counts", {}),
                 "duplicates_removed": match_result.get("duplicates_removed", 0),
                 "matches": match_result["top_matches"],
+                "note": match_result.get("note"),
             },
             "stage5_suggestions": {
                 "total": suggestion_result["total_suggestions"],
