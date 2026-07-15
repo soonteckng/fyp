@@ -11,13 +11,17 @@
             theme: {
                 extend: {
                     colors: {
-                        brand: {
-                            DEFAULT: '#2563eb',
-                            dark: '#1e40af',
-                            light: '#3b82f6',
-                        }
+                        ink: '#0F172A',
+                        paper: '#FAFAF9',
+                        accent: { DEFAULT: '#0D9488', dark: '#0F766E' },
+                        // brand alias remapped to accent teal so all existing brand-* classes recolour
+                        brand: { DEFAULT: '#0D9488', dark: '#0F766E', light: '#14b8a6' },
                     },
-                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+                    },
                     animation: {
                         'fade-in-up': 'fadeInUp 0.5s ease-out forwards',
                     },
@@ -34,41 +38,31 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        body { font-family: 'Inter', sans-serif; padding-top: 60px; }
+        body { font-family: 'Inter', sans-serif; padding-top: 56px; background: #FAFAF9; }
+        h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 
-        .bg-pattern {
-            background-image:
-                radial-gradient(circle at 25% 25%, rgba(37, 99, 235, 0.05) 0%, transparent 50%),
-                radial-gradient(circle at 75% 75%, rgba(59, 130, 246, 0.05) 0%, transparent 50%);
-        }
-
-        /* Sidebar nav buttons */
+        /* Section anchor nav pills (was the left sidebar) */
         .nav-btn {
-            width: 100%;
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            gap: 12px;
-            padding: 10px 14px;
-            border-radius: 10px;
-            font-size: 14px;
+            gap: 8px;
+            padding: 7px 13px;
+            border-radius: 8px;
+            font-size: 13px;
             font-weight: 500;
             color: #475569;
             background: transparent;
             border: none;
             cursor: pointer;
+            white-space: nowrap;
             transition: all 0.15s ease;
-            text-align: left;
             text-decoration: none;
         }
         .nav-btn:hover { background: #f1f5f9; color: #0f172a; }
-        .nav-btn.active {
-            background: linear-gradient(135deg, #2563eb, #1e40af);
-            color: white;
-            box-shadow: 0 4px 14px -4px rgba(37, 99, 235, 0.4);
-        }
+        .nav-btn.active { background: #ccfbf1; color: #0f766e; }
         .nav-btn svg { flex-shrink: 0; }
 
         /* Score circle */
@@ -79,18 +73,8 @@
         }
 
         /* Bars */
-        .cat-bar-track {
-            height: 6px;
-            background: #e2e8f0;
-            border-radius: 999px;
-            overflow: hidden;
-        }
-        .cat-bar-fill {
-            height: 100%;
-            border-radius: 999px;
-            width: 0;
-            transition: width 1s cubic-bezier(0.4, 0, 0.2, 1);
-        }
+        .cat-bar-track { height: 6px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+        .cat-bar-fill { height: 100%; border-radius: 999px; width: 0; transition: width 1s cubic-bezier(0.4, 0, 0.2, 1); }
 
         /* Tabs */
         .tab-btn {
@@ -109,16 +93,8 @@
             gap: 8px;
         }
         .tab-btn:hover { color: #1e293b; }
-        .tab-btn.active {
-            color: #2563eb;
-            border-bottom-color: #2563eb;
-        }
-        .tab-dot {
-            display: inline-block;
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-        }
+        .tab-btn.active { color: #0d9488; border-bottom-color: #0d9488; }
+        .tab-dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; }
 
         /* Check rows */
         .check-row {
@@ -128,67 +104,49 @@
             padding: 14px 0;
             border-bottom: 1px solid #f1f5f9;
             align-items: center;
+            transition: background-color .12s ease;
+            border-radius: 8px;
         }
         .check-row:last-child { border-bottom: none; }
+        .check-row:hover { background-color: #f8fafc; }
 
         /* Loading spinner */
         .spinner {
-            width: 44px;
-            height: 44px;
+            width: 44px; height: 44px;
             border: 3px solid #e2e8f0;
-            border-top-color: #2563eb;
+            border-top-color: #0d9488;
             border-radius: 50%;
             animation: spin 0.7s linear infinite;
         }
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* Entity chip */
+        /* Entity chips — mono, machine-read look */
         .entity-chip {
             padding: 4px 10px;
             background: #f1f5f9;
             border: 1px solid #e2e8f0;
             border-radius: 6px;
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
             font-size: 12px;
-            color: #1e293b;
+            color: #334155;
+        }
+        .entity-chip-skill {
+            background: #ccfbf1;
+            border-color: #99f6e4;
+            color: #0f766e;
         }
 
-        /* Section transitions */
-        section { scroll-margin-top: 80px; }
+        /* Suggestion <details> caret */
+        details > summary { list-style: none; }
+        details > summary::-webkit-details-marker { display: none; }
+        details[open] > summary .sug-caret { transform: rotate(90deg); }
+        .sug-caret { display: inline-block; transition: transform .15s ease; }
 
-        /* Sidebar fixed positioning */
-        .sidebar-shell {
-            position: fixed;
-            left: 0;
-            top: 60px;
-            bottom: 0;
-            width: 240px;
-            z-index: 40;
-            background: white;
-            border-right: 1px solid #e2e8f0;
-            display: flex;
-            flex-direction: column;
-        }
-        @media (max-width: 768px) {
-            .sidebar-shell {
-                width: 100%;
-                height: auto;
-                position: relative;
-                top: 0;
-                border-right: none;
-                border-bottom: 1px solid #e2e8f0;
-            }
-            .main-content { margin-left: 0 !important; }
-        }
+        section { scroll-margin-top: 112px; }
 
         /* ── Visual Polish ──────────────────────────────────────── */
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(8px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes shimmer {
-            0%   { background-position: 200% 0; }
-            100% { background-position: -200% 0; }
-        }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: 0.01ms !important;
@@ -196,13 +154,10 @@
                 transition-duration: 0.01ms !important;
             }
         }
-        *:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 6px; }
+        *:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; border-radius: 6px; }
         button:not(:disabled):active { transform: scale(0.97); }
-        /* Check rows — subtle hover highlight */
-        .check-row { transition: background-color .12s ease; border-radius: 8px; }
-        .check-row:hover { background-color: #f8fafc; }
-        /* Job cards — stagger fade-up */
-        #jobsList > div { animation: fadeUp .38s ease-out both; }
+        #jobsList > div { animation: fadeUp .38s ease-out both; transition: transform .18s ease, box-shadow .18s ease; }
+        #jobsList > div:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(15,23,42,0.09), 0 2px 6px rgba(15,23,42,0.05); }
         #jobsList > div:nth-child(2)  { animation-delay:  55ms; }
         #jobsList > div:nth-child(3)  { animation-delay: 110ms; }
         #jobsList > div:nth-child(4)  { animation-delay: 165ms; }
@@ -212,10 +167,6 @@
         #jobsList > div:nth-child(8)  { animation-delay: 385ms; }
         #jobsList > div:nth-child(9)  { animation-delay: 440ms; }
         #jobsList > div:nth-child(10) { animation-delay: 495ms; }
-        /* Job card hover lift */
-        #jobsList > div { transition: transform .18s ease, box-shadow .18s ease; }
-        #jobsList > div:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(15,23,42,0.09), 0 2px 6px rgba(15,23,42,0.05); }
-        /* Suggestion cards — stagger + lift */
         #suggestionsList > div {
             animation: fadeUp .38s ease-out both;
             transition: transform .18s ease, box-shadow .18s ease;
@@ -230,7 +181,6 @@
         #suggestionsList > div:nth-child(8)  { animation-delay: 385ms; }
         #suggestionsList > div:nth-child(9)  { animation-delay: 440ms; }
         #suggestionsList > div:nth-child(10) { animation-delay: 495ms; }
-        /* Shimmer skeleton (replaces Tailwind pulse) */
         .animate-pulse {
             background: linear-gradient(90deg, #f1f5f9 25%, #e8edf5 50%, #f1f5f9 75%) !important;
             background-size: 400% 100% !important;
@@ -239,18 +189,19 @@
     </style>
 </head>
 
-<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100 min-h-screen bg-pattern">
+<body class="min-h-screen">
 
-    <!-- ── Top bar ────────────────────────────────────────────────── -->
-    <header class="fixed top-0 left-0 right-0 bg-white border-b border-slate-200 z-50" style="height:60px;">
+    <!-- ── Dark navbar ────────────────────────────────────────────── -->
+    <header class="fixed top-0 left-0 right-0 bg-ink z-50" style="height:56px;">
         <div class="flex items-center justify-between h-full px-5">
-            <a href="/" class="flex items-center space-x-3">
-                <div class="w-8 h-8 bg-gradient-to-br from-brand to-brand-dark rounded-lg flex items-center justify-center shadow shadow-brand/20">
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                    </svg>
-                </div>
-                <span class="text-base font-bold text-slate-900 tracking-tight hidden sm:inline">Smart Resume Analyser</span>
+            <a href="/" class="flex items-center gap-2.5">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="4" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="#e2e8f0" stroke-width="1.6"/>
+                    <line x1="7.5" y1="7" x2="14.5" y2="7" stroke="#e2e8f0" stroke-width="1.2" opacity="0.5"/>
+                    <line x1="4" y1="12" x2="18" y2="12" stroke="#2dd4bf" stroke-width="2.2"/>
+                    <line x1="7.5" y1="16.5" x2="12.5" y2="16.5" stroke="#e2e8f0" stroke-width="1.2" opacity="0.5"/>
+                </svg>
+                <span class="font-display text-base font-semibold text-white tracking-tight hidden sm:inline">Smart Resume Analyser</span>
             </a>
             <div id="top-auth-nav" class="flex items-center gap-3 text-sm font-medium" style="visibility:hidden">
                 <!-- filled by JS -->
@@ -258,42 +209,7 @@
         </div>
     </header>
 
-    <!-- Sidebar -->
-    <aside class="sidebar-shell">
-        <nav class="flex-1 px-3 py-4 space-y-1">
-            <div class="px-3 py-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Sections</div>
-
-            <button class="nav-btn active" data-target="overview">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
-                Overview
-            </button>
-
-            <button class="nav-btn" data-target="suggestions">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.5.4 1 1 1 1.7v.6h6v-.6c0-.7.5-1.3 1-1.7A7 7 0 0 0 12 2z"/></svg>
-                Suggestions
-                <span id="sugBadge" class="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 hidden">0</span>
-            </button>
-
-            <button class="nav-btn" data-target="ats">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                ATS Breakdown
-            </button>
-
-            <button class="nav-btn" data-target="entities">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-                Resume Entities
-            </button>
-
-            <button class="nav-btn" data-target="jobs">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-                Job Matches
-                <span id="jobsBadge" class="ml-auto text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 hidden">0</span>
-            </button>
-        </nav>
-
-    </aside>
-
-    <main class="main-content" style="margin-left: 240px;">
+    <main>
 
         <div id="loading" class="min-h-screen flex items-center justify-center px-6">
             <div class="text-center">
@@ -305,29 +221,70 @@
 
         <div id="error" class="min-h-screen items-center justify-center px-6" style="display: none;">
             <div class="text-center max-w-md">
-                <div class="w-16 h-16 mx-auto mb-5 bg-red-100 rounded-2xl flex items-center justify-center">
-                    <svg class="w-8 h-8 text-red-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+                <div class="w-16 h-16 mx-auto mb-5 bg-rose-100 rounded-2xl flex items-center justify-center">
+                    <svg class="w-8 h-8 text-rose-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
                 </div>
                 <h2 class="text-2xl font-bold text-slate-900 mb-2">Something went wrong</h2>
                 <p id="errorMessage" class="text-sm text-slate-500 mb-6"></p>
-                <a href="/" class="inline-flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-brand to-brand-dark text-white text-sm font-semibold rounded-xl shadow-lg shadow-brand/30 hover:shadow-xl transition">← Try Again</a>
+                <a href="/" class="inline-flex items-center gap-2 px-5 py-3 bg-accent text-white text-sm font-semibold rounded-lg shadow hover:bg-accent-dark transition">← Try Again</a>
             </div>
         </div>
 
-        <div id="content" style="display: none;" class="px-6 md:px-10 lg:px-12 py-10 max-w-6xl">
+        <div id="content" style="display: none;">
 
-            <header class="mb-10 flex items-start justify-between gap-6 flex-wrap">
-                <div>
-                    <div class="text-xs font-bold uppercase tracking-wider text-brand mb-2">Analysis Complete</div>
-                    <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">Your resume report</h1>
-                    <p class="text-sm text-slate-500 mt-1">Industry-aligned ATS evaluation across four weighted categories</p>
+            <!-- ── Report header strip (machine-audit identity) ──────── -->
+            <div class="bg-ink text-slate-300">
+                <div class="max-w-6xl mx-auto px-6 py-2.5 flex items-center gap-x-5 gap-y-1 flex-wrap font-mono text-xs">
+                    <span class="flex items-center gap-1.5 min-w-0">
+                        <svg class="w-3.5 h-3.5 text-slate-500 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        <span id="fileName" class="text-slate-100 truncate">resume.pdf</span>
+                    </span>
+                    <span class="text-slate-600 hidden sm:inline">·</span>
+                    <span id="reportSize" class="text-slate-400 hidden sm:inline">—</span>
+                    <span class="text-slate-600 hidden sm:inline">·</span>
+                    <span id="reportChecks" class="text-slate-400">ATS audit</span>
+                    <span class="ml-auto flex items-center gap-2">
+                        <span class="text-slate-500 uppercase tracking-wider text-[10px]">ATS Score</span>
+                        <span id="reportScore" class="text-teal-300 font-bold text-sm">—</span>
+                        <span class="text-slate-600 text-[10px]">/100</span>
+                    </span>
                 </div>
-                <div class="flex items-center gap-2.5 px-3 py-2 bg-white border border-slate-200 rounded-xl shadow-sm">
-                    <div class="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center">
-                        <svg class="w-4 h-4 text-brand" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-                    </div>
-                    <span id="fileName" class="text-sm font-medium text-slate-700">resume.pdf</span>
+            </div>
+
+            <!-- ── Sticky section nav ────────────────────────────────── -->
+            <nav class="sticky top-14 z-40 bg-paper/90 backdrop-blur border-b border-slate-200">
+                <div class="max-w-6xl mx-auto px-4 flex items-center gap-1 overflow-x-auto py-2">
+                    <button class="nav-btn active" data-target="overview">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+                        Overview
+                    </button>
+                    <button class="nav-btn" data-target="suggestions">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.5.4 1 1 1 1.7v.6h6v-.6c0-.7.5-1.3 1-1.7A7 7 0 0 0 12 2z"/></svg>
+                        Suggestions
+                        <span id="sugBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 hidden">0</span>
+                    </button>
+                    <button class="nav-btn" data-target="ats">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        ATS Breakdown
+                    </button>
+                    <button class="nav-btn" data-target="entities">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                        Entities
+                    </button>
+                    <button class="nav-btn" data-target="jobs">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                        Job Matches
+                        <span id="jobsBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-700 hidden">0</span>
+                    </button>
                 </div>
+            </nav>
+
+            <div class="max-w-6xl mx-auto px-6 md:px-8 py-10">
+
+            <header class="mb-10">
+                <div class="text-xs font-bold uppercase tracking-wider text-accent mb-2 font-mono">Analysis Complete</div>
+                <h1 class="text-3xl md:text-4xl font-bold text-slate-900 tracking-tight">Your resume report</h1>
+                <p class="text-sm text-slate-500 mt-1">Industry-aligned ATS evaluation across four weighted categories</p>
             </header>
 
             <!-- OVERVIEW -->
@@ -335,21 +292,21 @@
                 <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
 
                     <div class="lg:col-span-2 bg-white border border-slate-200 rounded-2xl p-8 shadow-sm hover:shadow-md transition">
-                        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4">Overall ATS Score</div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4 font-mono">Overall ATS Score</div>
                         <div class="relative w-48 h-48 mx-auto mb-4">
                             <svg viewBox="0 0 200 200" class="w-full h-full -rotate-90">
                                 <defs>
                                     <linearGradient id="scoreGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                                        <stop offset="0%" stop-color="#2563eb"/>
-                                        <stop offset="100%" stop-color="#3b82f6"/>
+                                        <stop offset="0%" stop-color="#0d9488"/>
+                                        <stop offset="100%" stop-color="#2dd4bf"/>
                                     </linearGradient>
                                 </defs>
                                 <circle class="score-circle-bg" cx="100" cy="100" r="84" fill="none" stroke-width="14"/>
                                 <circle id="scoreCircleFill" class="score-circle-fill" cx="100" cy="100" r="84" fill="none" stroke-width="14" stroke="url(#scoreGradient)" stroke-dasharray="0 999"/>
                             </svg>
                             <div class="absolute inset-0 flex flex-col items-center justify-center">
-                                <div id="overviewScore" class="text-5xl font-extrabold text-slate-900 tracking-tight leading-none">—</div>
-                                <div class="text-xs font-semibold text-slate-400 mt-1">out of 100</div>
+                                <div id="overviewScore" class="font-mono text-5xl font-bold text-slate-900 tracking-tight leading-none">—</div>
+                                <div class="text-xs font-semibold text-slate-400 mt-1 font-mono">out of 100</div>
                             </div>
                         </div>
                         <div class="text-center">
@@ -361,10 +318,10 @@
                     <div class="lg:col-span-3 bg-white border border-slate-200 rounded-2xl p-6 shadow-sm">
                         <div class="flex items-center justify-between mb-5">
                             <div>
-                                <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1">Score Composition</div>
+                                <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-1 font-mono">Score Composition</div>
                                 <div class="text-base font-semibold text-slate-900">4 weighted categories</div>
                             </div>
-                            <button class="text-xs font-semibold text-brand hover:text-brand-dark transition" onclick="document.querySelector('.nav-btn[data-target=ats]').click()">
+                            <button class="text-xs font-semibold text-accent hover:text-accent-dark transition" onclick="document.querySelector('.nav-btn[data-target=ats]').click()">
                                 See details →
                             </button>
                         </div>
@@ -374,19 +331,19 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-6">
                     <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-                        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Top Category</div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 font-mono">Top Category</div>
                         <div id="topCategory" class="text-xl font-bold text-slate-900">—</div>
-                        <div id="topCategoryDetail" class="text-xs text-slate-500 mt-1">—</div>
+                        <div id="topCategoryDetail" class="text-xs text-slate-500 mt-1 font-mono">—</div>
                     </div>
                     <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-                        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Suggestions</div>
-                        <div id="suggestionCount" class="text-xl font-bold text-slate-900">—</div>
-                        <div id="suggestionDetail" class="text-xs text-slate-500 mt-1">—</div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 font-mono">Suggestions</div>
+                        <div id="suggestionCount" class="font-mono text-xl font-bold text-slate-900">—</div>
+                        <div id="suggestionDetail" class="text-xs text-slate-500 mt-1 font-mono">—</div>
                     </div>
                     <div class="bg-white border border-slate-200 rounded-xl p-5 shadow-sm">
-                        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Jobs Matched</div>
-                        <div id="jobsCount" class="text-xl font-bold text-slate-900">—</div>
-                        <div id="jobsDetail" class="text-xs text-slate-500 mt-1">—</div>
+                        <div class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2 font-mono">Jobs Matched</div>
+                        <div id="jobsCount" class="font-mono text-xl font-bold text-slate-900">—</div>
+                        <div id="jobsDetail" class="text-xs text-slate-500 mt-1 font-mono">—</div>
                     </div>
                 </div>
             </section>
@@ -394,7 +351,7 @@
             <!-- SUGGESTIONS -->
             <section id="suggestions" class="mb-16">
                 <div class="mb-6">
-                    <div class="text-xs font-bold uppercase tracking-wider text-brand mb-2">Improvement Plan</div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-accent mb-2 font-mono">Improvement Plan</div>
                     <h2 class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">Actionable suggestions</h2>
                     <p class="text-sm text-slate-500 mt-1">Targeted recommendations grouped by severity, each backed by industry sources.</p>
                 </div>
@@ -404,7 +361,7 @@
             <!-- ATS BREAKDOWN -->
             <section id="ats" class="mb-16">
                 <div class="mb-6">
-                    <div class="text-xs font-bold uppercase tracking-wider text-brand mb-2">ATS Compliance</div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-accent mb-2 font-mono">ATS Compliance</div>
                     <h2 class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">Detailed breakdown</h2>
                     <p class="text-sm text-slate-500 mt-1">Each check belongs to one of four industry-aligned categories. Weights follow a Weighted Scoring Model — transparent design choices validated by sensitivity analysis.</p>
                 </div>
@@ -420,7 +377,7 @@
                             <span class="tab-dot" style="background: #7c3aed;"></span>Structure
                         </button>
                         <button class="tab-btn" data-cat="content_quality">
-                            <span class="tab-dot" style="background: #db2777;"></span>Content Quality
+                            <span class="tab-dot" style="background: #e11d48;"></span>Content Quality
                         </button>
                     </div>
                     <div id="checksContent" class="p-6"></div>
@@ -430,7 +387,7 @@
             <!-- ENTITIES -->
             <section id="entities" class="mb-16">
                 <div class="mb-6">
-                    <div class="text-xs font-bold uppercase tracking-wider text-brand mb-2">Extracted Data</div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-accent mb-2 font-mono">Extracted Data</div>
                     <h2 class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">Resume entities</h2>
                     <p class="text-sm text-slate-500 mt-1">Detected by hybrid spaCy NER + PhraseMatcher against a curated skills database + LLM cleanup.</p>
                 </div>
@@ -439,10 +396,10 @@
                 </div>
             </section>
 
-            <!-- JOBS (LAST) -->
+            <!-- JOBS -->
             <section id="jobs" class="mb-16">
                 <div class="mb-6">
-                    <div class="text-xs font-bold uppercase tracking-wider text-brand mb-2">Job Matching</div>
+                    <div class="text-xs font-bold uppercase tracking-wider text-accent mb-2 font-mono">Job Matching</div>
                     <h2 class="text-2xl md:text-3xl font-bold text-slate-900 tracking-tight">Matched Malaysian opportunities</h2>
                     <p class="text-sm text-slate-500 mt-1">Real-time results from JSearch and LinkedIn Job Search, merged and ranked by semantic similarity using Sentence Transformer embeddings.</p>
                 </div>
@@ -451,9 +408,11 @@
             </section>
 
             <footer class="pt-8 border-t border-slate-200 text-center text-xs text-slate-400">
-                <p>Smart Resume Analyser · 2026</p>
+                <p class="font-mono">Smart Resume Analyser · 2026</p>
                 <p class="mt-1">Powered by spaCy, Sentence Transformers, Llama 3.3 (Groq), JSearch, and LinkedIn Job Search APIs</p>
             </footer>
+
+            </div>
         </div>
     </main>
 
@@ -475,17 +434,17 @@
             const initial = escHtml(authUser.name[0].toUpperCase());
             const uName   = escHtml(authUser.name);
             nav.innerHTML = `
-                    <a href="/" class="text-sm font-medium text-slate-600 hover:text-slate-900 transition hidden sm:inline">Home</a>
-                    <a href="/" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 bg-gradient-to-r from-brand to-brand-dark text-white text-sm rounded-xl font-semibold shadow hover:shadow-md transition-all">
+                    <a href="/" class="text-sm font-medium text-slate-300 hover:text-white transition hidden sm:inline">Home</a>
+                    <a href="/" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 bg-accent text-white text-sm rounded-lg font-medium shadow hover:bg-accent-dark transition-all">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-                        Analyse Resume
+                        Analyse
                     </a>
                     <div class="relative" id="pill-wrap">
-                        <button id="pill-btn" class="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-slate-200 bg-white hover:bg-slate-50 transition-all cursor-pointer">
-                            <div class="w-7 h-7 bg-gradient-to-br from-brand to-brand-dark rounded-full flex items-center justify-center flex-shrink-0">
+                        <button id="pill-btn" class="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-slate-700 bg-slate-800 hover:bg-slate-700 transition-all cursor-pointer">
+                            <div class="w-7 h-7 bg-accent rounded-full flex items-center justify-center flex-shrink-0">
                                 <span class="text-xs font-bold text-white">${initial}</span>
                             </div>
-                            <span class="text-sm font-medium text-slate-700 max-w-[120px] truncate hidden sm:block">${uName}</span>
+                            <span class="text-sm font-medium text-slate-200 max-w-[120px] truncate hidden sm:block">${uName}</span>
                             <svg class="w-3.5 h-3.5 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
                             </svg>
@@ -515,9 +474,9 @@
             });
         } else {
             nav.innerHTML = `
-                    <a href="/" class="text-sm font-medium text-slate-600 hover:text-slate-900 transition hidden sm:inline">Home</a>
-                    <a href="/login.html" class="text-sm font-medium text-slate-600 hover:text-slate-900 transition">Sign In</a>
-                    <a href="/register.html" class="px-4 py-1.5 bg-gradient-to-r from-brand to-brand-dark text-white text-sm rounded-xl font-semibold shadow hover:shadow-md transition-all">Sign Up</a>`;
+                    <a href="/" class="text-sm font-medium text-slate-300 hover:text-white transition hidden sm:inline">Home</a>
+                    <a href="/login.html" class="text-sm font-medium text-slate-300 hover:text-white transition">Sign In</a>
+                    <a href="/register.html" class="px-4 py-1.5 bg-accent text-white text-sm rounded-lg font-medium shadow hover:bg-accent-dark transition-all">Sign Up</a>`;
         }
         nav.style.visibility = 'visible';
     })();

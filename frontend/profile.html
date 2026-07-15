@@ -11,9 +11,16 @@
             theme: {
                 extend: {
                     colors: {
-                        brand: { DEFAULT: '#2563eb', dark: '#1e40af', light: '#3b82f6' }
+                        ink: '#0F172A',
+                        paper: '#FAFAF9',
+                        accent: { DEFAULT: '#0D9488', dark: '#0F766E' },
+                        brand: { DEFAULT: '#0D9488', dark: '#0F766E', light: '#14b8a6' },
                     },
-                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+                    },
                     animation: { 'fade-in-up': 'fadeInUp 0.45s ease-out' },
                     keyframes: {
                         fadeInUp: {
@@ -28,46 +35,18 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        body { font-family: 'Inter', sans-serif; padding-top: 60px; }
-        .bg-pattern {
-            background-image:
-                radial-gradient(circle at 25% 25%, rgba(37, 99, 235, 0.05) 0%, transparent 50%),
-                radial-gradient(circle at 75% 75%, rgba(59, 130, 246, 0.05) 0%, transparent 50%);
-        }
+        body { font-family: 'Inter', sans-serif; padding-top: 56px; background: #FAFAF9; }
+        h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
         .score-excellent { color: #065f46; background: #d1fae5; border-color: #a7f3d0; }
-        .score-good      { color: #1e40af; background: #dbeafe; border-color: #bfdbfe; }
+        .score-good      { color: #0f766e; background: #ccfbf1; border-color: #99f6e4; }
         .score-ok        { color: #92400e; background: #fef3c7; border-color: #fde68a; }
-        .score-poor      { color: #991b1b; background: #fee2e2; border-color: #fecaca; }
-        .profile-tab-btn {
-            padding: 12px 18px;
-            font-size: 13px;
-            font-weight: 500;
-            color: #64748b;
-            cursor: pointer;
-            border: none;
-            background: transparent;
-            border-bottom: 2px solid transparent;
-            white-space: nowrap;
-            transition: all 0.15s;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .profile-tab-btn:hover { color: #1e293b; }
-        .profile-tab-btn.active { color: #2563eb; border-bottom-color: #2563eb; }
+        .score-poor      { color: #9f1239; background: #ffe4e6; border-color: #fecdd3; }
 
-        /* ── Visual Polish ──────────────────────────────────────── */
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(8px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes shimmer {
-            0%   { background-position: 200% 0; }
-            100% { background-position: -200% 0; }
-        }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: 0.01ms !important;
@@ -75,33 +54,22 @@
                 transition-duration: 0.01ms !important;
             }
         }
-        *:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 6px; }
+        *:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; border-radius: 6px; }
         button:not(:disabled):active { transform: scale(0.97); }
-        /* History list — stagger fade-up + hover lift */
+        .stat-card { transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease; }
+        .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(15,23,42,0.08); border-color: rgba(13,148,136,0.4); }
         #history-list > div { animation: fadeUp .38s ease-out both; }
         #history-list > div:nth-child(2)  { animation-delay:  55ms; }
         #history-list > div:nth-child(3)  { animation-delay: 110ms; }
         #history-list > div:nth-child(4)  { animation-delay: 165ms; }
         #history-list > div:nth-child(5)  { animation-delay: 220ms; }
-        #history-list > div:nth-child(6)  { animation-delay: 275ms; }
-        #history-list > div:nth-child(7)  { animation-delay: 330ms; }
-        #history-list > div:nth-child(8)  { animation-delay: 385ms; }
-        #history-list > div:nth-child(9)  { animation-delay: 440ms; }
-        #history-list > div:nth-child(10) { animation-delay: 495ms; }
         #history-list > div:hover { transform: translateY(-2px); }
-        /* Saved jobs list — stagger fade-up + hover lift */
         #saved-jobs-list > div { animation: fadeUp .38s ease-out both; }
         #saved-jobs-list > div:nth-child(2)  { animation-delay:  55ms; }
         #saved-jobs-list > div:nth-child(3)  { animation-delay: 110ms; }
         #saved-jobs-list > div:nth-child(4)  { animation-delay: 165ms; }
         #saved-jobs-list > div:nth-child(5)  { animation-delay: 220ms; }
-        #saved-jobs-list > div:nth-child(6)  { animation-delay: 275ms; }
-        #saved-jobs-list > div:nth-child(7)  { animation-delay: 330ms; }
-        #saved-jobs-list > div:nth-child(8)  { animation-delay: 385ms; }
-        #saved-jobs-list > div:nth-child(9)  { animation-delay: 440ms; }
-        #saved-jobs-list > div:nth-child(10) { animation-delay: 495ms; }
         #saved-jobs-list > div:hover { transform: translateY(-2px); }
-        /* Shimmer skeleton (replaces Tailwind pulse) */
         .animate-pulse {
             background: linear-gradient(90deg, #f1f5f9 25%, #e8edf5 50%, #f1f5f9 75%) !important;
             background-size: 400% 100% !important;
@@ -110,161 +78,158 @@
     </style>
 </head>
 
-<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100 min-h-screen bg-pattern">
+<body class="min-h-screen">
 
-    <!-- ── Top bar ──────────────────────────────────────────────────── -->
-    <header class="fixed top-0 left-0 right-0 bg-white border-b border-slate-200 z-50" style="height:60px;">
+    <!-- ── Dark navbar ──────────────────────────────────────────────── -->
+    <header class="fixed top-0 left-0 right-0 bg-ink z-50" style="height:56px;">
         <div class="flex items-center justify-between h-full px-5">
-            <a href="/" class="flex items-center space-x-2">
-                <div class="w-8 h-8 bg-gradient-to-br from-brand to-brand-dark rounded-lg flex items-center justify-center shadow shadow-brand/20">
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                    </svg>
-                </div>
-                <span class="text-base font-bold text-slate-900 tracking-tight hidden sm:inline">Smart Resume Analyser</span>
+            <a href="/" class="flex items-center gap-2.5">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="4" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="#e2e8f0" stroke-width="1.6"/>
+                    <line x1="7.5" y1="7" x2="14.5" y2="7" stroke="#e2e8f0" stroke-width="1.2" opacity="0.5"/>
+                    <line x1="4" y1="12" x2="18" y2="12" stroke="#2dd4bf" stroke-width="2.2"/>
+                    <line x1="7.5" y1="16.5" x2="12.5" y2="16.5" stroke="#e2e8f0" stroke-width="1.2" opacity="0.5"/>
+                </svg>
+                <span class="font-display text-base font-semibold text-white tracking-tight hidden sm:inline">Smart Resume Analyser</span>
             </a>
-            <!-- Auth nav — hidden until auth check resolves -->
             <div id="auth-nav" class="flex items-center gap-3" style="visibility:hidden">
-                <a href="/login.html" class="text-sm font-medium text-slate-600 hover:text-slate-900 transition">Sign In</a>
-                <a href="/register.html" class="px-4 py-1.5 bg-gradient-to-r from-brand to-brand-dark text-white text-sm rounded-xl font-semibold shadow hover:shadow-md transition-all">Sign Up</a>
+                <a href="/login.html" class="text-sm font-medium text-slate-300 hover:text-white transition">Sign In</a>
+                <a href="/register.html" class="px-4 py-1.5 bg-accent text-white text-sm rounded-lg font-medium shadow hover:bg-accent-dark transition-all">Sign Up</a>
             </div>
         </div>
     </header>
 
-    <!-- ── Main ─────────────────────────────────────────────────────── -->
-    <main class="container mx-auto px-6 pb-20">
+    <main class="container mx-auto px-6 pb-16">
 
         <!-- Not logged in -->
         <div id="unauth-view" style="display:none" class="min-h-[60vh] flex items-center justify-center">
             <div class="text-center max-w-sm">
-                <div class="w-16 h-16 mx-auto mb-5 bg-blue-50 rounded-2xl flex items-center justify-center">
-                    <svg class="w-8 h-8 text-brand" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <div class="w-16 h-16 mx-auto mb-5 bg-teal-50 rounded-2xl flex items-center justify-center">
+                    <svg class="w-8 h-8 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
                     </svg>
                 </div>
                 <h2 class="text-xl font-bold text-slate-900 mb-2">Sign in to view your profile</h2>
                 <p class="text-sm text-slate-500 mb-6">Your account details and analysis history are only visible when signed in.</p>
                 <div class="flex gap-3 justify-center">
-                    <a href="/login.html" class="px-5 py-2.5 bg-gradient-to-r from-brand to-brand-dark text-white text-sm font-semibold rounded-xl shadow hover:shadow-md transition">Sign In</a>
-                    <a href="/register.html" class="px-5 py-2.5 border border-slate-200 text-slate-700 text-sm font-semibold rounded-xl hover:border-slate-300 transition">Create Account</a>
+                    <a href="/login.html" class="px-5 py-2.5 bg-accent text-white text-sm font-semibold rounded-lg shadow hover:bg-accent-dark transition">Sign In</a>
+                    <a href="/register.html" class="px-5 py-2.5 border border-slate-200 text-slate-700 text-sm font-semibold rounded-lg hover:border-slate-300 transition">Create Account</a>
                 </div>
             </div>
         </div>
 
         <!-- Logged in -->
-        <div id="auth-view" style="display:none" class="animate-fade-in-up">
+        <div id="auth-view" style="display:none" class="animate-fade-in-up pt-6">
 
-            <!-- Page heading -->
-            <div class="mb-8 pt-2">
-                <p class="text-xs font-bold uppercase tracking-wider text-brand mb-1">Account</p>
-                <h1 class="text-3xl font-extrabold text-slate-900 tracking-tight">Your Profile</h1>
-            </div>
+            <!-- ── Row 1: identity + stat cards ─────────────────────── -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
 
-            <!-- Account card + Stats -->
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-
-                <!-- Account card -->
-                <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6">
-                    <div class="w-16 h-16 bg-gradient-to-br from-brand to-brand-dark rounded-2xl flex items-center justify-center mb-4 shadow shadow-brand/20">
+                <!-- Identity block -->
+                <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 flex items-center gap-5">
+                    <div class="w-16 h-16 bg-accent rounded-2xl flex items-center justify-center flex-shrink-0 shadow shadow-accent/20">
                         <span id="user-initial" class="text-2xl font-bold text-white"></span>
                     </div>
-                    <div id="user-name-display" class="text-xl font-bold text-slate-900 mb-0.5"></div>
-                    <div id="user-email-display" class="text-sm text-slate-500 mb-4"></div>
-                    <div class="text-xs text-slate-400">Member since <span id="user-since" class="font-medium text-slate-500"></span></div>
+                    <div class="min-w-0">
+                        <div id="user-name-display" class="font-display text-xl font-bold text-slate-900 mb-0.5 truncate"></div>
+                        <div id="user-email-display" class="text-sm text-slate-500 font-mono truncate"></div>
+                        <div class="text-xs text-slate-400 mt-1">Member since <span id="user-since" class="font-mono text-slate-500"></span></div>
+                    </div>
                 </div>
 
-                <!-- Stats (3 cards in 2 remaining columns) -->
-                <div class="md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Best ATS Score</div>
-                        <div class="flex items-end gap-2">
-                            <span id="stat-best-score" class="text-4xl font-extrabold text-slate-300">—</span>
-                            <span id="stat-best-label" class="text-sm font-semibold mb-1 text-slate-400"></span>
+                <!-- 3 clickable stat cards -->
+                <div class="grid grid-cols-3 gap-4">
+                    <button id="stat-card-analyses" type="button" class="stat-card text-left bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 font-mono">Analyses</div>
+                        <div id="stat-total" class="font-mono text-3xl font-bold text-slate-800">—</div>
+                        <div class="text-[11px] text-accent mt-1 font-medium">View history →</div>
+                    </button>
+                    <button id="stat-card-best" type="button" class="stat-card text-left bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 font-mono">Best Score</div>
+                        <div class="flex items-baseline gap-1">
+                            <span id="stat-best-score" class="font-mono text-3xl font-bold text-slate-300">—</span>
+                            <span id="stat-best-label" class="text-xs font-semibold text-slate-400"></span>
                         </div>
-                        <div class="text-xs text-slate-400 mt-1">highest across all uploads</div>
-                    </div>
-                    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Resumes Analysed</div>
-                        <div class="flex items-end gap-2">
-                            <span id="stat-total" class="text-4xl font-extrabold text-slate-800">—</span>
-                        </div>
-                        <div class="text-xs text-slate-400 mt-1">total uploads since joining</div>
-                    </div>
-                    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Saved Jobs</div>
-                        <div class="flex items-end gap-2">
-                            <span id="stat-saved" class="text-4xl font-extrabold text-slate-800">—</span>
-                        </div>
-                        <div class="text-xs text-slate-400 mt-1">bookmarked opportunities</div>
-                    </div>
+                        <div class="text-[11px] text-accent mt-1 font-medium">Open report →</div>
+                    </button>
+                    <button id="stat-card-saved" type="button" class="stat-card text-left bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 font-mono">Saved Jobs</div>
+                        <div id="stat-saved" class="font-mono text-3xl font-bold text-slate-800">—</div>
+                        <div class="text-[11px] text-accent mt-1 font-medium">View saved →</div>
+                    </button>
                 </div>
             </div>
 
-            <!-- Score trend -->
-            <div id="trendSection" style="display:none"
-                class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 mb-8">
-                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-4">ATS Score Trend</div>
-                <div id="trendChart"></div>
-            </div>
+            <!-- ── Row 2: history (left) + saved jobs (right) ───────── -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-            <!-- Tabs: Analysis History / Saved Jobs -->
-            <div id="history" class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden mb-8">
-                <div class="flex border-b border-slate-200 px-3">
-                    <button class="profile-tab-btn active" data-tab="history">
-                        Analysis History
-                        <span id="history-count" class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 hidden"></span>
-                    </button>
-                    <button class="profile-tab-btn" data-tab="saved-jobs">
-                        Saved Jobs
-                        <span id="saved-jobs-count" class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-700 hidden"></span>
-                    </button>
+                <!-- LEFT: trend + history -->
+                <div id="history" class="space-y-6">
+
+                    <!-- Score trend -->
+                    <div id="trendSection" style="display:none"
+                        class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-4 font-mono">ATS Score Trend</div>
+                        <div id="trendChart"></div>
+                    </div>
+
+                    <!-- Analysis history -->
+                    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                        <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+                            <h2 class="font-display text-base font-semibold text-slate-900">Analysis History</h2>
+                            <span id="history-count" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-700 hidden"></span>
+                        </div>
+                        <div class="p-5">
+                            <div id="history-loading" class="space-y-3">
+                                <div class="h-16 bg-slate-50 rounded-2xl border border-slate-100 animate-pulse"></div>
+                                <div class="h-16 bg-slate-50 rounded-2xl border border-slate-100 animate-pulse"></div>
+                                <div class="h-16 bg-slate-50 rounded-2xl border border-slate-100 animate-pulse"></div>
+                            </div>
+                            <div id="history-empty" style="display:none" class="py-10 text-center">
+                                <div class="w-14 h-14 bg-teal-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                                    <svg class="w-7 h-7 text-accent opacity-60" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
+                                    </svg>
+                                </div>
+                                <p class="font-semibold text-slate-700 mb-1">No analyses yet</p>
+                                <p class="text-sm text-slate-400">Upload a resume on the <a href="/" class="text-accent hover:text-accent-dark transition font-medium">home page</a> to get started.</p>
+                            </div>
+                            <div id="history-list" class="space-y-3" style="display:none"></div>
+                            <div id="pagination" class="flex items-center justify-center gap-3 mt-6"></div>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Analysis History panel -->
-                <div id="tab-panel-history" class="p-6">
-                    <div id="history-loading" class="space-y-3">
-                        <div class="h-16 bg-slate-50 rounded-2xl border border-slate-100 animate-pulse"></div>
-                        <div class="h-16 bg-slate-50 rounded-2xl border border-slate-100 animate-pulse"></div>
-                        <div class="h-16 bg-slate-50 rounded-2xl border border-slate-100 animate-pulse"></div>
+                <!-- RIGHT: saved jobs -->
+                <div id="saved-jobs" class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden self-start">
+                    <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+                        <h2 class="font-display text-base font-semibold text-slate-900">Saved Jobs</h2>
+                        <span id="saved-jobs-count" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-700 hidden"></span>
                     </div>
-                    <div id="history-empty" style="display:none" class="py-10 text-center">
-                        <div class="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                            <svg class="w-7 h-7 text-brand opacity-60" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
-                            </svg>
+                    <div class="p-5">
+                        <div id="saved-jobs-loading" class="space-y-3">
+                            <div class="h-16 bg-slate-50 rounded-2xl border border-slate-100 animate-pulse"></div>
+                            <div class="h-16 bg-slate-50 rounded-2xl border border-slate-100 animate-pulse"></div>
                         </div>
-                        <p class="font-semibold text-slate-700 mb-1">No analyses yet</p>
-                        <p class="text-sm text-slate-400">Upload a resume on the <a href="/" class="text-brand hover:text-brand-dark transition font-medium">home page</a> to get started.</p>
-                    </div>
-                    <div id="history-list" class="space-y-3" style="display:none"></div>
-                    <div id="pagination" class="flex items-center justify-center gap-3 mt-6"></div>
-                </div>
-
-                <!-- Saved Jobs panel -->
-                <div id="tab-panel-saved-jobs" style="display:none" class="p-6">
-                    <div id="saved-jobs-loading" class="space-y-3">
-                        <div class="h-16 bg-slate-50 rounded-2xl border border-slate-100 animate-pulse"></div>
-                        <div class="h-16 bg-slate-50 rounded-2xl border border-slate-100 animate-pulse"></div>
-                    </div>
-                    <div id="saved-jobs-empty" style="display:none" class="py-10 text-center">
-                        <div class="w-14 h-14 bg-slate-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                            <svg class="w-7 h-7 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.601a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z"/>
-                            </svg>
+                        <div id="saved-jobs-empty" style="display:none" class="py-10 text-center">
+                            <div class="w-14 h-14 bg-slate-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                                <svg class="w-7 h-7 text-slate-300" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.601a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z"/>
+                                </svg>
+                            </div>
+                            <p class="font-semibold text-slate-700 mb-1">No saved jobs yet</p>
+                            <p class="text-sm text-slate-400">Save jobs from your analysis results to bookmark them here.</p>
                         </div>
-                        <p class="font-semibold text-slate-700 mb-1">No saved jobs yet</p>
-                        <p class="text-sm text-slate-400">Save jobs from your analysis results to bookmark them here.</p>
+                        <div id="saved-jobs-list" style="display:none" class="space-y-3"></div>
                     </div>
-                    <div id="saved-jobs-list" style="display:none" class="space-y-3"></div>
                 </div>
             </div>
         </div>
     </main>
 
     <!-- Footer -->
-    <footer class="container mx-auto px-6 py-10 mt-4 border-t border-slate-200">
-        <div class="text-center text-sm text-slate-500">
-            <p>Smart Resume Analyser · 2026</p>
+    <footer class="bg-ink mt-8">
+        <div class="container mx-auto px-6 py-8 text-center text-sm text-slate-400">
+            <p class="font-mono">Smart Resume Analyser · 2026</p>
             <p class="mt-1">Built with Python, Flask, spaCy, Sentence Transformers, Llama 3.3 (Groq), and Tailwind CSS</p>
         </div>
     </footer>
@@ -274,6 +239,7 @@
         const PAGE_SIZE = 10;
         let currentPage = 0;
         let allAnalyses = [];
+        let bestAnalysisId = null;
 
         // ── Helpers ──────────────────────────────────────────────────
         function escHtml(str) {
@@ -326,28 +292,28 @@
         if (!user) {
             document.getElementById('unauth-view').style.display = '';
             authNav.innerHTML = `
-                <a href="/" class="text-sm font-medium text-slate-600 hover:text-slate-900 transition hidden sm:inline">Home</a>
-                <a href="/login.html" class="text-sm font-medium text-slate-600 hover:text-slate-900 transition">Sign In</a>
-                <a href="/register.html" class="px-4 py-1.5 bg-gradient-to-r from-brand to-brand-dark text-white text-sm rounded-xl font-semibold shadow hover:shadow-md transition-all">Sign Up</a>`;
+                <a href="/" class="text-sm font-medium text-slate-300 hover:text-white transition hidden sm:inline">Home</a>
+                <a href="/login.html" class="text-sm font-medium text-slate-300 hover:text-white transition">Sign In</a>
+                <a href="/register.html" class="px-4 py-1.5 bg-accent text-white text-sm rounded-lg font-medium shadow hover:bg-accent-dark transition-all">Sign Up</a>`;
             authNav.style.visibility = 'visible';
             return;
         }
 
-        // ── Swap top-bar nav → Home + Analyse Resume + profile pill ──
+        // ── Swap top-bar nav → Home + Analyse + profile pill ─────────
         const initial = escHtml(user.name[0].toUpperCase());
         const uName   = escHtml(user.name);
         authNav.innerHTML = `
-            <a href="/" class="text-sm font-medium text-slate-600 hover:text-slate-900 transition hidden sm:inline">Home</a>
-            <a href="/" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 bg-gradient-to-r from-brand to-brand-dark text-white text-sm rounded-xl font-semibold shadow hover:shadow-md transition-all">
+            <a href="/" class="text-sm font-medium text-slate-300 hover:text-white transition hidden sm:inline">Home</a>
+            <a href="/" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 bg-accent text-white text-sm rounded-lg font-medium shadow hover:bg-accent-dark transition-all">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-                Analyse Resume
+                Analyse
             </a>
             <div class="relative" id="pill-wrap">
-                <button id="pill-btn" class="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-slate-200 bg-white hover:bg-slate-50 transition-all cursor-pointer">
-                    <div class="w-7 h-7 bg-gradient-to-br from-brand to-brand-dark rounded-full flex items-center justify-center flex-shrink-0">
+                <button id="pill-btn" class="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-slate-700 bg-slate-800 hover:bg-slate-700 transition-all cursor-pointer">
+                    <div class="w-7 h-7 bg-accent rounded-full flex items-center justify-center flex-shrink-0">
                         <span class="text-xs font-bold text-white">${initial}</span>
                     </div>
-                    <span class="text-sm font-medium text-slate-700 max-w-[120px] truncate hidden sm:block">${uName}</span>
+                    <span class="text-sm font-medium text-slate-200 max-w-[120px] truncate hidden sm:block">${uName}</span>
                     <svg class="w-3.5 h-3.5 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
                     </svg>
@@ -380,16 +346,6 @@
         // ── Show auth view ───────────────────────────────────────────
         document.getElementById('auth-view').style.display = '';
 
-        // ── Tab switching ─────────────────────────────────────────────
-        document.querySelectorAll('.profile-tab-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                document.querySelectorAll('.profile-tab-btn').forEach(b => b.classList.remove('active'));
-                btn.classList.add('active');
-                document.getElementById('tab-panel-history').style.display   = btn.dataset.tab === 'history'    ? '' : 'none';
-                document.getElementById('tab-panel-saved-jobs').style.display = btn.dataset.tab === 'saved-jobs' ? '' : 'none';
-            });
-        });
-
         // ── Account card ─────────────────────────────────────────────
         document.getElementById('user-initial').textContent = user.name[0].toUpperCase();
         document.getElementById('user-name-display').textContent = user.name;
@@ -398,6 +354,18 @@
             document.getElementById('user-since').textContent =
                 new Date(user.created_at).toLocaleDateString('en-MY', { month: 'long', year: 'numeric' });
         }
+
+        // ── Clickable stat cards ──────────────────────────────────────
+        function scrollToEl(id) {
+            const el = document.getElementById(id);
+            if (el) window.scrollTo({ top: el.offsetTop - 72, behavior: 'smooth' });
+        }
+        document.getElementById('stat-card-analyses').addEventListener('click', () => scrollToEl('history'));
+        document.getElementById('stat-card-saved').addEventListener('click', () => scrollToEl('saved-jobs'));
+        document.getElementById('stat-card-best').addEventListener('click', () => {
+            if (bestAnalysisId != null) openReport(bestAnalysisId);
+            else scrollToEl('history');
+        });
 
         // ── Fetch stats + history + bookmarks in parallel ────────────
         const [statsRes, histRes, bmRes] = await Promise.allSettled([
@@ -417,9 +385,9 @@
             if (best > 0) {
                 bestEl.textContent = best;
                 lblEl.textContent  = scoreLabel(best);
-                const cc = best >= 85 ? 'text-emerald-700' : best >= 70 ? 'text-blue-700' : best >= 55 ? 'text-amber-700' : 'text-red-700';
-                bestEl.className = 'text-4xl font-extrabold ' + cc;
-                lblEl.className  = 'text-sm font-semibold mb-1 ' + cc;
+                const cc = best >= 85 ? 'text-emerald-700' : best >= 70 ? 'text-teal-700' : best >= 55 ? 'text-amber-700' : 'text-rose-700';
+                bestEl.className = 'font-mono text-3xl font-bold ' + cc;
+                lblEl.className  = 'text-xs font-semibold ' + cc;
             } else {
                 bestEl.textContent = '—';
             }
@@ -432,6 +400,15 @@
         // History
         if (histRes.status === 'fulfilled' && histRes.value.ok) {
             allAnalyses = await histRes.value.json();
+        }
+
+        // Determine best analysis id (for the Best Score stat card)
+        if (allAnalyses.length) {
+            let top = null;
+            for (const a of allAnalyses) {
+                if (a.ats_score != null && (top === null || a.ats_score > top.ats_score)) top = a;
+            }
+            bestAnalysisId = top ? top.id : null;
         }
 
         // Saved jobs
@@ -452,11 +429,13 @@
             hcEl.classList.remove('hidden');
             document.getElementById('history-list').style.display = '';
             renderPage(0);
+        }
 
-            // Scroll to #history if navigated via anchor
-            if (window.location.hash === '#history') {
-                setTimeout(() => document.getElementById('history').scrollIntoView({ behavior: 'smooth' }), 100);
-            }
+        // ── Deep-link scroll (#history / #saved-jobs from home stats) ─
+        if (window.location.hash === '#saved-jobs') {
+            setTimeout(() => scrollToEl('saved-jobs'), 120);
+        } else if (window.location.hash === '#history') {
+            setTimeout(() => scrollToEl('history'), 120);
         }
 
         // ── Pagination ────────────────────────────────────────────────
@@ -475,19 +454,19 @@
             pag.innerHTML = '';
             if (totalPages <= 1) return;
 
-            const btnCls = 'px-4 py-2 text-sm font-semibold rounded-xl border transition-all';
-            const activeCls = ' border-brand text-brand hover:bg-blue-50';
-            const disabledCls = ' border-slate-200 text-slate-300 cursor-not-allowed';
+            const btnCls = 'px-4 py-2 text-sm font-semibold rounded-lg border transition-all';
+            const activeCls = ' border-slate-200 text-accent hover:bg-teal-50 hover:border-accent';
+            const disabledCls = ' border-slate-100 text-slate-300 cursor-not-allowed';
 
             const prevBtn = document.createElement('button');
             prevBtn.textContent = '← Prev';
             prevBtn.className = btnCls + (currentPage === 0 ? disabledCls : activeCls);
             prevBtn.disabled = currentPage === 0;
-            prevBtn.addEventListener('click', () => { renderPage(currentPage - 1); window.scrollTo({ top: document.getElementById('history').offsetTop - 80, behavior: 'smooth' }); });
+            prevBtn.addEventListener('click', () => { renderPage(currentPage - 1); scrollToEl('history'); });
             pag.appendChild(prevBtn);
 
             const info = document.createElement('span');
-            info.className = 'text-sm text-slate-500';
+            info.className = 'text-sm text-slate-500 font-mono';
             info.textContent = `Page ${currentPage + 1} of ${totalPages}`;
             pag.appendChild(info);
 
@@ -495,7 +474,7 @@
             nextBtn.textContent = 'Next →';
             nextBtn.className = btnCls + (currentPage >= totalPages - 1 ? disabledCls : activeCls);
             nextBtn.disabled = currentPage >= totalPages - 1;
-            nextBtn.addEventListener('click', () => { renderPage(currentPage + 1); window.scrollTo({ top: document.getElementById('history').offsetTop - 80, behavior: 'smooth' }); });
+            nextBtn.addEventListener('click', () => { renderPage(currentPage + 1); scrollToEl('history'); });
             pag.appendChild(nextBtn);
         }
 
@@ -508,14 +487,14 @@
             card.innerHTML = `
                 <div class="flex-1 min-w-0">
                     <div class="font-semibold text-slate-900 text-sm truncate">${escHtml(a.filename || 'Untitled')}</div>
-                    <div class="text-xs text-slate-400 mt-0.5">${timeAgo(a.created_at)}${a.predicted_category ? ' · ' + escHtml(a.predicted_category) : ''}</div>
+                    <div class="text-xs text-slate-400 mt-0.5 font-mono">${timeAgo(a.created_at)}${a.predicted_category ? ' · ' + escHtml(a.predicted_category) : ''}</div>
                 </div>
                 <div class="flex items-center gap-3 flex-shrink-0">
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold ${cls || 'text-slate-400 bg-slate-50 border-slate-200'}">
-                        <span class="text-base font-bold">${a.ats_score != null ? a.ats_score : '—'}</span>
+                        <span class="font-mono text-base font-bold">${a.ats_score != null ? a.ats_score : '—'}</span>
                         <span class="font-medium">${label}</span>
                     </span>
-                    <button data-id="${a.id}" class="view-btn px-3 py-1.5 text-xs font-semibold bg-brand text-white rounded-xl hover:bg-brand-dark transition">
+                    <button data-id="${a.id}" class="view-btn px-3 py-1.5 text-xs font-semibold bg-accent text-white rounded-lg hover:bg-accent-dark transition">
                         View report
                     </button>
                 </div>`;
@@ -543,7 +522,7 @@
             const match = bm.match_score || 0;
             let matchBg, matchColor;
             if (match >= 60)      { matchBg = 'bg-emerald-100'; matchColor = 'text-emerald-700'; }
-            else if (match >= 40) { matchBg = 'bg-blue-100';    matchColor = 'text-blue-700'; }
+            else if (match >= 40) { matchBg = 'bg-teal-100';    matchColor = 'text-teal-700'; }
             else                  { matchBg = 'bg-slate-100';   matchColor = 'text-slate-600'; }
 
             const card = document.createElement('div');
@@ -552,12 +531,12 @@
                 <div class="flex-1 min-w-0">
                     <div class="font-semibold text-slate-900 text-sm">${escHtml(bm.job_title || 'Untitled')}</div>
                     <div class="text-sm text-slate-500 mt-0.5">${escHtml(bm.company || '')}${bm.company && bm.location ? ' · ' : ''}${escHtml(bm.location || '')}</div>
-                    <div class="text-xs text-slate-400 mt-1">Saved ${timeAgo(bm.saved_at)}</div>
-                    ${bm.url ? `<a href="${escHtml(bm.url)}" target="_blank" rel="noopener noreferrer" class="inline-block mt-2 text-sm font-semibold text-brand hover:text-brand-dark transition">View job →</a>` : ''}
+                    <div class="text-xs text-slate-400 mt-1 font-mono">Saved ${timeAgo(bm.saved_at)}</div>
+                    ${bm.url ? `<a href="${escHtml(bm.url)}" target="_blank" rel="noopener noreferrer" class="inline-block mt-2 text-sm font-semibold text-accent hover:text-accent-dark transition">View job →</a>` : ''}
                 </div>
                 <div class="flex items-center gap-3 flex-shrink-0">
-                    ${match > 0 ? `<div class="w-12 h-12 rounded-full flex items-center justify-center font-bold text-sm ${matchBg} ${matchColor}" title="Match score">${match}</div>` : ''}
-                    <button class="remove-btn px-3 py-1.5 text-xs font-semibold border border-slate-200 text-slate-600 rounded-xl hover:border-red-200 hover:text-red-600 hover:bg-red-50 transition">
+                    ${match > 0 ? `<div class="w-12 h-12 rounded-full flex items-center justify-center font-mono font-bold text-sm ${matchBg} ${matchColor}" title="Match score">${match}</div>` : ''}
+                    <button class="remove-btn px-3 py-1.5 text-xs font-semibold border border-slate-200 text-slate-600 rounded-lg hover:border-rose-200 hover:text-rose-600 hover:bg-rose-50 transition">
                         Remove
                     </button>
                 </div>`;
@@ -570,11 +549,9 @@
                     const r = await fetch(`/api/bookmarks/${bm.id}`, { method: 'DELETE', credentials: 'include' });
                     if (!r.ok) throw new Error();
                     card.remove();
-                    // Decrement stat card
                     const statEl = document.getElementById('stat-saved');
                     const cur = parseInt(statEl.textContent, 10);
                     if (!isNaN(cur)) statEl.textContent = Math.max(0, cur - 1);
-                    // Decrement tab badge
                     const countEl = document.getElementById('saved-jobs-count');
                     const cnt = parseInt(countEl.textContent, 10);
                     if (!isNaN(cnt)) {
@@ -607,8 +584,8 @@
             if (n === 1) {
                 trendChart.innerHTML = `
                     <div class="flex items-center gap-4">
-                        <div class="text-5xl font-extrabold text-brand">${scores[0]}</div>
-                        <div class="text-sm text-slate-500">ATS score<br><span class="text-xs text-slate-400">${labels[0]}</span></div>
+                        <div class="font-mono text-5xl font-extrabold text-accent">${scores[0]}</div>
+                        <div class="text-sm text-slate-500">ATS score<br><span class="text-xs text-slate-400 font-mono">${labels[0]}</span></div>
                     </div>`;
                 return;
             }
@@ -631,24 +608,24 @@
             let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full" style="max-height:160px;">
                 <defs>
                     <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#2563eb" stop-opacity="0.15"/>
-                        <stop offset="100%" stop-color="#2563eb" stop-opacity="0"/>
+                        <stop offset="0%" stop-color="#0d9488" stop-opacity="0.15"/>
+                        <stop offset="100%" stop-color="#0d9488" stop-opacity="0"/>
                     </linearGradient>
                 </defs>`;
             for (const v of yTicks) {
                 const y = py(v);
                 svg += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>
-                        <text x="${padL-4}" y="${y+4}" text-anchor="end" font-size="10" fill="#94a3b8">${v}</text>`;
+                        <text x="${padL-4}" y="${y+4}" text-anchor="end" font-size="10" fill="#94a3b8" font-family="JetBrains Mono, monospace">${v}</text>`;
             }
             svg += `<path d="${areaPath}" fill="url(#areaGrad)"/>`;
-            svg += `<polyline points="${pts}" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+            svg += `<polyline points="${pts}" fill="none" stroke="#0d9488" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
             for (let i = 0; i < n; i++) {
                 const x = px(i), y = py(scores[i]);
-                const dc = scores[i] >= 85 ? '#059669' : scores[i] >= 70 ? '#1e40af' : scores[i] >= 55 ? '#d97706' : '#dc2626';
+                const dc = scores[i] >= 85 ? '#059669' : scores[i] >= 70 ? '#0f766e' : scores[i] >= 55 ? '#d97706' : '#e11d48';
                 svg += `<circle cx="${x}" cy="${y}" r="4" fill="${dc}" stroke="white" stroke-width="2"/>`;
                 if (n <= 6 || i === 0 || i === n - 1) {
                     const short = labels[i].replace(/\s\d{4}$/, '');
-                    svg += `<text x="${x}" y="${H-4}" text-anchor="middle" font-size="9" fill="#94a3b8">${short}</text>`;
+                    svg += `<text x="${x}" y="${H-4}" text-anchor="middle" font-size="9" fill="#94a3b8" font-family="JetBrains Mono, monospace">${short}</text>`;
                 }
             }
             svg += '</svg>';
@@ -656,7 +633,7 @@
         }
 
         async function openReport(id) {
-            const btn = document.querySelector(`[data-id="${id}"]`);
+            const btn = document.querySelector(`.view-btn[data-id="${id}"]`);
             if (btn) { btn.textContent = 'Loading…'; btn.disabled = true; }
             try {
                 const r = await fetch(`/api/auth/history/${id}`, { credentials: 'include' });

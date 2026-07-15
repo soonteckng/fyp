@@ -60,7 +60,7 @@
 
   function setStarSaved(btn, saved) {
     const base = 'star-btn w-8 h-8 rounded-lg flex items-center justify-center transition-all border';
-    const on   = 'border-brand bg-blue-50 text-brand';
+    const on   = 'border-brand bg-teal-50 text-brand';
     const off  = 'border-slate-200 bg-white text-slate-400 hover:border-brand hover:text-brand';
     btn.className = `${base} ${saved ? on : off}`;
     btn.title = saved ? 'Remove from saved jobs' : 'Save job';
@@ -135,11 +135,43 @@
 
   function render(data) {
     document.getElementById('fileName').textContent = (data.file && data.file.original_name) || 'resume';
+    renderReportStrip(data);
     renderOverview(data);
     renderSuggestions(data);
     renderATSDetails(data);
     renderEntities(data);
     renderJobs(data);
+  }
+
+  // -----------------------------
+  // REPORT HEADER STRIP
+  // -----------------------------
+  function renderReportStrip(data) {
+    // File size (accurate, machine-read value — the stored result carries no timestamp)
+    const sizeEl = document.getElementById('reportSize');
+    if (sizeEl) {
+      const bytes = (data.file && data.file.size_bytes) || 0;
+      sizeEl.textContent = bytes ? fmtBytes(bytes) : '—';
+    }
+    // Real check count across all ATS categories
+    const checksEl = document.getElementById('reportChecks');
+    if (checksEl) {
+      const cats = (data.stage4b_ats && data.stage4b_ats.category_scores) || {};
+      const n = Object.values(cats).reduce((sum, c) => sum + ((c.checks || []).length), 0);
+      checksEl.textContent = n > 0 ? `${n}-check audit` : 'ATS audit';
+    }
+    // Overall score
+    const scoreEl = document.getElementById('reportScore');
+    if (scoreEl) {
+      const score = (data.stage4b_ats && data.stage4b_ats.score) || 0;
+      scoreEl.textContent = score;
+    }
+  }
+
+  function fmtBytes(b) {
+    if (b < 1024) return b + ' B';
+    if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
+    return (b / 1048576).toFixed(1) + ' MB';
   }
 
   // -----------------------------
@@ -265,10 +297,15 @@
     list.innerHTML = '';
     const suggestions = (data.stage5_suggestions && data.stage5_suggestions.by_severity) || {};
     const order = ['critical', 'important', 'minor'];
-    const severityColors = {
-      critical: { border: '#dc2626', badge: 'bg-red-100 text-red-700' },
-      important: { border: '#d97706', badge: 'bg-amber-100 text-amber-700' },
-      minor: { border: '#65a30d', badge: 'bg-lime-100 text-lime-700' },
+    const severityStyles = {
+      critical:  { border: '#E11D48', pill: 'bg-rose-50 text-rose-700',   icon: '!' },
+      important: { border: '#D97706', pill: 'bg-amber-50 text-amber-700',  icon: '▲' },
+      minor:     { border: '#64748b', pill: 'bg-slate-100 text-slate-600', icon: '•' },
+    };
+    const iconTint = {
+      critical:  'bg-rose-100 text-rose-600',
+      important: 'bg-amber-100 text-amber-600',
+      minor:     'bg-slate-100 text-slate-500',
     };
 
     let any = false;
@@ -276,31 +313,41 @@
       const items = suggestions[severity] || [];
       items.forEach((item) => {
         any = true;
-        const colors = severityColors[severity];
+        const s = severityStyles[severity];
         const card = document.createElement('div');
         card.className = 'bg-white border border-slate-200 rounded-xl shadow-sm p-5';
-        card.style.borderLeft = `3px solid ${colors.border}`;
+        card.style.borderLeft = `4px solid ${s.border}`;
+        const hasDetails = item.fix_advice || item.template;
         card.innerHTML = `
-          <div class="flex items-start justify-between gap-3 mb-2">
-            <h3 class="text-base font-bold text-slate-900">${escapeHtml(item.title || 'Suggestion')}</h3>
-            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${colors.badge}">
+          <div class="flex items-start justify-between gap-3">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <span class="mt-0.5 w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold flex-shrink-0 ${iconTint[severity]}">${s.icon}</span>
+              <h3 class="font-display text-base font-semibold text-slate-900 leading-snug">${escapeHtml(item.title || 'Suggestion')}</h3>
+            </div>
+            <span class="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded flex-shrink-0 ${s.pill}">
               ${SEVERITY_LABELS[severity] || severity}
             </span>
           </div>
-          ${item.source ? `<div class="text-[11px] text-slate-400 mb-2">Source: ${escapeHtml(item.source)}</div>` : ''}
-          <p class="text-sm text-slate-600 leading-relaxed mb-3">${escapeHtml(item.explanation || item.issue_detected || '')}</p>
-          ${item.fix_advice ? `
-            <div class="bg-slate-50 border border-slate-100 rounded-lg p-3 text-sm text-slate-700 leading-relaxed">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">How to fix</div>
-              ${escapeHtml(item.fix_advice)}
-            </div>
-          ` : ''}
-          ${item.template ? `
-            <div class="bg-slate-50 border border-slate-100 rounded-lg p-3 text-xs font-mono whitespace-pre-wrap text-slate-700 mt-2">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1 font-sans">Example</div>
+          <p class="text-sm text-slate-600 leading-relaxed mt-2.5">${escapeHtml(item.explanation || item.issue_detected || '')}</p>
+          ${hasDetails ? `
+            <details class="mt-3">
+              <summary class="cursor-pointer select-none text-xs font-semibold text-accent hover:text-accent-dark transition inline-flex items-center gap-1">
+                <span class="sug-caret">▸</span> How to fix
+              </summary>
+              <div class="mt-2 space-y-2">
+                ${item.fix_advice ? `
+                  <div class="bg-slate-50 border border-slate-100 rounded-lg p-3 text-sm text-slate-700 leading-relaxed">
+                    ${escapeHtml(item.fix_advice)}
+                  </div>` : ''}
+                ${item.template ? `
+                  <div class="bg-slate-50 border border-slate-100 rounded-lg p-3 text-xs font-mono whitespace-pre-wrap text-slate-700">
+                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1 font-sans">Example</div>
 <div>${escapeHtml(item.template).split('\n').map(l => l.trim()).join('\n')}</div>
-            </div>
+                  </div>` : ''}
+              </div>
+            </details>
           ` : ''}
+          ${item.source ? `<div class="font-mono text-[11px] text-slate-500 mt-3">Source: ${escapeHtml(item.source)}</div>` : ''}
         `;
         list.appendChild(card);
       });
@@ -416,10 +463,10 @@
     }
 
     const groups = [
-      { key: 'skills', label: 'Skills detected', limit: 50 },
-      { key: 'organizations', label: 'Organizations', limit: 30 },
-      { key: 'locations', label: 'Locations', limit: 20 },
-      { key: 'dates', label: 'Dates', limit: 30 },
+      { key: 'skills', label: 'Skills detected', limit: 50, chipClass: 'entity-chip entity-chip-skill' },
+      { key: 'organizations', label: 'Organizations', limit: 30, chipClass: 'entity-chip' },
+      { key: 'locations', label: 'Locations', limit: 20, chipClass: 'entity-chip' },
+      { key: 'dates', label: 'Dates', limit: 30, chipClass: 'entity-chip' },
     ];
 
     groups.forEach(group => {
@@ -432,7 +479,7 @@
       chips.className = 'flex flex-wrap gap-1.5';
       arr.slice(0, group.limit).forEach(item => {
         const chip = document.createElement('span');
-        chip.className = 'entity-chip';
+        chip.className = group.chipClass;
         chip.textContent = item;
         chips.appendChild(chip);
       });
@@ -472,22 +519,22 @@
     const match = job.match_score || 0;
     let matchBg, matchColor;
     if (match >= 60)      { matchBg = 'bg-emerald-100'; matchColor = 'text-emerald-700'; }
-    else if (match >= 40) { matchBg = 'bg-blue-100';    matchColor = 'text-blue-700'; }
+    else if (match >= 40) { matchBg = 'bg-teal-100';    matchColor = 'text-teal-700'; }
     else                  { matchBg = 'bg-slate-100';   matchColor = 'text-slate-600'; }
 
     const jobUrl   = job.url || '';
     const isSaved  = !!jobUrl && bookmarkState.savedMap.has(jobUrl);
     const starCls  = isSaved
-      ? 'border-brand bg-blue-50 text-brand'
+      ? 'border-brand bg-teal-50 text-brand'
       : 'border-slate-200 bg-white text-slate-400 hover:border-brand hover:text-brand';
     const starTitle = isSaved ? 'Remove from saved jobs' : 'Save job';
 
     card.innerHTML = `
       <div class="flex items-start justify-between gap-4">
         <div class="flex-1 min-w-0">
-          <h3 class="text-base font-bold text-slate-900 leading-tight">${escapeHtml(job.title || 'Untitled')}</h3>
+          <h3 class="font-display text-base font-semibold text-slate-900 leading-tight">${escapeHtml(job.title || 'Untitled')}</h3>
           <div class="text-sm text-slate-600 mt-0.5">${escapeHtml(job.company || 'Unknown company')}</div>
-          ${job.source ? `<span class="inline-block mt-1.5 text-[10px] font-semibold px-1.5 py-0.5 rounded ${job.source === 'linkedin' ? 'bg-blue-50 text-blue-600' : 'bg-orange-50 text-orange-600'}">${job.source === 'linkedin' ? 'via LinkedIn' : 'via JSearch'}</span>` : ''}
+          ${job.source ? `<span class="inline-block mt-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded ${job.source === 'linkedin' ? 'bg-sky-50 text-sky-700' : 'bg-slate-100 text-slate-600'}">${job.source === 'linkedin' ? 'LinkedIn' : 'JSearch'}</span>` : ''}
           <div class="flex flex-wrap gap-3 mt-3 text-xs text-slate-500">
             ${job.location ? `
               <div class="flex items-center gap-1">
@@ -514,10 +561,10 @@
               ${isSaved ? STAR_FILLED : STAR_OUTLINE}
             </button>
             <div class="star-tooltip hidden absolute right-0 top-full mt-2 z-20 bg-slate-900 text-white text-xs rounded-lg px-3 py-2 shadow-lg whitespace-nowrap">
-              <a href="/login.html" class="text-blue-300 hover:text-blue-200 font-medium">Sign in</a> to save jobs
+              <a href="/login.html" class="text-teal-300 hover:text-teal-200 font-medium">Sign in</a> to save jobs
             </div>
           </div>
-          <div class="w-14 h-14 rounded-full flex items-center justify-center font-bold text-base flex-shrink-0 ${matchBg} ${matchColor}">${match}</div>
+          <div class="w-14 h-14 rounded-full flex items-center justify-center font-mono font-bold text-base flex-shrink-0 ${matchBg} ${matchColor}">${match}</div>
         </div>
       </div>
     `;
@@ -679,7 +726,7 @@
       return { label: 'Excellent', bg: '#d1fae5', color: '#065f46', desc: 'Highly ATS-compatible. Minor tweaks at best.' };
     }
     if (score >= 70) {
-      return { label: 'Good', bg: '#dbeafe', color: '#1e40af', desc: 'Solid foundation with room for improvement.' };
+      return { label: 'Good', bg: '#ccfbf1', color: '#0f766e', desc: 'Solid foundation with room for improvement.' };
     }
     if (score >= 55) {
       return { label: 'Fair', bg: '#fef3c7', color: '#854d0e', desc: 'Several issues to address before applying.' };

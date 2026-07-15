@@ -11,14 +11,15 @@
             theme: {
                 extend: {
                     colors: {
-                        brand: {
-                            DEFAULT: '#2563eb',
-                            dark: '#1e40af',
-                            light: '#3b82f6',
-                        }
+                        ink: '#0F172A',
+                        paper: '#FAFAF9',
+                        accent: { DEFAULT: '#0D9488', dark: '#0F766E' },
+                        brand: { DEFAULT: '#0D9488', dark: '#0F766E', light: '#14b8a6' },
                     },
                     fontFamily: {
                         sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
                     },
                 }
             }
@@ -27,14 +28,14 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 
     <style>
-        body { font-family: 'Inter', sans-serif; }
-        .bg-pattern {
-            background-image:
-                radial-gradient(circle at 25% 25%, rgba(37, 99, 235, 0.05) 0%, transparent 50%),
-                radial-gradient(circle at 75% 75%, rgba(59, 130, 246, 0.05) 0%, transparent 50%);
+        body { font-family: 'Inter', sans-serif; padding-top: 56px; background: #FAFAF9; }
+        h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
+        .dot-grid {
+            background-image: radial-gradient(rgba(13,148,136,0.10) 1px, transparent 1px);
+            background-size: 22px 22px;
         }
 
         /* ── Visual Polish ──────────────────────────────────────── */
@@ -49,30 +50,30 @@
                 transition-duration: 0.01ms !important;
             }
         }
-        *:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 6px; }
+        *:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; border-radius: 6px; }
         button:not(:disabled):active { transform: scale(0.97); }
         /* Form card entry animation */
         main .bg-white { animation: fadeUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
         /* Input enhanced focus glow */
-        input:focus { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12) !important; }
+        input:focus { box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12) !important; }
     </style>
 </head>
 
-<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100 min-h-screen bg-pattern flex flex-col">
+<body class="min-h-screen dot-grid flex flex-col">
 
-    <!-- Header -->
-    <header class="container mx-auto px-6 py-6">
-        <a href="/" class="flex items-center space-x-3 w-fit">
-            <div class="w-10 h-10 bg-gradient-to-br from-brand to-brand-dark rounded-xl flex items-center justify-center shadow-lg shadow-brand/20">
-                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+    <!-- ── Dark navbar ──────────────────────────────────────────────── -->
+    <header class="fixed top-0 left-0 right-0 bg-ink z-50" style="height:56px;">
+        <div class="flex items-center h-full px-5">
+            <a href="/" class="flex items-center gap-2.5">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="4" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="#e2e8f0" stroke-width="1.6"/>
+                    <line x1="7.5" y1="7" x2="14.5" y2="7" stroke="#e2e8f0" stroke-width="1.2" opacity="0.5"/>
+                    <line x1="4" y1="12" x2="18" y2="12" stroke="#2dd4bf" stroke-width="2.2"/>
+                    <line x1="7.5" y1="16.5" x2="12.5" y2="16.5" stroke="#e2e8f0" stroke-width="1.2" opacity="0.5"/>
                 </svg>
-            </div>
-            <div>
-                <div class="text-lg font-bold text-slate-900 tracking-tight">Smart Resume Analyser</div>
-                <div class="text-xs text-slate-500 -mt-0.5">AI-Powered for Malaysian Jobs</div>
-            </div>
-        </a>
+                <span class="font-display text-base font-semibold text-white tracking-tight">Smart Resume Analyser</span>
+            </a>
+        </div>
     </header>
 
     <!-- Card -->
@@ -84,7 +85,7 @@
                 <p class="text-sm text-slate-500 mb-7">Sign in to your account to continue.</p>
 
                 <!-- Error message -->
-                <div id="error-msg" class="hidden mb-5 px-4 py-3 bg-red-50 border border-red-200 text-red-700 text-sm rounded-xl"></div>
+                <div id="error-msg" class="hidden mb-5 px-4 py-3 bg-rose-50 border border-rose-200 text-rose-700 text-sm rounded-xl"></div>
 
                 <form id="login-form" novalidate>
                     <div class="space-y-4">
@@ -104,7 +105,7 @@
                     </div>
 
                     <button type="submit" id="submit-btn"
-                        class="mt-6 w-full py-2.5 px-4 bg-gradient-to-r from-brand to-brand-dark text-white font-semibold rounded-xl shadow hover:shadow-md hover:from-brand-dark hover:to-brand-dark transition-all text-sm">
+                        class="mt-6 w-full py-2.5 px-4 bg-accent text-white font-semibold rounded-lg shadow hover:bg-accent-dark hover:shadow-md transition-all text-sm">
                         Sign In
                     </button>
                 </form>

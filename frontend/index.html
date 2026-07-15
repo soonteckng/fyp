@@ -11,9 +11,16 @@
             theme: {
                 extend: {
                     colors: {
-                        brand: { DEFAULT: '#2563eb', dark: '#1e40af', light: '#3b82f6' }
+                        ink: '#0F172A',
+                        paper: '#FAFAF9',
+                        accent: { DEFAULT: '#0D9488', dark: '#0F766E' },
+                        brand: { DEFAULT: '#0D9488', dark: '#0F766E', light: '#14b8a6' },
                     },
-                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+                    },
                     animation: { 'fade-in-up': 'fadeInUp 0.5s ease-out' },
                     keyframes: {
                         fadeInUp: {
@@ -28,33 +35,21 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        body { font-family: 'Inter', sans-serif; padding-top: 60px; }
-        .bg-pattern {
-            background-image:
-                radial-gradient(circle at 25% 25%, rgba(37, 99, 235, 0.05) 0%, transparent 50%),
-                radial-gradient(circle at 75% 75%, rgba(59, 130, 246, 0.05) 0%, transparent 50%);
+        body { font-family: 'Inter', sans-serif; padding-top: 56px; background: #FAFAF9; }
+        h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
+        .dot-grid {
+            background-image: radial-gradient(rgba(13,148,136,0.12) 1px, transparent 1px);
+            background-size: 22px 22px;
         }
         .drop-zone-active {
-            border-color: #2563eb !important;
-            background-color: #eff6ff !important;
+            border-color: #0d9488 !important;
+            background-color: #f0fdfa !important;
+            box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.12) !important;
         }
-        .score-excellent { color: #065f46; background: #d1fae5; border-color: #a7f3d0; }
-        .score-good      { color: #1e40af; background: #dbeafe; border-color: #bfdbfe; }
-        .score-ok        { color: #92400e; background: #fef3c7; border-color: #fde68a; }
-        .score-poor      { color: #991b1b; background: #fee2e2; border-color: #fecaca; }
-
-        /* ── Visual Polish ──────────────────────────────────────── */
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(8px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes shimmer {
-            0%   { background-position: 200% 0; }
-            100% { background-position: -200% 0; }
-        }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 animation-duration: 0.01ms !important;
@@ -62,36 +57,18 @@
                 transition-duration: 0.01ms !important;
             }
         }
-        *:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 6px; }
+        *:focus-visible { outline: 2px solid #0d9488; outline-offset: 2px; border-radius: 6px; }
         button:not(:disabled):active { transform: scale(0.97); }
-        /* Drop zone enhanced hover + drag */
-        #drop-inner {
-            transition: border-color .18s ease, background .18s ease, box-shadow .18s ease, transform .18s ease;
-        }
+        #drop-inner { transition: border-color .18s ease, background .18s ease, box-shadow .18s ease, transform .18s ease; }
         #drop-zone:hover #drop-inner {
-            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.08);
+            box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.08);
             transform: scale(1.003);
         }
-        .drop-zone-active {
-            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.15) !important;
-        }
-        /* Feature grid card lift (guest section) */
-        #guest-section .grid > div {
-            transition: transform .18s ease, box-shadow .18s ease;
-        }
-        #guest-section .grid > div:hover {
+        #feature-row > div { transition: transform .18s ease, box-shadow .18s ease; }
+        #feature-row > div:hover {
             transform: translateY(-2px);
             box-shadow: 0 8px 28px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.05);
         }
-        /* Stat card lift (logged-in section) */
-        #auth-section .grid > div {
-            transition: transform .18s ease, box-shadow .18s ease;
-        }
-        #auth-section .grid > div:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 28px rgba(15, 23, 42, 0.09), 0 2px 6px rgba(15, 23, 42, 0.05);
-        }
-        /* Recent analysis list — stagger fade-up */
         #analysisList > div { animation: fadeUp .38s ease-out both; }
         #analysisList > div:nth-child(2) { animation-delay:  55ms; }
         #analysisList > div:nth-child(3) { animation-delay: 110ms; }
@@ -100,239 +77,177 @@
     </style>
 </head>
 
-<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-slate-100 min-h-screen bg-pattern">
+<body class="min-h-screen">
 
-    <!-- ── Top bar ──────────────────────────────────────────────────── -->
-    <header class="fixed top-0 left-0 right-0 bg-white border-b border-slate-200 z-50" style="height:60px;">
+    <!-- ── Dark navbar ──────────────────────────────────────────────── -->
+    <header class="fixed top-0 left-0 right-0 bg-ink z-50" style="height:56px;">
         <div class="flex items-center justify-between h-full px-5">
-            <a href="/" class="flex items-center space-x-2">
-                <div class="w-8 h-8 bg-gradient-to-br from-brand to-brand-dark rounded-lg flex items-center justify-center shadow shadow-brand/20">
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                    </svg>
-                </div>
-                <span class="text-base font-bold text-slate-900 tracking-tight hidden sm:inline">Smart Resume Analyser</span>
+            <a href="/" class="flex items-center gap-2.5">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="4" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="#e2e8f0" stroke-width="1.6"/>
+                    <line x1="7.5" y1="7" x2="14.5" y2="7" stroke="#e2e8f0" stroke-width="1.2" opacity="0.5"/>
+                    <line x1="4" y1="12" x2="18" y2="12" stroke="#2dd4bf" stroke-width="2.2"/>
+                    <line x1="7.5" y1="16.5" x2="12.5" y2="16.5" stroke="#e2e8f0" stroke-width="1.2" opacity="0.5"/>
+                </svg>
+                <span class="font-display text-base font-semibold text-white tracking-tight hidden sm:inline">Smart Resume Analyser</span>
             </a>
-            <!-- Auth nav — hidden until auth check resolves -->
             <div id="auth-nav" class="flex items-center gap-3" style="visibility:hidden">
-                <a href="/login.html" class="text-sm font-medium text-slate-600 hover:text-slate-900 transition">Sign In</a>
-                <a href="/register.html" class="px-4 py-1.5 bg-gradient-to-r from-brand to-brand-dark text-white text-sm rounded-xl font-semibold shadow hover:shadow-md transition-all">Sign Up</a>
+                <a href="/login.html" class="text-sm font-medium text-slate-300 hover:text-white transition">Sign In</a>
+                <a href="/register.html" class="px-4 py-1.5 bg-accent text-white text-sm rounded-lg font-medium shadow hover:bg-accent-dark transition-all">Sign Up</a>
             </div>
         </div>
     </header>
 
-    <!-- ── Main ─────────────────────────────────────────────────────── -->
-    <main class="container mx-auto px-6 pb-20">
+    <main class="container mx-auto px-6 pb-16">
 
-        <!-- Heading: guest hero (default) or logged-in greeting -->
-        <div id="hero-guest" class="max-w-4xl mx-auto text-center pt-12 md:pt-20 pb-10" style="display:none">
-            <h1 class="text-4xl md:text-6xl font-extrabold text-slate-900 leading-tight tracking-tight mb-6">
-                Analyse your resume.<br>
-                <span class="bg-gradient-to-r from-brand to-brand-light bg-clip-text text-transparent">Find Malaysian jobs.</span>
-            </h1>
-            <p class="text-lg md:text-xl text-slate-600 leading-relaxed max-w-2xl mx-auto">
-                AI-powered resume analysis with ATS scoring, intelligent suggestions, and real-time job recommendations from across Malaysia.
-            </p>
-        </div>
+        <!-- ── Above-the-fold: two-column hero ──────────────────────── -->
+        <section class="grid lg:grid-cols-2 gap-10 lg:gap-12 items-center pt-10 lg:pt-14 pb-12">
 
-        <div id="hero-auth" style="display:none" class="max-w-4xl mx-auto pt-10 pb-8">
-            <p class="text-xs font-bold uppercase tracking-wider text-brand mb-1">Your Dashboard</p>
-            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight">
-                Welcome back, <span id="greeting-name" class="text-brand"></span>
-            </h1>
-            <p class="text-sm text-slate-500 mt-1.5">Upload a resume or review your history below.</p>
-        </div>
-
-        <!-- ── Upload zone — always visible, centered ────────────────── -->
-        <div class="max-w-2xl mx-auto mb-14">
-            <form id="upload-form">
-                <label for="file-input" id="drop-zone" class="block cursor-pointer">
-                    <div id="drop-inner" class="bg-white border-2 border-dashed border-slate-300 rounded-2xl p-10 md:p-14 transition-all hover:border-brand hover:bg-blue-50/50 shadow-sm hover:shadow-lg text-center">
-                        <div class="w-20 h-20 bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-5">
-                            <svg class="w-10 h-10 text-brand" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                            </svg>
-                        </div>
-                        <div class="text-lg font-semibold text-slate-800 mb-1">Drop your resume here</div>
-                        <div class="text-sm text-slate-500 mb-5">or click to browse</div>
-                        <div class="inline-flex items-center gap-3 text-xs text-slate-400">
-                            <span class="px-2 py-1 bg-slate-100 rounded font-mono">PDF</span>
-                            <span class="px-2 py-1 bg-slate-100 rounded font-mono">DOCX</span>
-                            <span class="px-2 py-1 bg-slate-100 rounded font-mono">TXT</span>
-                            <span>·</span>
-                            <span>Max 10MB</span>
-                        </div>
-                        <input type="file" id="file-input" name="file" accept=".pdf,.docx,.txt" class="hidden">
+            <!-- LEFT: hero copy -->
+            <div>
+                <!-- Guest hero -->
+                <div id="hero-guest" style="display:none">
+                    <div class="text-xs font-bold uppercase tracking-widest text-accent mb-4 font-mono">ATS Resume Audit · Malaysia</div>
+                    <h1 class="text-4xl md:text-5xl font-bold text-slate-900 leading-[1.1] tracking-tight mb-5">
+                        Read your resume the way the machine does
+                    </h1>
+                    <p class="text-base md:text-lg text-slate-600 leading-relaxed mb-7 max-w-lg">
+                        Upload once and see the exact ATS score, the checks you pass and fail, and real Malaysian job matches — the same signals an applicant tracking system reads.
+                    </p>
+                    <div class="flex flex-wrap gap-2.5">
+                        <span class="inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 rounded-lg font-mono text-xs text-slate-600 shadow-sm">
+                            <span class="text-accent font-bold text-sm">11</span> ATS checks
+                        </span>
+                        <span class="inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 rounded-lg font-mono text-xs text-slate-600 shadow-sm">
+                            <span class="text-accent font-bold text-sm">43</span> job categories
+                        </span>
+                        <span class="inline-flex items-center gap-2 px-3 py-1.5 bg-white border border-slate-200 rounded-lg font-mono text-xs text-slate-600 shadow-sm">
+                            <span class="text-accent font-bold text-sm">2</span> live job sources
+                        </span>
                     </div>
-                </label>
+                </div>
 
-                <div id="selected-file" class="hidden mt-4 p-4 bg-white border border-slate-200 rounded-xl shadow-sm">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <div class="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center">
-                                <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                <!-- Logged-in hero -->
+                <div id="hero-auth" style="display:none">
+                    <div class="text-xs font-bold uppercase tracking-widest text-accent mb-3 font-mono">Your Dashboard</div>
+                    <h1 class="text-3xl md:text-4xl font-bold text-slate-900 tracking-tight mb-6">
+                        Welcome back, <span id="greeting-name" class="text-accent"></span>
+                    </h1>
+                    <div class="grid grid-cols-3 gap-3 max-w-lg">
+                        <a href="/profile#history" class="block bg-white border border-slate-200 rounded-xl p-4 shadow-sm hover:shadow-md hover:border-accent/40 transition">
+                            <div id="stat-total" class="font-mono text-3xl font-bold text-slate-900">—</div>
+                            <div class="text-[11px] font-medium text-slate-500 mt-1">Analyses run</div>
+                        </a>
+                        <a href="/profile#history" class="block bg-white border border-slate-200 rounded-xl p-4 shadow-sm hover:shadow-md hover:border-accent/40 transition">
+                            <div class="flex items-baseline gap-1">
+                                <span id="stat-best-score" class="font-mono text-3xl font-bold text-slate-300">—</span>
+                                <span id="stat-best-label" class="text-[11px] font-semibold text-slate-400"></span>
+                            </div>
+                            <div class="text-[11px] font-medium text-slate-500 mt-1">Best ATS score</div>
+                        </a>
+                        <a href="/profile#saved-jobs" class="block bg-white border border-slate-200 rounded-xl p-4 shadow-sm hover:shadow-md hover:border-accent/40 transition">
+                            <div id="stat-saved" class="font-mono text-3xl font-bold text-slate-900">—</div>
+                            <div class="text-[11px] font-medium text-slate-500 mt-1">Saved jobs</div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: upload card -->
+            <div>
+                <form id="upload-form">
+                    <label for="file-input" id="drop-zone" class="block cursor-pointer">
+                        <div id="drop-inner" class="bg-white border-2 border-dashed border-accent/40 rounded-2xl p-8 md:p-10 text-center shadow-sm">
+                            <div class="w-16 h-16 bg-teal-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                                <svg class="w-8 h-8 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                 </svg>
                             </div>
-                            <div class="text-left">
-                                <div id="file-name" class="text-sm font-semibold text-slate-800"></div>
-                                <div id="file-size" class="text-xs text-slate-500"></div>
+                            <div class="text-lg font-semibold text-slate-800 mb-1">Drop your resume here</div>
+                            <div class="text-sm text-slate-500 mb-4">or click to browse</div>
+                            <div class="inline-flex items-center gap-2 text-xs text-slate-400 font-mono">
+                                <span class="px-2 py-1 bg-slate-100 rounded">PDF</span>
+                                <span class="px-2 py-1 bg-slate-100 rounded">DOCX</span>
+                                <span class="px-2 py-1 bg-slate-100 rounded">TXT</span>
+                                <span>· Max 10MB</span>
                             </div>
+                            <input type="file" id="file-input" name="file" accept=".pdf,.docx,.txt" class="hidden">
                         </div>
-                        <button type="button" id="remove-file" class="text-slate-400 hover:text-red-500 transition">
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
-                            </svg>
-                        </button>
+                    </label>
+
+                    <div id="selected-file" class="hidden mt-4 p-4 bg-white border border-slate-200 rounded-xl shadow-sm">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <div class="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                    </svg>
+                                </div>
+                                <div class="text-left min-w-0">
+                                    <div id="file-name" class="text-sm font-semibold text-slate-800 font-mono truncate"></div>
+                                    <div id="file-size" class="text-xs text-slate-500 font-mono"></div>
+                                </div>
+                            </div>
+                            <button type="button" id="remove-file" class="text-slate-400 hover:text-rose-500 transition flex-shrink-0">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                        </div>
                     </div>
+
+                    <button type="submit" id="analyse-btn" disabled
+                        class="mt-5 w-full py-3.5 bg-accent text-white font-semibold rounded-lg shadow-lg shadow-accent/25 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-accent-dark transition-all">
+                        <span id="btn-text">Analyse Resume</span>
+                        <span id="btn-loading" class="hidden inline-flex items-center gap-2">
+                            <svg class="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/>
+                            </svg>
+                            Analysing...
+                        </span>
+                    </button>
+
+                    <div id="error-message" class="hidden mt-4 p-4 bg-rose-50 border border-rose-200 rounded-xl text-sm text-rose-700"></div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ── Guest section: one compact 3-up feature row ──────────── -->
+        <div id="guest-section" style="display:none">
+            <div id="feature-row" class="grid grid-cols-1 md:grid-cols-3 gap-4 max-w-5xl mx-auto">
+                <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6">
+                    <div class="w-10 h-10 bg-teal-50 rounded-lg flex items-center justify-center mb-3">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    </div>
+                    <h3 class="font-semibold text-slate-900 mb-1">Transparent scoring</h3>
+                    <p class="text-sm text-slate-500 leading-relaxed">11 weighted checks across four categories — every point is explained.</p>
                 </div>
-
-                <button type="submit" id="analyse-btn" disabled
-                    class="mt-6 w-full md:w-auto md:block md:mx-auto md:px-12 py-4 bg-gradient-to-r from-brand to-brand-dark text-white font-semibold rounded-xl shadow-lg shadow-brand/30 disabled:opacity-40 disabled:cursor-not-allowed hover:shadow-xl hover:shadow-brand/40 transition-all">
-                    <span id="btn-text">Analyse Resume</span>
-                    <span id="btn-loading" class="hidden inline-flex items-center gap-2">
-                        <svg class="animate-spin w-5 h-5" fill="none" viewBox="0 0 24 24">
-                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
-                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"/>
-                        </svg>
-                        Analysing...
-                    </span>
-                </button>
-
-                <div id="error-message" class="hidden mt-4 p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700"></div>
-            </form>
-        </div>
-
-        <!-- ── Guest section (logged-out only) ──────────────────────── -->
-        <div id="guest-section" class="max-w-5xl mx-auto" style="display:none">
-
-            <!-- History teaser -->
-            <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-8 mb-16 text-center max-w-2xl mx-auto">
-                <div class="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                    <svg class="w-7 h-7 text-brand" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 14.25v2.25m3-4.5v4.5m3-6.75v6.75m3-9v9M6 20.25h12A2.25 2.25 0 0020.25 18V6A2.25 2.25 0 0018 3.75H6A2.25 2.25 0 003.75 6v12A2.25 2.25 0 006 20.25z"/>
-                    </svg>
+                <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6">
+                    <div class="w-10 h-10 bg-teal-50 rounded-lg flex items-center justify-center mb-3">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
+                    </div>
+                    <h3 class="font-semibold text-slate-900 mb-1">AI suggestions</h3>
+                    <p class="text-sm text-slate-500 leading-relaxed">Llama 3.3 turns each weakness into a concrete, source-backed fix.</p>
                 </div>
-                <h3 class="font-bold text-slate-900 mb-2">Track your progress over time</h3>
-                <p class="text-sm text-slate-500 mb-5">Sign in to track your resume scores over time and see your improvement.</p>
-                <div class="flex gap-3 justify-center">
-                    <a href="/login.html" class="px-5 py-2.5 bg-gradient-to-r from-brand to-brand-dark text-white text-sm font-semibold rounded-xl shadow hover:shadow-md transition">Sign In</a>
-                    <a href="/register.html" class="px-5 py-2.5 border border-slate-200 text-slate-700 text-sm font-semibold rounded-xl hover:border-slate-300 transition">Create Account</a>
+                <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6">
+                    <div class="w-10 h-10 bg-teal-50 rounded-lg flex items-center justify-center mb-3">
+                        <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                    </div>
+                    <h3 class="font-semibold text-slate-900 mb-1">Live job matching</h3>
+                    <p class="text-sm text-slate-500 leading-relaxed">Real Malaysian roles from JSearch + LinkedIn, ranked by semantic fit.</p>
                 </div>
             </div>
-
-            <!-- Powered by Real AI/ML -->
-            <section class="mb-16">
-                <div class="text-center mb-10">
-                    <div class="text-xs font-bold uppercase tracking-wider text-brand mb-3">Built with</div>
-                    <h2 class="text-2xl md:text-3xl font-bold text-slate-900">Powered by Real AI/ML</h2>
-                </div>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
-                    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5 hover:shadow-md transition">
-                        <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center mb-3">
-                            <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path>
-                            </svg>
-                        </div>
-                        <div class="text-sm font-bold text-slate-900 mb-1">spaCy NER</div>
-                        <div class="text-xs text-slate-500">Neural entity extraction</div>
-                    </div>
-                    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5 hover:shadow-md transition">
-                        <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center mb-3">
-                            <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
-                            </svg>
-                        </div>
-                        <div class="text-sm font-bold text-slate-900 mb-1">Sentence Transformers</div>
-                        <div class="text-xs text-slate-500">Semantic embeddings</div>
-                    </div>
-                    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5 hover:shadow-md transition">
-                        <div class="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center mb-3">
-                            <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
-                            </svg>
-                        </div>
-                        <div class="text-sm font-bold text-slate-900 mb-1">Custom ML Model</div>
-                        <div class="text-xs text-slate-500">Trained on 13K resumes</div>
-                    </div>
-                    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5 hover:shadow-md transition">
-                        <div class="w-10 h-10 bg-amber-100 rounded-lg flex items-center justify-center mb-3">
-                            <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-                            </svg>
-                        </div>
-                        <div class="text-sm font-bold text-slate-900 mb-1">Llama 3.3 (Groq)</div>
-                        <div class="text-xs text-slate-500">LLM suggestions</div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- How It Works -->
-            <section class="mb-8">
-                <div class="text-center mb-10">
-                    <div class="text-xs font-bold uppercase tracking-wider text-brand mb-3">The Process</div>
-                    <h2 class="text-2xl md:text-3xl font-bold text-slate-900">How It Works</h2>
-                </div>
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 relative">
-                        <div class="text-5xl font-black text-blue-100 absolute top-4 right-6">01</div>
-                        <div class="relative">
-                            <h3 class="font-bold text-slate-900 mb-2">Upload Resume</h3>
-                            <p class="text-sm text-slate-600 leading-relaxed">Drop your PDF, DOCX, or TXT resume. We support multiple formats.</p>
-                        </div>
-                    </div>
-                    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 relative">
-                        <div class="text-5xl font-black text-blue-100 absolute top-4 right-6">02</div>
-                        <div class="relative">
-                            <h3 class="font-bold text-slate-900 mb-2">AI Analysis</h3>
-                            <p class="text-sm text-slate-600 leading-relaxed">Our 6-stage pipeline runs parsing, entity extraction, classification, ATS scoring, LLM suggestions, and job matching.</p>
-                        </div>
-                    </div>
-                    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 relative">
-                        <div class="text-5xl font-black text-blue-100 absolute top-4 right-6">03</div>
-                        <div class="relative">
-                            <h3 class="font-bold text-slate-900 mb-2">Get Results</h3>
-                            <p class="text-sm text-slate-600 leading-relaxed">See your ATS score, top job categories, real Malaysian job matches, and personalised improvement suggestions.</p>
-                        </div>
-                    </div>
-                </div>
-            </section>
         </div>
 
-        <!-- ── Auth section (logged-in only) ────────────────────────── -->
+        <!-- ── Auth section: recent analyses ────────────────────────── -->
         <div id="auth-section" style="display:none" class="max-w-5xl mx-auto animate-fade-in-up">
-
-            <!-- Stat cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
-                <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Best ATS Score</div>
-                    <div class="flex items-end gap-2">
-                        <span id="stat-best-score" class="text-4xl font-extrabold text-slate-300">—</span>
-                        <span id="stat-best-label" class="text-sm font-semibold mb-1 text-slate-400"></span>
-                    </div>
-                    <div class="text-xs text-slate-400 mt-1">highest across all uploads</div>
-                </div>
-                <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Resumes Analysed</div>
-                    <div class="flex items-end gap-2">
-                        <span id="stat-total" class="text-4xl font-extrabold text-slate-800">—</span>
-                    </div>
-                    <div class="text-xs text-slate-400 mt-1">total uploads since joining</div>
-                </div>
-                <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
-                    <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Saved Jobs</div>
-                    <div class="flex items-end gap-2">
-                        <span id="stat-saved" class="text-4xl font-extrabold text-slate-800">—</span>
-                    </div>
-                    <div class="text-xs text-slate-400 mt-1">bookmarked opportunities</div>
-                </div>
-            </div>
 
             <!-- Empty state -->
             <div id="emptyState" style="display:none"
-                class="bg-white border border-slate-200 rounded-2xl shadow-sm p-10 text-center mb-8">
-                <div class="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                    <svg class="w-7 h-7 text-brand opacity-60" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                class="bg-white border border-slate-200 rounded-2xl shadow-sm p-10 text-center">
+                <div class="w-14 h-14 bg-teal-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                    <svg class="w-7 h-7 text-accent opacity-60" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>
                     </svg>
                 </div>
@@ -351,9 +266,9 @@
     </main>
 
     <!-- Footer -->
-    <footer class="container mx-auto px-6 py-10 mt-4 border-t border-slate-200">
-        <div class="text-center text-sm text-slate-500">
-            <p>Smart Resume Analyser · 2026</p>
+    <footer class="bg-ink mt-8">
+        <div class="container mx-auto px-6 py-8 text-center text-sm text-slate-400">
+            <p class="font-mono">Smart Resume Analyser · 2026</p>
             <p class="mt-1">Built with Python, Flask, spaCy, Sentence Transformers, Llama 3.3 (Groq), and Tailwind CSS</p>
         </div>
     </footer>
@@ -397,6 +312,13 @@
             if (s >= 70) return 'Good';
             if (s >= 55) return 'Fair';
             return 'Needs Work';
+        }
+        function scoreBadgeCls(s) {
+            if (s == null || s === 0) return 'text-slate-400 bg-slate-50 border-slate-200';
+            if (s >= 85) return 'text-emerald-700 bg-emerald-50 border-emerald-200';
+            if (s >= 70) return 'text-teal-700 bg-teal-50 border-teal-200';
+            if (s >= 55) return 'text-amber-700 bg-amber-50 border-amber-200';
+            return 'text-rose-700 bg-rose-50 border-rose-200';
         }
 
         // ── Upload zone (active for both auth states) ────────────────
@@ -499,18 +421,17 @@
             return;
         }
 
-        // ── Logged-in: swap UI ───────────────────────────────────────
-        // Auth nav → Home + profile pill (no Analyse Resume on home page)
+        // ── Logged-in: swap nav → Home + profile pill ────────────────
         const initial = escHtml(user.name[0].toUpperCase());
         const uName   = escHtml(user.name);
         authNav.innerHTML = `
-            <a href="/" class="text-sm font-medium text-slate-600 hover:text-slate-900 transition hidden sm:inline">Home</a>
+            <a href="/" class="text-sm font-medium text-slate-300 hover:text-white transition hidden sm:inline">Home</a>
             <div class="relative" id="pill-wrap">
-                <button id="pill-btn" class="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-slate-200 bg-white hover:bg-slate-50 transition-all cursor-pointer">
-                    <div class="w-7 h-7 bg-gradient-to-br from-brand to-brand-dark rounded-full flex items-center justify-center flex-shrink-0">
+                <button id="pill-btn" class="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-slate-700 bg-slate-800 hover:bg-slate-700 transition-all cursor-pointer">
+                    <div class="w-7 h-7 bg-accent rounded-full flex items-center justify-center flex-shrink-0">
                         <span class="text-xs font-bold text-white">${initial}</span>
                     </div>
-                    <span class="text-sm font-medium text-slate-700 max-w-[120px] truncate hidden sm:block">${uName}</span>
+                    <span class="text-sm font-medium text-slate-200 max-w-[120px] truncate hidden sm:block">${uName}</span>
                     <svg class="w-3.5 h-3.5 text-slate-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7"/>
                     </svg>
@@ -565,9 +486,9 @@
             if (best > 0) {
                 bestEl.textContent = best;
                 lblEl.textContent  = scoreLabel(best);
-                const cc = best >= 85 ? 'text-emerald-700' : best >= 70 ? 'text-blue-700' : best >= 55 ? 'text-amber-700' : 'text-red-700';
-                bestEl.className = 'text-4xl font-extrabold ' + cc;
-                lblEl.className  = 'text-sm font-semibold mb-1 ' + cc;
+                const cc = best >= 85 ? 'text-emerald-700' : best >= 70 ? 'text-teal-700' : best >= 55 ? 'text-amber-700' : 'text-rose-700';
+                bestEl.className = 'font-mono text-3xl font-bold ' + cc;
+                lblEl.className  = 'text-[11px] font-semibold ' + cc;
             } else {
                 bestEl.textContent = '—';
             }
@@ -594,27 +515,26 @@
         if (analyses.length > 5) {
             const viewAll = document.createElement('p');
             viewAll.className = 'text-center mt-4';
-            viewAll.innerHTML = `<a href="/profile#history" class="text-sm font-semibold text-brand hover:text-brand-dark transition">View all (${analyses.length}) →</a>`;
+            viewAll.innerHTML = `<a href="/profile#history" class="text-sm font-semibold text-accent hover:text-accent-dark transition">View all (${analyses.length}) →</a>`;
             listSection.appendChild(viewAll);
         }
 
         // ── Card builder ─────────────────────────────────────────────
         function buildCard(a) {
-            const cls   = scoreClass(a.ats_score);
             const label = a.ats_score != null ? scoreLabel(a.ats_score) : '—';
             const card  = document.createElement('div');
             card.className = 'bg-white border border-slate-200 rounded-2xl shadow-sm hover:shadow-md transition p-5 flex items-center gap-4 flex-wrap';
             card.innerHTML = `
                 <div class="flex-1 min-w-0">
                     <div class="font-semibold text-slate-900 text-sm truncate">${escHtml(a.filename || 'Untitled')}</div>
-                    <div class="text-xs text-slate-400 mt-0.5">${timeAgo(a.created_at)}${a.predicted_category ? ' · ' + escHtml(a.predicted_category) : ''}</div>
+                    <div class="text-xs text-slate-400 mt-0.5 font-mono">${timeAgo(a.created_at)}${a.predicted_category ? ' · ' + escHtml(a.predicted_category) : ''}</div>
                 </div>
                 <div class="flex items-center gap-3 flex-shrink-0">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold ${cls || 'text-slate-400 bg-slate-50 border-slate-200'}">
-                        <span class="text-base font-bold">${a.ats_score != null ? a.ats_score : '—'}</span>
+                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold ${scoreBadgeCls(a.ats_score)}">
+                        <span class="font-mono text-base font-bold">${a.ats_score != null ? a.ats_score : '—'}</span>
                         <span class="font-medium">${label}</span>
                     </span>
-                    <button data-id="${a.id}" class="view-btn px-3 py-1.5 text-xs font-semibold bg-brand text-white rounded-xl hover:bg-brand-dark transition">
+                    <button data-id="${a.id}" class="view-btn px-3 py-1.5 text-xs font-semibold bg-accent text-white rounded-lg hover:bg-accent-dark transition">
                         View report
                     </button>
                 </div>`;
