@@ -32,10 +32,17 @@ class JSearchClient:
     CACHE_DIR = BASE_DIR / "data" / "cache" / "jsearch"
     CACHE_TTL_SECONDS = 24 * 60 * 60  # 24 hours
 
+    # Cold-start calls have been measured above 30 s; warm calls return in 5-8 s.
+    # 30 s was tight enough that a cold call timed out and silently yielded [].
+    TIMEOUT_SECONDS = 60
+
     def __init__(self, api_key: Optional[str] = None, use_cache: bool = True, verbose: bool = True):
         self.api_key = api_key or os.getenv("RAPIDAPI_KEY")
         self.use_cache = use_cache
         self.verbose = verbose
+        # Set by search() when a call fails; None means "no failure" (a genuine
+        # 0-result response leaves this None). Lets callers tell failed from empty.
+        self.last_error: Optional[str] = None
 
         if not self.api_key or self.api_key == "your_rapidapi_key_here":
             raise ValueError(
@@ -65,6 +72,8 @@ class JSearchClient:
             List of job dicts with keys: title, company, location, description,
             url, employment_type, salary, posted_date.
         """
+        self.last_error = None
+
         # Build the actual search query (JSearch wants "{query} in {location}")
         full_query = f"{query} in {location}" if location else query
 
@@ -92,32 +101,57 @@ class JSearchClient:
                         "country": "my",
                         "date_posted": date_posted,
                     },
-                    timeout=30,
+                    timeout=self.TIMEOUT_SECONDS,
                 )
                 if response.status_code in (403, 429):
-                    self._log(f"API call failed ({response.status_code}) — not retrying")
+                    self.last_error = f"HTTP {response.status_code}"
+                    self._log(
+                        f"ERROR: HTTP {response.status_code} (quota/auth) — not retrying — "
+                        f"returning [] (not cached)"
+                    )
                     return []
                 response.raise_for_status()
                 break  # success
             except requests.exceptions.RequestException as e:
                 if attempt == 0:
-                    self._log(f"API call failed (attempt 1): {e} — retrying in 2 s...")
+                    self._log(
+                        f"Request failed (attempt 1/2): {type(e).__name__} — retrying in 2 s..."
+                    )
                     time.sleep(2)
                     continue
-                self._log(f"API call FAILED: {e}")
+                self.last_error = f"{type(e).__name__}: {e}"
+                self._log(
+                    f"ERROR: request failed after retry ({type(e).__name__}) — "
+                    f"returning [] (not cached)"
+                )
                 return []
 
-        data = response.json()
+        try:
+            data = response.json()
+        except ValueError as e:
+            self.last_error = f"invalid JSON: {e}"
+            self._log("ERROR: response was not valid JSON — returning [] (not cached)")
+            return []
+
         if data.get("status") != "OK":
-            self._log(f"API returned non-OK status: {data.get('status')}")
+            self.last_error = f"status={data.get('status')}"
+            self._log(
+                f"ERROR: API returned non-OK status '{data.get('status')}' — "
+                f"returning [] (not cached)"
+            )
             return []
 
         jobs = self._parse_jobs(data.get("data", {}).get("jobs", []))
+
+        if not jobs:
+            # A genuine zero-result response — not an error, so last_error stays None.
+            # Still never cached: a 24 h empty entry would suppress this query for a
+            # whole day, including for runs that would otherwise have succeeded.
+            self._log("0 results returned (not an error) — not cached")
+            return []
+
         self._log(f"Fetched {len(jobs)} jobs.")
-
-        # Save to cache
         self._save_cache(cache_key, jobs)
-
         return jobs
 
     def _parse_jobs(self, raw_jobs: List[Dict]) -> List[Dict]:
@@ -180,6 +214,8 @@ class JSearchClient:
     def _save_cache(self, key: str, data: List[Dict]):
         if not self.use_cache:
             return
+        if not data:
+            return  # never cache an empty result — see search()
         try:
             with open(self._cache_path(key), "w", encoding="utf-8") as f:
                 json.dump(data, f, ensure_ascii=False, indent=2)

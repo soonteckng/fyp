@@ -229,7 +229,7 @@
     const jobCount = (jobs.matches && jobs.matches.length) || 0;
     document.getElementById('jobsCount').textContent = jobCount;
     if (jobCount > 0) {
-      document.getElementById('jobsDetail').textContent = `Top match: ${jobs.matches[0].match_score}% similarity`;
+      document.getElementById('jobsDetail').textContent = `Top match: ${jobs.matches[0].match_score}%`;
       const jBadge = document.getElementById('jobsBadge');
       jBadge.textContent = jobCount;
       jBadge.classList.remove('hidden');
@@ -560,7 +560,10 @@
               <a href="/login.html" class="text-teal-300 hover:text-teal-200 font-medium">Sign in</a> to save jobs
             </div>
           </div>
-          <div class="w-14 h-14 rounded-full flex items-center justify-center font-mono font-bold text-base flex-shrink-0 ${matchBg} ${matchColor}">${match}</div>
+          <div class="flex flex-col items-center flex-shrink-0">
+            <div class="w-14 h-14 rounded-full flex items-center justify-center font-display font-semibold text-lg ${matchBg} ${matchColor}">${match}</div>
+            <div class="font-mono text-[9px] font-semibold uppercase tracking-widest text-slate-400 mt-1.5">Match</div>
+          </div>
         </div>
       </div>
     `;

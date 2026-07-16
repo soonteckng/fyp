@@ -58,6 +58,9 @@ class LinkedInJobsClient:
         self.api_key = api_key or os.getenv("RAPIDAPI_KEY")
         self.use_cache = use_cache
         self.verbose = verbose
+        # Set by search() when a call fails; None means "no failure" (a genuine
+        # 0-result response leaves this None). Lets callers tell failed from empty.
+        self.last_error: Optional[str] = None
 
         if not self.api_key or self.api_key == "your_rapidapi_key_here":
             raise ValueError("RAPIDAPI_KEY not set — add it to backend/.env")
@@ -83,6 +86,8 @@ class LinkedInJobsClient:
         JSearchClient: title, company, location, description, url,
         employment_type, salary, posted_date, is_remote, source.
         """
+        self.last_error = None
+
         cache_key = self._cache_key(query, location)
         cached = self._load_cache(cache_key)
         if cached is not None:
@@ -106,37 +111,51 @@ class LinkedInJobsClient:
                 timeout=30,
             )
         except requests.exceptions.RequestException as e:
-            self._log(f"Request failed — returning empty: {e}")
+            self.last_error = f"{type(e).__name__}: {e}"
+            self._log(
+                f"ERROR: request failed ({type(e).__name__}) — returning [] (not cached)"
+            )
             return []
 
         if response.status_code == 429:
+            self.last_error = "HTTP 429 (quota exhausted)"
             self._log(
-                "QUOTA EXHAUSTED (HTTP 429) — LinkedIn monthly request limit reached. "
-                "Returning empty list; system will continue with JSearch only."
+                "ERROR: QUOTA EXHAUSTED (HTTP 429) — LinkedIn monthly request limit reached. "
+                "Returning [] (not cached); system will continue with JSearch only."
             )
             return []
 
         if response.status_code != 200:
+            self.last_error = f"HTTP {response.status_code}"
             self._log(
-                f"Non-200 response ({response.status_code}) — returning empty: "
-                f"{response.text[:300]}"
+                f"ERROR: non-200 response ({response.status_code}) — returning [] "
+                f"(not cached): {response.text[:300]}"
             )
             return []
 
         try:
             raw = response.json()
         except Exception as e:
-            self._log(f"JSON parse failed — returning empty: {e}")
+            self.last_error = f"invalid JSON: {e}"
+            self._log("ERROR: JSON parse failed — returning [] (not cached)")
             return []
 
         if not isinstance(raw, list):
+            self.last_error = f"unexpected shape: {type(raw).__name__}"
             self._log(
-                f"Unexpected response shape (expected list, got {type(raw).__name__}) "
-                "— returning empty."
+                f"ERROR: unexpected response shape (expected list, got {type(raw).__name__}) "
+                "— returning [] (not cached)"
             )
             return []
 
         jobs = self._parse_jobs(raw)
+
+        if not jobs:
+            # A genuine zero-result response — not an error, so last_error stays None.
+            # Never cached: a 7-day empty entry would suppress this query for a week.
+            self._log("0 results returned (not an error) — not cached")
+            return []
+
         self._log(f"Fetched {len(jobs)} jobs.")
         self._save_cache(cache_key, jobs)
         return jobs
@@ -243,6 +262,8 @@ class LinkedInJobsClient:
     def _save_cache(self, key: str, data: List[Dict]):
         if not self.use_cache:
             return
+        if not data:
+            return  # never cache an empty result — see search()
         try:
             with open(self._cache_path(key), "w", encoding="utf-8") as f:
                 json.dump(data, f, ensure_ascii=False, indent=2)

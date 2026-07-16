@@ -93,6 +93,9 @@ class JobMatcher:
                 "sources_queried": List[str],
                 "per_source_counts": {"jsearch": int, "linkedin": int},
                 "duplicates_removed": int,
+                "source_errors": {str: str},   # source -> reason; absent = no failure.
+                                               # Distinguishes a failed call from a
+                                               # genuine 0-result response.
             }
         """
         if not resume_text or len(resume_text.strip()) < 50:
@@ -115,13 +118,20 @@ class JobMatcher:
         #         blocks the other.
         self._log(f"Step 3: Fetching jobs (location='{location}')...")
 
+        # Records why a source returned nothing, so "failed" is distinguishable
+        # from "genuinely 0 results" (a source absent here simply had no failure).
+        source_errors: Dict[str, str] = {}
+
         try:
             jsearch_jobs = self.jsearch.search(
                 query=search_query, location=location, num_pages=num_pages
             )
+            if getattr(self.jsearch, "last_error", None):
+                source_errors["jsearch"] = self.jsearch.last_error
         except Exception as e:
             self._log(f"  JSearch error (continuing): {e}")
             jsearch_jobs = []
+            source_errors["jsearch"] = f"{type(e).__name__}: {e}"
 
         linkedin_jobs: List[Dict] = []
         if self.linkedin is not None:
@@ -129,9 +139,12 @@ class JobMatcher:
                 linkedin_jobs = self.linkedin.search(
                     query=search_query, location=location
                 )
+                if getattr(self.linkedin, "last_error", None):
+                    source_errors["linkedin"] = self.linkedin.last_error
             except Exception as e:
                 self._log(f"  LinkedIn error (continuing): {e}")
                 linkedin_jobs = []
+                source_errors["linkedin"] = f"{type(e).__name__}: {e}"
 
         self._log(
             f"  JSearch: {len(jsearch_jobs)} jobs, "
@@ -173,6 +186,7 @@ class JobMatcher:
                 "sources_queried": sources_queried,
                 "per_source_counts": per_source,
                 "duplicates_removed": n_dropped,
+                "source_errors": source_errors,
             }
 
         # Step 4: Encode resume + all merged jobs with the same model
@@ -222,6 +236,7 @@ class JobMatcher:
             "sources_queried": sources_queried,
             "per_source_counts": per_source,
             "duplicates_removed": n_dropped,
+            "source_errors": source_errors,
         }
 
     def _build_query(self, category: str) -> str:
@@ -261,6 +276,7 @@ class JobMatcher:
             "sources_queried": [],
             "per_source_counts": {"jsearch": 0, "linkedin": 0},
             "duplicates_removed": 0,
+            "source_errors": {},
         }
 
     def _log(self, msg: str):

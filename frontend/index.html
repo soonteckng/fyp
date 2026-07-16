@@ -132,13 +132,13 @@
                             <div id="stat-total" class="font-display text-4xl font-semibold text-slate-900 tracking-tight">—</div>
                             <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mt-2 font-mono">Analyses</div>
                         </a>
-                        <a href="/profile#history" class="block bg-white border border-slate-200/60 rounded-2xl p-5 shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:scale-[1.02] transition-all">
+                        <button id="stat-card-best" type="button" class="text-left block w-full bg-white border border-slate-200/60 rounded-2xl p-5 shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:scale-[1.02] transition-all">
                             <div class="flex items-baseline gap-1">
                                 <span id="stat-best-score" class="font-display text-4xl font-semibold text-slate-300 tracking-tight">—</span>
                                 <span id="stat-best-label" class="text-[11px] font-semibold text-slate-400"></span>
                             </div>
                             <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mt-2 font-mono">Best Score</div>
-                        </a>
+                        </button>
                         <a href="/profile#saved-jobs" class="block bg-white border border-slate-200/60 rounded-2xl p-5 shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:scale-[1.02] transition-all">
                             <div id="stat-saved" class="font-display text-4xl font-semibold text-slate-900 tracking-tight">—</div>
                             <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mt-2 font-mono">Saved Jobs</div>
@@ -494,6 +494,20 @@
             analyses = await histRes.value.json();
         }
 
+        // ── Best Score card → open that specific analysis report ─────
+        let bestAnalysisId = null;
+        let bestScore = -1;
+        for (const a of analyses) {
+            if (a.ats_score != null && a.ats_score > bestScore) {
+                bestScore = a.ats_score;
+                bestAnalysisId = a.id;
+            }
+        }
+        document.getElementById('stat-card-best').addEventListener('click', () => {
+            if (bestAnalysisId != null) openReport(bestAnalysisId);
+            else window.location.href = '/profile#history';
+        });
+
         const emptyState   = document.getElementById('emptyState');
         const listSection  = document.getElementById('listSection');
         const analysisList = document.getElementById('analysisList');
@@ -506,12 +520,6 @@
         listSection.style.display = '';
         const recent = analyses.slice(0, 5);
         for (const a of recent) analysisList.appendChild(buildCard(a));
-        if (analyses.length > 5) {
-            const viewAll = document.createElement('p');
-            viewAll.className = 'text-center mt-4';
-            viewAll.innerHTML = `<a href="/profile#history" class="text-sm font-semibold text-accent hover:text-accent-dark transition">View all (${analyses.length}) →</a>`;
-            listSection.appendChild(viewAll);
-        }
 
         // ── Card builder ─────────────────────────────────────────────
         function buildCard(a) {
