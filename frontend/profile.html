@@ -94,7 +94,7 @@
             </a>
             <div id="auth-nav" class="flex items-center gap-3" style="visibility:hidden">
                 <a href="/login.html" class="text-sm font-medium text-slate-300 hover:text-white transition">Sign In</a>
-                <a href="/register.html" class="px-4 py-1.5 bg-accent text-white text-sm rounded-lg font-medium shadow hover:bg-accent-dark transition-all">Sign Up</a>
+                <a href="/register.html" class="px-5 py-2 bg-accent text-white text-sm rounded-full font-medium hover:bg-accent-dark hover:scale-[1.02] transition-all">Sign Up</a>
             </div>
         </div>
     </header>
@@ -125,7 +125,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
 
                 <!-- Identity block -->
-                <div class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 flex items-center gap-5">
+                <div class="bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] p-6 flex items-center gap-5">
                     <div class="w-16 h-16 bg-accent rounded-2xl flex items-center justify-center flex-shrink-0 shadow shadow-accent/20">
                         <span id="user-initial" class="text-2xl font-bold text-white"></span>
                     </div>
@@ -138,23 +138,23 @@
 
                 <!-- 3 clickable stat cards -->
                 <div class="grid grid-cols-3 gap-4">
-                    <button id="stat-card-analyses" type="button" class="stat-card text-left bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 font-mono">Analyses</div>
-                        <div id="stat-total" class="font-mono text-3xl font-bold text-slate-800">—</div>
-                        <div class="text-[11px] text-accent mt-1 font-medium">View history →</div>
+                    <button id="stat-card-analyses" type="button" class="stat-card text-left bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] p-6">
+                        <div id="stat-total" class="font-display text-4xl font-semibold text-slate-900 tracking-tight">—</div>
+                        <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mt-2 font-mono">Analyses</div>
+                        <div class="text-[11px] text-accent mt-2 font-medium">View history →</div>
                     </button>
-                    <button id="stat-card-best" type="button" class="stat-card text-left bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 font-mono">Best Score</div>
+                    <button id="stat-card-best" type="button" class="stat-card text-left bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] p-6">
                         <div class="flex items-baseline gap-1">
-                            <span id="stat-best-score" class="font-mono text-3xl font-bold text-slate-300">—</span>
+                            <span id="stat-best-score" class="font-display text-4xl font-semibold text-slate-300 tracking-tight">—</span>
                             <span id="stat-best-label" class="text-xs font-semibold text-slate-400"></span>
                         </div>
-                        <div class="text-[11px] text-accent mt-1 font-medium">Open report →</div>
+                        <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mt-2 font-mono">Best Score</div>
+                        <div class="text-[11px] text-accent mt-2 font-medium">Open report →</div>
                     </button>
-                    <button id="stat-card-saved" type="button" class="stat-card text-left bg-white border border-slate-200 rounded-2xl shadow-sm p-5">
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 font-mono">Saved Jobs</div>
-                        <div id="stat-saved" class="font-mono text-3xl font-bold text-slate-800">—</div>
-                        <div class="text-[11px] text-accent mt-1 font-medium">View saved →</div>
+                    <button id="stat-card-saved" type="button" class="stat-card text-left bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] p-6">
+                        <div id="stat-saved" class="font-display text-4xl font-semibold text-slate-900 tracking-tight">—</div>
+                        <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mt-2 font-mono">Saved Jobs</div>
+                        <div class="text-[11px] text-accent mt-2 font-medium">View saved →</div>
                     </button>
                 </div>
             </div>
@@ -167,13 +167,13 @@
 
                     <!-- Score trend -->
                     <div id="trendSection" style="display:none"
-                        class="bg-white border border-slate-200 rounded-2xl shadow-sm p-6">
+                        class="bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] p-6">
                         <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-4 font-mono">ATS Score Trend</div>
                         <div id="trendChart"></div>
                     </div>
 
                     <!-- Analysis history -->
-                    <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+                    <div class="bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] overflow-hidden">
                         <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
                             <h2 class="font-display text-base font-semibold text-slate-900">Analysis History</h2>
                             <span id="history-count" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-700 hidden"></span>
@@ -200,7 +200,7 @@
                 </div>
 
                 <!-- RIGHT: saved jobs -->
-                <div id="saved-jobs" class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden self-start">
+                <div id="saved-jobs" class="bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] overflow-hidden self-start">
                     <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
                         <h2 class="font-display text-base font-semibold text-slate-900">Saved Jobs</h2>
                         <span id="saved-jobs-count" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-700 hidden"></span>
@@ -294,7 +294,7 @@
             authNav.innerHTML = `
                 <a href="/" class="text-sm font-medium text-slate-300 hover:text-white transition hidden sm:inline">Home</a>
                 <a href="/login.html" class="text-sm font-medium text-slate-300 hover:text-white transition">Sign In</a>
-                <a href="/register.html" class="px-4 py-1.5 bg-accent text-white text-sm rounded-lg font-medium shadow hover:bg-accent-dark transition-all">Sign Up</a>`;
+                <a href="/register.html" class="px-5 py-2 bg-accent text-white text-sm rounded-full font-medium hover:bg-accent-dark hover:scale-[1.02] transition-all">Sign Up</a>`;
             authNav.style.visibility = 'visible';
             return;
         }
@@ -304,12 +304,12 @@
         const uName   = escHtml(user.name);
         authNav.innerHTML = `
             <a href="/" class="text-sm font-medium text-slate-300 hover:text-white transition hidden sm:inline">Home</a>
-            <a href="/" class="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 bg-accent text-white text-sm rounded-lg font-medium shadow hover:bg-accent-dark transition-all">
+            <a href="/" class="hidden sm:inline-flex items-center gap-1.5 px-5 py-2 bg-accent text-white text-sm rounded-full font-medium hover:bg-accent-dark hover:scale-[1.02] transition-all">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
                 Analyse
             </a>
             <div class="relative" id="pill-wrap">
-                <button id="pill-btn" class="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-slate-700 bg-slate-800 hover:bg-slate-700 transition-all cursor-pointer">
+                <button id="pill-btn" class="flex items-center gap-2 pl-1 pr-3 py-1 rounded-full border border-white/10 bg-white/10 hover:bg-white/20 transition-all cursor-pointer">
                     <div class="w-7 h-7 bg-accent rounded-full flex items-center justify-center flex-shrink-0">
                         <span class="text-xs font-bold text-white">${initial}</span>
                     </div>
@@ -386,7 +386,7 @@
                 bestEl.textContent = best;
                 lblEl.textContent  = scoreLabel(best);
                 const cc = best >= 85 ? 'text-emerald-700' : best >= 70 ? 'text-teal-700' : best >= 55 ? 'text-amber-700' : 'text-rose-700';
-                bestEl.className = 'font-mono text-3xl font-bold ' + cc;
+                bestEl.className = 'font-display text-4xl font-semibold tracking-tight ' + cc;
                 lblEl.className  = 'text-xs font-semibold ' + cc;
             } else {
                 bestEl.textContent = '—';
@@ -454,7 +454,7 @@
             pag.innerHTML = '';
             if (totalPages <= 1) return;
 
-            const btnCls = 'px-4 py-2 text-sm font-semibold rounded-lg border transition-all';
+            const btnCls = 'px-4 py-2 text-sm font-medium rounded-full border transition-all';
             const activeCls = ' border-slate-200 text-accent hover:bg-teal-50 hover:border-accent';
             const disabledCls = ' border-slate-100 text-slate-300 cursor-not-allowed';
 
@@ -483,7 +483,7 @@
             const cls   = scoreClass(a.ats_score);
             const label = a.ats_score != null ? scoreLabel(a.ats_score) : '—';
             const card  = document.createElement('div');
-            card.className = 'bg-white border border-slate-200 rounded-2xl shadow-sm hover:shadow-md transition p-5 flex items-center gap-4 flex-wrap';
+            card.className = 'bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:shadow-md transition p-5 flex items-center gap-4 flex-wrap';
             card.innerHTML = `
                 <div class="flex-1 min-w-0">
                     <div class="font-semibold text-slate-900 text-sm truncate">${escHtml(a.filename || 'Untitled')}</div>
@@ -494,7 +494,7 @@
                         <span class="font-mono text-base font-bold">${a.ats_score != null ? a.ats_score : '—'}</span>
                         <span class="font-medium">${label}</span>
                     </span>
-                    <button data-id="${a.id}" class="view-btn px-3 py-1.5 text-xs font-semibold bg-accent text-white rounded-lg hover:bg-accent-dark transition">
+                    <button data-id="${a.id}" class="view-btn px-4 py-1.5 text-xs font-medium bg-accent text-white rounded-full hover:bg-accent-dark hover:scale-[1.02] transition-all">
                         View report
                     </button>
                 </div>`;
@@ -526,7 +526,7 @@
             else                  { matchBg = 'bg-slate-100';   matchColor = 'text-slate-600'; }
 
             const card = document.createElement('div');
-            card.className = 'bg-white border border-slate-200 rounded-2xl shadow-sm hover:shadow-md transition p-5 flex items-start gap-4 flex-wrap';
+            card.className = 'bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:shadow-md transition p-5 flex items-start gap-4 flex-wrap';
             card.innerHTML = `
                 <div class="flex-1 min-w-0">
                     <div class="font-semibold text-slate-900 text-sm">${escHtml(bm.job_title || 'Untitled')}</div>
@@ -536,7 +536,7 @@
                 </div>
                 <div class="flex items-center gap-3 flex-shrink-0">
                     ${match > 0 ? `<div class="w-12 h-12 rounded-full flex items-center justify-center font-mono font-bold text-sm ${matchBg} ${matchColor}" title="Match score">${match}</div>` : ''}
-                    <button class="remove-btn px-3 py-1.5 text-xs font-semibold border border-slate-200 text-slate-600 rounded-lg hover:border-rose-200 hover:text-rose-600 hover:bg-rose-50 transition">
+                    <button class="remove-btn px-4 py-1.5 text-xs font-medium border border-slate-200 text-slate-600 rounded-full hover:border-rose-200 hover:text-rose-600 hover:bg-rose-50 transition">
                         Remove
                     </button>
                 </div>`;

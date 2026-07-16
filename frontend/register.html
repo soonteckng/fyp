@@ -75,11 +75,11 @@
     <!-- Card -->
     <main class="flex-1 flex items-center justify-center px-4 py-12">
         <div class="w-full max-w-md">
-            <div class="bg-white rounded-2xl shadow-xl border border-slate-100 p-8">
+            <div class="bg-white rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.08)] border border-slate-200/60 p-8">
 
                 <!-- ── STEP 1: Registration form ── -->
                 <div id="register-step">
-                    <h1 class="text-2xl font-bold text-slate-900 mb-1">Create your account</h1>
+                    <h1 class="text-2xl font-semibold text-slate-900 mb-1 tracking-tight">Create your account</h1>
                     <p class="text-sm text-slate-500 mb-7">Start analysing your resume in seconds.</p>
 
                     <div id="error-msg" class="hidden mb-5 px-4 py-3 bg-rose-50 border border-rose-200 text-rose-700 text-sm rounded-xl"></div>
@@ -107,7 +107,7 @@
                         </div>
 
                         <button type="submit" id="submit-btn"
-                            class="mt-6 w-full py-2.5 px-4 bg-accent text-white font-semibold rounded-lg shadow hover:bg-accent-dark hover:shadow-md transition-all text-sm">
+                            class="mt-6 w-full py-2.5 px-4 bg-accent text-white font-medium rounded-full hover:bg-accent-dark hover:scale-[1.02] transition-all text-sm">
                             Create Account
                         </button>
                     </form>
@@ -121,7 +121,7 @@
 
                     <!-- Google button -->
                     <a href="/auth/google"
-                       class="flex items-center justify-center gap-3 w-full py-2.5 px-4 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 hover:border-slate-300 shadow-sm transition">
+                       class="flex items-center justify-center gap-3 w-full py-2.5 px-4 bg-slate-100 rounded-full text-sm font-medium text-slate-700 hover:bg-slate-200 transition">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                             <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
                             <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
@@ -168,7 +168,7 @@
                     </div>
 
                     <button type="button" id="verify-btn"
-                        class="mt-5 w-full py-2.5 px-4 bg-accent text-white font-semibold rounded-lg shadow hover:bg-accent-dark hover:shadow-md transition-all text-sm">
+                        class="mt-5 w-full py-2.5 px-4 bg-accent text-white font-medium rounded-full hover:bg-accent-dark hover:scale-[1.02] transition-all text-sm">
                         Verify Email
                     </button>
 

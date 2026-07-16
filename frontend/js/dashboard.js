@@ -18,14 +18,14 @@
     structure: {
       label: 'Structure',
       description: 'Contact info, standard sections, education detail.',
-      color: '#7c3aed',
-      colorBg: '#ede9fe',
+      color: '#64748b',
+      colorBg: '#f1f5f9',
     },
     content_quality: {
       label: 'Content Quality',
       description: 'Action verbs, quantification, length, and style.',
-      color: '#db2777',
-      colorBg: '#fce7f3',
+      color: '#e11d48',
+      colorBg: '#ffe4e6',
     },
   };
 
@@ -297,15 +297,15 @@
     list.innerHTML = '';
     const suggestions = (data.stage5_suggestions && data.stage5_suggestions.by_severity) || {};
     const order = ['critical', 'important', 'minor'];
-    const severityStyles = {
-      critical:  { border: '#E11D48', pill: 'bg-rose-50 text-rose-700',   icon: '!' },
-      important: { border: '#D97706', pill: 'bg-amber-50 text-amber-700',  icon: '▲' },
-      minor:     { border: '#64748b', pill: 'bg-slate-100 text-slate-600', icon: '•' },
+    const severityDot = {
+      critical:  'bg-rose-500',
+      important: 'bg-amber-500',
+      minor:     'bg-slate-400',
     };
-    const iconTint = {
-      critical:  'bg-rose-100 text-rose-600',
-      important: 'bg-amber-100 text-amber-600',
-      minor:     'bg-slate-100 text-slate-500',
+    const severityText = {
+      critical:  'text-rose-600',
+      important: 'text-amber-600',
+      minor:     'text-slate-500',
     };
 
     let any = false;
@@ -313,41 +313,37 @@
       const items = suggestions[severity] || [];
       items.forEach((item) => {
         any = true;
-        const s = severityStyles[severity];
         const card = document.createElement('div');
-        card.className = 'bg-white border border-slate-200 rounded-xl shadow-sm p-5';
-        card.style.borderLeft = `4px solid ${s.border}`;
+        card.className = 'bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] p-6';
         const hasDetails = item.fix_advice || item.template;
         card.innerHTML = `
-          <div class="flex items-start justify-between gap-3">
-            <div class="flex items-start gap-2.5 min-w-0">
-              <span class="mt-0.5 w-5 h-5 rounded-md flex items-center justify-center text-xs font-bold flex-shrink-0 ${iconTint[severity]}">${s.icon}</span>
-              <h3 class="font-display text-base font-semibold text-slate-900 leading-snug">${escapeHtml(item.title || 'Suggestion')}</h3>
-            </div>
-            <span class="font-mono text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded flex-shrink-0 ${s.pill}">
+          <div class="flex items-center gap-2 mb-2.5">
+            <span class="w-2 h-2 rounded-full ${severityDot[severity]}"></span>
+            <span class="font-mono text-[10px] font-semibold uppercase tracking-widest ${severityText[severity]}">
               ${SEVERITY_LABELS[severity] || severity}
             </span>
           </div>
-          <p class="text-sm text-slate-600 leading-relaxed mt-2.5">${escapeHtml(item.explanation || item.issue_detected || '')}</p>
+          <h3 class="font-display text-lg font-semibold text-slate-900 leading-snug">${escapeHtml(item.title || 'Suggestion')}</h3>
+          <p class="text-sm text-slate-500 leading-relaxed mt-2">${escapeHtml(item.explanation || item.issue_detected || '')}</p>
           ${hasDetails ? `
-            <details class="mt-3">
-              <summary class="cursor-pointer select-none text-xs font-semibold text-accent hover:text-accent-dark transition inline-flex items-center gap-1">
+            <details class="mt-4">
+              <summary class="cursor-pointer select-none text-sm font-medium text-accent hover:text-accent-dark transition inline-flex items-center gap-1.5">
                 <span class="sug-caret">▸</span> How to fix
               </summary>
-              <div class="mt-2 space-y-2">
+              <div class="mt-3 space-y-2">
                 ${item.fix_advice ? `
-                  <div class="bg-slate-50 border border-slate-100 rounded-lg p-3 text-sm text-slate-700 leading-relaxed">
+                  <div class="bg-slate-50 border border-slate-100 rounded-xl p-4 text-sm text-slate-600 leading-relaxed">
                     ${escapeHtml(item.fix_advice)}
                   </div>` : ''}
                 ${item.template ? `
-                  <div class="bg-slate-50 border border-slate-100 rounded-lg p-3 text-xs font-mono whitespace-pre-wrap text-slate-700">
-                    <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1 font-sans">Example</div>
+                  <div class="bg-slate-50 border border-slate-100 rounded-xl p-4 text-xs font-mono whitespace-pre-wrap text-slate-600">
+                    <div class="text-[10px] font-semibold uppercase tracking-widest text-slate-400 mb-1.5 font-sans">Example</div>
 <div>${escapeHtml(item.template).split('\n').map(l => l.trim()).join('\n')}</div>
                   </div>` : ''}
               </div>
             </details>
           ` : ''}
-          ${item.source ? `<div class="font-mono text-[11px] text-slate-500 mt-3">Source: ${escapeHtml(item.source)}</div>` : ''}
+          ${item.source ? `<div class="font-mono text-xs text-slate-400 mt-4">Source: ${escapeHtml(item.source)}</div>` : ''}
         `;
         list.appendChild(card);
       });
@@ -355,7 +351,7 @@
 
     if (!any) {
       list.innerHTML = `
-        <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-8 text-center">
+        <div class="bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] p-8 text-center">
           <div class="w-12 h-12 mx-auto mb-3 bg-emerald-100 rounded-xl flex items-center justify-center">
             <svg class="w-6 h-6 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
           </div>
@@ -514,7 +510,7 @@
 
   function _buildJobCard(job) {
     const card = document.createElement('div');
-    card.className = 'bg-white border border-slate-200 rounded-xl shadow-sm p-5 hover:shadow-md transition';
+    card.className = 'bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] p-6 transition-all';
 
     const match = job.match_score || 0;
     let matchBg, matchColor;
@@ -620,7 +616,7 @@
 
     if (_jobsAllMatches.length === 0) {
       list.innerHTML = `
-        <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-8 text-center text-sm text-slate-500">
+        <div class="bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] p-8 text-center text-sm text-slate-500">
           No matching jobs found at this time.
         </div>
       `;
@@ -645,8 +641,8 @@
       return;
     }
 
-    const base = 'px-4 py-1.5 text-sm font-medium rounded-lg border transition';
-    const active = 'border-slate-200 bg-white text-slate-600 hover:border-brand hover:text-brand';
+    const base = 'px-4 py-1.5 text-sm font-medium rounded-full border transition';
+    const active = 'border-slate-200 bg-white text-slate-600 hover:border-accent hover:text-accent';
     const disabled = 'border-slate-100 bg-slate-50 text-slate-300 cursor-not-allowed';
     const isPrev = _jobsCurrentPage > 1;
     const isNext = _jobsCurrentPage < totalPages;
@@ -660,8 +656,11 @@
     `;
 
     const scrollToJobs = () => {
-      document.getElementById('jobs').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      window.scrollBy(0, -80);
+      // scroll-margin-top on the section accounts for the two sticky bars
+      document.getElementById('jobs').scrollIntoView({
+        behavior: prefersReduced() ? 'auto' : 'smooth',
+        block: 'start',
+      });
     };
 
     if (isPrev) {
@@ -683,33 +682,29 @@
   // -----------------------------
   // NAVIGATION
   // -----------------------------
-  function setupNavigation() {
-    const buttons = document.querySelectorAll('.nav-btn[data-target]');
-    buttons.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const targetId = btn.dataset.target;
-        const target = document.getElementById(targetId);
-        if (target) {
-          target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          setActive(targetId);
-        }
-      });
-    });
+  const TAB_SECTIONS = ['overview', 'suggestions', 'ats', 'entities', 'jobs'];
 
-    // Auto-update active sidebar on scroll
-    const sections = ['overview', 'suggestions', 'ats', 'entities', 'jobs'];
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          setActive(entry.target.id);
-        }
-      });
-    }, { rootMargin: '-30% 0px -60% 0px', threshold: 0 });
+  function prefersReduced() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
 
-    sections.forEach(id => {
+  function showSection(targetId) {
+    if (!TAB_SECTIONS.includes(targetId)) return;
+    TAB_SECTIONS.forEach(id => {
       const el = document.getElementById(id);
-      if (el) observer.observe(el);
+      if (el) el.style.display = (id === targetId) ? '' : 'none';
     });
+    setActive(targetId);
+    // Land at the top of the newly selected panel (below the sticky bars)
+    window.scrollTo({ top: 0, behavior: prefersReduced() ? 'auto' : 'smooth' });
+  }
+
+  function setupNavigation() {
+    document.querySelectorAll('.nav-btn[data-target]').forEach(btn => {
+      btn.addEventListener('click', () => showSection(btn.dataset.target));
+    });
+    // Tab panels: Overview is default; the rest hidden (no IntersectionObserver)
+    showSection('overview');
   }
 
   function setActive(targetId) {
