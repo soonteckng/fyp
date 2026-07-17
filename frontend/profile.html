@@ -199,6 +199,7 @@
                                 <p class="text-sm text-slate-400">Upload a resume on the <a href="/" class="text-accent hover:text-accent-dark transition font-medium">home page</a> to get started.</p>
                             </div>
                             <div id="history-list" class="space-y-3" style="display:none"></div>
+                            <div id="history-filler"></div>
                             <div id="pagination" class="flex items-center justify-center gap-3 mt-auto pt-6"></div>
                         </div>
                     </div>
@@ -225,6 +226,7 @@
                             <p class="text-sm text-slate-400">Save jobs from your analysis results to bookmark them here.</p>
                         </div>
                         <div id="saved-jobs-list" style="display:none" class="space-y-3"></div>
+                        <div id="saved-jobs-filler"></div>
                         <div id="saved-jobs-pagination" class="flex items-center justify-center gap-3 mt-auto pt-6"></div>
                     </div>
                 </div>
@@ -287,6 +289,41 @@
             if (!e.persisted) return;
             document.querySelectorAll('.view-btn').forEach(b => { b.textContent = 'View report'; b.disabled = false; });
         });
+
+        // ── Filler block ─────────────────────────────────────────────
+        // A partial page (1-9 rows) leaves raw space above the anchored
+        // pagination bar. Fill it with a quiet guidance block that flex-grows to
+        // the same bottom, so the two columns' bars stay level.
+        // A completely empty list is handled by the #*-empty full state instead.
+        // Bare reads cleaner than a dashed outline: at full height the dashes look
+        // like an empty drop-zone and compete with the card border. Flip to re-test.
+        const FILLER_DASHED = false;
+        const FILLER_ICONS = {
+            history: '<path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z"/>',
+            saved:   '<path stroke-linecap="round" stroke-linejoin="round" d="M17.593 3.322c1.1.128 1.907 1.077 1.907 2.185V21L12 17.25 4.5 21V5.507c0-1.108.806-2.057 1.907-2.185a48.507 48.507 0 0111.186 0z"/>',
+        };
+        const FILLER_TEXT = {
+            history: 'Analyse more resumes to build your history.',
+            saved:   'Save jobs from your analysis results to see them here.',
+        };
+
+        function renderFiller(fillerId, kind, shownCount) {
+            const el = document.getElementById(fillerId);
+            if (!el) return;
+            // Full page (or empty list) -> no filler at all.
+            if (shownCount <= 0 || shownCount >= PAGE_SIZE) {
+                el.className = '';
+                el.innerHTML = '';
+                return;
+            }
+            el.className = 'flex-1 flex flex-col items-center justify-center text-center px-4 py-8 mt-3 min-h-[80px]'
+                + (FILLER_DASHED ? ' border border-dashed border-slate-200 rounded-xl' : '');
+            el.innerHTML = `
+                <svg class="w-6 h-6 text-slate-300 mb-2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" aria-hidden="true">
+                    ${FILLER_ICONS[kind]}
+                </svg>
+                <p class="text-sm text-slate-400 max-w-[240px]">${FILLER_TEXT[kind]}</p>`;
+        }
 
         // ── Auth check ───────────────────────────────────────────────
         let user = null;
@@ -429,6 +466,7 @@
 
         if (allAnalyses.length === 0) {
             document.getElementById('history-empty').style.display = '';
+            renderFiller('history-filler', 'history', 0);
         } else {
             document.getElementById('trendSection').style.display = '';
             renderTrend(allAnalyses);
@@ -476,6 +514,7 @@
             listEl.innerHTML = '';
             const slice = allAnalyses.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE);
             for (const a of slice) listEl.appendChild(buildCard(a));
+            renderFiller('history-filler', 'history', slice.length);
             renderPagination();
         }
 
@@ -552,6 +591,7 @@
                 pagEl.innerHTML = '';
                 countEl.classList.add('hidden');
                 emptyEl.style.display = '';
+                renderFiller('saved-jobs-filler', 'saved', 0);
                 return;
             }
 
@@ -564,10 +604,10 @@
 
             listEl.style.display = '';
             listEl.innerHTML = '';
-            allBookmarks
-                .slice(savedPage * PAGE_SIZE, (savedPage + 1) * PAGE_SIZE)
-                .forEach(bm => listEl.appendChild(buildSavedJobCard(bm)));
+            const slice = allBookmarks.slice(savedPage * PAGE_SIZE, (savedPage + 1) * PAGE_SIZE);
+            slice.forEach(bm => listEl.appendChild(buildSavedJobCard(bm)));
 
+            renderFiller('saved-jobs-filler', 'saved', slice.length);
             renderSavedJobsPagination(totalPages);
         }
 
