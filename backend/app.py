@@ -23,6 +23,7 @@ if sys.stdout.encoding != "utf-8":
 from flask import Flask, jsonify, send_from_directory
 from flask_cors import CORS
 from flask_login import LoginManager
+from werkzeug.middleware.proxy_fix import ProxyFix
 from dotenv import load_dotenv
 import os
 
@@ -46,6 +47,13 @@ def create_app() -> Flask:
         static_folder=str(FRONTEND_DIR),
         static_url_path=""
     )
+
+    # ── Reverse-proxy support (ngrok) ────────────────────────────────
+    # ngrok terminates TLS and forwards over http, setting X-Forwarded-Proto
+    # and X-Forwarded-Host. Honour them so url_for(_external=True) — used to
+    # build the Google OAuth redirect_uri — generates https://<ngrok-host>/...
+    # instead of http://, which was causing redirect_uri_mismatch.
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
 
     # ── Config ───────────────────────────────────────────────────────
     app.config["SECRET_KEY"] = os.getenv("FLASK_SECRET_KEY", "dev-secret-change-in-production")
@@ -145,9 +153,16 @@ def create_app() -> Flask:
 
 if __name__ == "__main__":
     app = create_app()
+
+    # Debugger/reloader OFF by default so the interactive Werkzeug debugger is
+    # never exposed to visitors (it allows arbitrary code execution). Opt in for
+    # local dev only with FLASK_DEBUG=1. Normal errors still log to the terminal.
+    debug = os.getenv("FLASK_DEBUG", "0") == "1"
+
     print("=" * 60)
     print("Smart Resume Analyser")
     print("=" * 60)
+    print(f"Debug mode: {'ON (local dev only)' if debug else 'OFF (safe for public/ngrok)'}")
     print("Server starting on http://localhost:5000")
     print()
     print("Open in your browser:")
@@ -157,4 +172,4 @@ if __name__ == "__main__":
     print("Press Ctrl+C to stop the server.")
     print("=" * 60)
 
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=debug)

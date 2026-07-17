@@ -49,6 +49,18 @@ class LinkedInJobsClient:
     # each request consumes ~4 % of the 25 req/month plan.
     CACHE_TTL_SECONDS = 7 * 24 * 60 * 60
 
+    # ── TEMPORARY SURVEY FUSE (remove after the usability survey) ─────────
+    # Caps *actual outgoing* LinkedIn calls (cache hits never count) to reserve
+    # monthly quota for the viva demo. On trip, search() skips the network call
+    # and returns [] — identical to any empty/failed source, so job_matcher
+    # serves JSearch-only with no user-facing error.
+    #   • Disable the fuse entirely:  FUSE_ENABLED = False
+    #   • Change the budget:          FUSE_CEILING = <n>
+    #   • Reset the counter:          delete FUSE_FILE (see _reset_fuse below)
+    FUSE_ENABLED = True
+    FUSE_CEILING = 5
+    FUSE_FILE = CACHE_DIR / "_linkedin_call_fuse.json"
+
     def __init__(
         self,
         api_key: Optional[str] = None,
@@ -94,7 +106,20 @@ class LinkedInJobsClient:
             self._log(f"Cache HIT for '{query}' in '{location}' ({len(cached)} jobs)")
             return cached
 
+        # Survey fuse — checked only on a real cache MISS, so cache hits above are
+        # never blocked and never counted. Once the ceiling is reached, skip the
+        # outgoing call and degrade to JSearch-only.
+        if self._fuse_tripped():
+            used = self._fuse_count()
+            self.last_error = f"fuse: LinkedIn call budget reached ({used}/{self.FUSE_CEILING})"
+            self._log(
+                f"FUSE: LinkedIn outgoing-call ceiling reached ({used}/{self.FUSE_CEILING}) "
+                f"— skipping API call; continuing JSearch-only."
+            )
+            return []
+
         self._log(f"Cache MISS — calling LinkedIn API for '{query}' in '{location}'...")
+        self._fuse_increment()  # count this actual outgoing call (cache hits never reach here)
         try:
             response = requests.get(
                 f"{self.BASE_URL}{self.ENDPOINT}",
@@ -234,6 +259,34 @@ class LinkedInJobsClient:
     # ------------------------------------------------------------------
     # Cache
     # ------------------------------------------------------------------
+
+    # ── Survey fuse (temporary — see FUSE_* constants above) ─────────────
+    def _fuse_count(self) -> int:
+        """Actual outgoing LinkedIn calls counted so far (0 if no file yet)."""
+        try:
+            with open(self.FUSE_FILE, "r", encoding="utf-8") as f:
+                return int(json.load(f).get("count", 0))
+        except Exception:
+            return 0
+
+    def _fuse_tripped(self) -> bool:
+        return self.FUSE_ENABLED and self._fuse_count() >= self.FUSE_CEILING
+
+    def _fuse_increment(self) -> int:
+        n = self._fuse_count() + 1
+        try:
+            with open(self.FUSE_FILE, "w", encoding="utf-8") as f:
+                json.dump({"count": n}, f)
+        except Exception as e:
+            self._log(f"FUSE: could not persist counter: {e}")
+        return n
+
+    def _reset_fuse(self) -> None:
+        """Zero the counter. Call, or just delete FUSE_FILE, to reset."""
+        try:
+            self.FUSE_FILE.unlink()
+        except FileNotFoundError:
+            pass
 
     def _cache_key(self, query: str, location: str) -> str:
         # Include TIME_FRAME so a change to TIME_FRAME busts the cache
