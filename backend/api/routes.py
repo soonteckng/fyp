@@ -191,8 +191,6 @@ def analyze():
             },
             "stage4b_ats": {
                 "score": ats_result["ats_score"],
-                "rule_score": ats_result.get("rule_score"),
-                "ml_score": ats_result.get("ml_score"),
                 "breakdown": ats_result["breakdown"],
                 "category_scores": ats_result.get("category_scores", {}),
                 "issues": ats_result["issues"],
