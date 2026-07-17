@@ -406,8 +406,8 @@
             const initial = escHtml(authUser.name[0].toUpperCase());
             const uName   = escHtml(authUser.name);
             nav.innerHTML = `
-                    <a href="/" class="text-sm font-medium text-slate-300 hover:text-white transition hidden sm:inline">Home</a>
-                    <a href="/" class="hidden sm:inline-flex items-center gap-1.5 px-5 py-2 bg-accent text-white text-sm rounded-full font-medium hover:bg-accent-dark hover:scale-[1.02] transition-all">
+                    <a href="/" class="text-sm font-medium text-slate-300 hover:text-white transition">Home</a>
+                    <a href="/" class="inline-flex items-center gap-1.5 px-3 sm:px-5 py-2 bg-accent text-white text-sm rounded-full font-medium hover:bg-accent-dark hover:scale-[1.02] transition-all">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
                         Analyse
                     </a>
@@ -446,7 +446,7 @@
             });
         } else {
             nav.innerHTML = `
-                    <a href="/" class="text-sm font-medium text-slate-300 hover:text-white transition hidden sm:inline">Home</a>
+                    <a href="/" class="text-sm font-medium text-slate-300 hover:text-white transition">Home</a>
                     <a href="/login.html" class="text-sm font-medium text-slate-300 hover:text-white transition">Sign In</a>
                     <a href="/register.html" class="px-5 py-2 bg-accent text-white text-sm rounded-full font-medium hover:bg-accent-dark hover:scale-[1.02] transition-all">Sign Up</a>`;
         }
