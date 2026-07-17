@@ -162,18 +162,20 @@
                 </div>
             </div>
 
-            <!-- ── Row 2: history (left) + saved jobs (right) ───────── -->
+            <!-- ── Row 2: ATS score trend, full width ───────────────── -->
+            <div id="trendSection" style="display:none"
+                class="bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] p-6 mb-6">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-4 font-mono">ATS Score Trend</div>
+                <!-- Fixed height: the SVG is drawn to this box's pixel size, so a wider
+                     container gets a wider chart rather than a taller/letterboxed one. -->
+                <div id="trendChart" class="h-44"></div>
+            </div>
+
+            <!-- ── Row 3: history (left) + saved jobs (right) ───────── -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-                <!-- LEFT: trend + history -->
-                <div id="history" class="flex flex-col gap-6 lg:min-h-[640px]">
-
-                    <!-- Score trend -->
-                    <div id="trendSection" style="display:none"
-                        class="bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] p-6">
-                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-4 font-mono">ATS Score Trend</div>
-                        <div id="trendChart"></div>
-                    </div>
+                <!-- LEFT: history -->
+                <div id="history" class="flex flex-col">
 
                     <!-- Analysis history -->
                     <div class="flex-1 flex flex-col bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] overflow-hidden">
@@ -203,7 +205,7 @@
                 </div>
 
                 <!-- RIGHT: saved jobs -->
-                <div id="saved-jobs" class="flex flex-col lg:min-h-[640px] bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] overflow-hidden">
+                <div id="saved-jobs" class="flex flex-col bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] overflow-hidden">
                     <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
                         <h2 class="font-display text-base font-semibold text-slate-900">Saved Jobs</h2>
                         <span id="saved-jobs-count" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-700 hidden"></span>
@@ -430,6 +432,12 @@
         } else {
             document.getElementById('trendSection').style.display = '';
             renderTrend(allAnalyses);
+            // The SVG is drawn to the container's pixel box, so redraw when it changes.
+            let _trendTimer = null;
+            window.addEventListener('resize', () => {
+                clearTimeout(_trendTimer);
+                _trendTimer = setTimeout(() => renderTrend(allAnalyses), 150);
+            });
             const hcEl = document.getElementById('history-count');
             hcEl.textContent = allAnalyses.length;
             hcEl.classList.remove('hidden');
@@ -439,16 +447,26 @@
 
         // ── Deep-link scroll (#history / #saved-jobs from home stats) ─
         function focusSection(id) {
-            scrollToEl(id);
             const el = document.getElementById(id);
             if (!el) return;
-            el.classList.add('deep-link-target');
-            setTimeout(() => el.classList.remove('deep-link-target'), 1800);
+            const go = () => {
+                scrollToEl(id);
+                el.classList.add('deep-link-target');
+                setTimeout(() => el.classList.remove('deep-link-target'), 1800);
+            };
+            // Wait for webfonts before measuring: the browser's native hash jump lands
+            // the target under the fixed navbar, and a font swap reflows the page after
+            // load, so an early scroll gets computed against a stale layout.
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => setTimeout(go, 60));
+            } else {
+                setTimeout(go, 150);
+            }
         }
         if (window.location.hash === '#saved-jobs') {
-            setTimeout(() => focusSection('saved-jobs'), 120);
+            focusSection('saved-jobs');
         } else if (window.location.hash === '#history') {
-            setTimeout(() => focusSection('history'), 120);
+            focusSection('history');
         }
 
         // ── Pagination ────────────────────────────────────────────────
@@ -655,14 +673,20 @@
 
             if (n === 1) {
                 trendChart.innerHTML = `
-                    <div class="flex items-center gap-4">
-                        <div class="font-mono text-5xl font-extrabold text-accent">${scores[0]}</div>
+                    <div class="h-full flex items-center gap-4">
+                        <div class="font-display text-5xl font-semibold tracking-tight text-accent">${scores[0]}</div>
                         <div class="text-sm text-slate-500">ATS score<br><span class="text-xs text-slate-400 font-mono">${labels[0]}</span></div>
                     </div>`;
                 return;
             }
 
-            const W = 600, H = 140, padL = 36, padR = 16, padT = 12, padB = 28;
+            // Draw to the container's real pixel box so the viewBox maps 1:1. A wider
+            // container then yields a wider chart — never a letterboxed or stretched
+            // one (preserveAspectRatio would otherwise centre a 600x140 box and leave
+            // large side gaps at full width).
+            const W = Math.max(320, Math.round(trendChart.clientWidth) || 600);
+            const H = Math.max(120, Math.round(trendChart.clientHeight) || 140);
+            const padL = 36, padR = 16, padT = 12, padB = 28;
             const plotW = W - padL - padR;
             const plotH = H - padT - padB;
             const minS  = Math.max(0,   Math.min(...scores) - 10);
@@ -677,7 +701,7 @@
                 ` L${px(n-1)},${padT+plotH} L${px(0)},${padT+plotH} Z`;
             const yTicks = [0, 50, 100].filter(v => v >= minS - 5 && v <= maxS + 5);
 
-            let svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full" style="max-height:160px;">
+            let svg = `<svg viewBox="0 0 ${W} ${H}" width="100%" height="100%" style="display:block;">
                 <defs>
                     <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="0%" stop-color="#0d9488" stop-opacity="0.15"/>
