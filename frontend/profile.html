@@ -166,7 +166,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
                 <!-- LEFT: trend + history -->
-                <div id="history" class="space-y-6">
+                <div id="history" class="flex flex-col gap-6 lg:min-h-[640px]">
 
                     <!-- Score trend -->
                     <div id="trendSection" style="display:none"
@@ -176,12 +176,12 @@
                     </div>
 
                     <!-- Analysis history -->
-                    <div class="bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] overflow-hidden">
+                    <div class="flex-1 flex flex-col bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] overflow-hidden">
                         <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
                             <h2 class="font-display text-base font-semibold text-slate-900">Analysis History</h2>
                             <span id="history-count" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-700 hidden"></span>
                         </div>
-                        <div class="p-5">
+                        <div class="p-5 flex-1 flex flex-col">
                             <div id="history-loading" class="space-y-3">
                                 <div class="h-16 bg-slate-50 rounded-2xl border border-slate-100 animate-pulse"></div>
                                 <div class="h-16 bg-slate-50 rounded-2xl border border-slate-100 animate-pulse"></div>
@@ -197,18 +197,18 @@
                                 <p class="text-sm text-slate-400">Upload a resume on the <a href="/" class="text-accent hover:text-accent-dark transition font-medium">home page</a> to get started.</p>
                             </div>
                             <div id="history-list" class="space-y-3" style="display:none"></div>
-                            <div id="pagination" class="flex items-center justify-center gap-3 mt-6"></div>
+                            <div id="pagination" class="flex items-center justify-center gap-3 mt-auto pt-6"></div>
                         </div>
                     </div>
                 </div>
 
                 <!-- RIGHT: saved jobs -->
-                <div id="saved-jobs" class="bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] overflow-hidden self-start">
+                <div id="saved-jobs" class="flex flex-col lg:min-h-[640px] bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] overflow-hidden">
                     <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
                         <h2 class="font-display text-base font-semibold text-slate-900">Saved Jobs</h2>
                         <span id="saved-jobs-count" class="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-teal-100 text-teal-700 hidden"></span>
                     </div>
-                    <div class="p-5">
+                    <div class="p-5 flex-1 flex flex-col">
                         <div id="saved-jobs-loading" class="space-y-3">
                             <div class="h-16 bg-slate-50 rounded-2xl border border-slate-100 animate-pulse"></div>
                             <div class="h-16 bg-slate-50 rounded-2xl border border-slate-100 animate-pulse"></div>
@@ -223,7 +223,7 @@
                             <p class="text-sm text-slate-400">Save jobs from your analysis results to bookmark them here.</p>
                         </div>
                         <div id="saved-jobs-list" style="display:none" class="space-y-3"></div>
-                        <div id="saved-jobs-pagination" class="flex items-center justify-center gap-3 mt-6"></div>
+                        <div id="saved-jobs-pagination" class="flex items-center justify-center gap-3 mt-auto pt-6"></div>
                     </div>
                 </div>
             </div>
@@ -589,30 +589,36 @@
             else if (match >= 40) { matchBg = 'bg-teal-100';    matchColor = 'text-teal-700'; }
             else                  { matchBg = 'bg-slate-100';   matchColor = 'text-slate-600'; }
 
+            // Second line: company · location · saved-ago (folded in to keep the row 2 lines,
+            // matching the density of the Analysis History rows in the left column).
+            const meta = [bm.company, bm.location, timeAgo(bm.saved_at)]
+                .filter(Boolean).map(escHtml).join(' · ');
+
             const card = document.createElement('div');
-            card.className = 'bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:shadow-md transition p-5 flex items-start gap-4 flex-wrap';
+            card.className = 'bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] hover:shadow-md transition p-5 flex items-center gap-3';
             card.innerHTML = `
                 <div class="flex-1 min-w-0">
-                    <div class="font-semibold text-slate-900 text-sm">${escHtml(bm.job_title || 'Untitled')}</div>
-                    <div class="text-sm text-slate-500 mt-0.5">${escHtml(bm.company || '')}${bm.company && bm.location ? ' · ' : ''}${escHtml(bm.location || '')}</div>
-                    <div class="text-xs text-slate-400 mt-1 font-mono">Saved ${timeAgo(bm.saved_at)}</div>
-                    ${bm.url ? `<a href="${escHtml(bm.url)}" target="_blank" rel="noopener noreferrer" class="inline-block mt-2 text-sm font-semibold text-accent hover:text-accent-dark transition">View job →</a>` : ''}
+                    <div class="font-semibold text-slate-900 text-sm truncate" title="${escHtml(bm.job_title || 'Untitled')}">${escHtml(bm.job_title || 'Untitled')}</div>
+                    <div class="text-xs text-slate-400 mt-0.5 font-mono truncate">${meta}</div>
                 </div>
-                <div class="flex items-center gap-3 flex-shrink-0">
-                    ${match > 0 ? `
-                    <div class="flex flex-col items-center flex-shrink-0">
-                        <div class="w-12 h-12 rounded-full flex items-center justify-center font-display font-semibold text-base ${matchBg} ${matchColor}">${match}</div>
-                        <div class="font-mono text-[9px] font-semibold uppercase tracking-widest text-slate-400 mt-1.5">Match</div>
-                    </div>` : ''}
-                    <button class="remove-btn px-4 py-1.5 text-xs font-medium border border-slate-200 text-slate-600 rounded-full hover:border-rose-200 hover:text-rose-600 hover:bg-rose-50 transition">
-                        Remove
+                <div class="flex items-center gap-2 flex-shrink-0">
+                    ${match > 0 ? `<span class="font-mono text-[10px] font-semibold px-2 py-1 rounded-full whitespace-nowrap ${matchBg} ${matchColor}">${match} MATCH</span>` : ''}
+                    ${bm.url ? `<a href="${escHtml(bm.url)}" target="_blank" rel="noopener noreferrer"
+                        class="w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-accent hover:bg-teal-50 transition"
+                        title="View job" aria-label="View job">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25"/></svg>
+                    </a>` : ''}
+                    <button class="remove-btn w-8 h-8 rounded-full flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                        title="Remove" aria-label="Remove saved job">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
                     </button>
                 </div>`;
 
             card.querySelector('.remove-btn').addEventListener('click', async () => {
                 const btn = card.querySelector('.remove-btn');
-                btn.textContent = 'Removing…';
+                // Icon button: show pending via opacity rather than replacing the SVG.
                 btn.disabled = true;
+                btn.classList.add('opacity-40', 'pointer-events-none');
                 try {
                     const r = await fetch(`/api/bookmarks/${bm.id}`, { method: 'DELETE', credentials: 'include' });
                     if (!r.ok) throw new Error();
@@ -630,8 +636,9 @@
                     const totalPages = Math.max(1, Math.ceil(allBookmarks.length / PAGE_SIZE));
                     renderSavedJobsPage(Math.min(savedPage, totalPages - 1));
                 } catch {
-                    btn.textContent = 'Remove';
                     btn.disabled = false;
+                    btn.classList.remove('opacity-40', 'pointer-events-none');
+                    btn.title = 'Remove failed — try again';
                 }
             });
 
