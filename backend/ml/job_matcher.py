@@ -39,6 +39,13 @@ def _normalize_str(s: str) -> str:
 class JobMatcher:
     """Matches resumes to Malaysian job postings via JSearch + LinkedIn."""
 
+    # ── Post-ranking limits (independent; both happen to be 30) ──────────
+    # FLOOR: minimum match score (0-100 cosine similarity) to be shown at all.
+    # CAP:   max number of matches returned, from those that clear the floor.
+    # Order in match(): rank all -> keep score >= FLOOR -> take top CAP.
+    MATCH_SCORE_FLOOR = 30   # drop jobs scoring below this (minimum relevance)
+    MAX_MATCHES       = 30   # then keep at most this many top survivors
+
     def __init__(self, verbose: bool = True):
         self.verbose = verbose
 
@@ -64,7 +71,9 @@ class JobMatcher:
         resume_text: str,
         location: str = "Malaysia",
         top_k: Optional[int] = None,
-        num_pages: int = 2,
+        num_pages: int = 4,   # JSearch bills per page (~10 jobs/page); 4 => ~40-job
+                              # deep pool per fresh query, costing 4 requests of the
+                              # 200/month quota (24h cache means repeats are free).
     ) -> Dict:
         """
         Match a resume to top-K Malaysian jobs.
@@ -199,18 +208,27 @@ class JobMatcher:
         self._log("Step 5: Computing cosine similarities...")
         similarities = cosine_similarity(resume_emb, job_embs)[0]
 
-        # Step 6: Rank and format
+        # Step 6: Rank all, then apply floor (>= MATCH_SCORE_FLOOR) and cap
+        #         (top MAX_MATCHES of the survivors). Indices are sorted by
+        #         descending similarity, and match_score is monotonic with it,
+        #         so the first below-floor entry means the rest are too.
         ranked_indices = np.argsort(similarities)[::-1]
-        if top_k is not None:
+        if top_k is not None:                       # optional explicit pre-limit
             ranked_indices = ranked_indices[:top_k]
+
         top_matches = []
-        for rank, idx in enumerate(ranked_indices, start=1):
-            job = merged[idx]
+        n_below_floor = 0
+        for idx in ranked_indices:
             sim = float(similarities[idx])
+            match_score = round(sim * 100)
+            if match_score < self.MATCH_SCORE_FLOOR:
+                n_below_floor = len(ranked_indices) - len(top_matches)
+                break                               # sorted desc -> nothing below qualifies
+            job = merged[idx]
             top_matches.append({
-                "rank": rank,
+                "rank": len(top_matches) + 1,       # renumbered over the shown set
                 "similarity": round(sim, 4),
-                "match_score": round(sim * 100),
+                "match_score": match_score,
                 "title": job["title"],
                 "company": job["company"],
                 "location": job["location"],
@@ -225,6 +243,14 @@ class JobMatcher:
                     else job["description"]
                 ),
             })
+            if len(top_matches) >= self.MAX_MATCHES:  # display cap reached
+                break
+
+        self._log(
+            f"Step 6: ranked {len(merged)} -> {len(top_matches)} shown "
+            f"(floor>={self.MATCH_SCORE_FLOOR}, cap={self.MAX_MATCHES}, "
+            f"{n_below_floor} dropped below floor)"
+        )
 
         return {
             "predicted_category": top_category,
