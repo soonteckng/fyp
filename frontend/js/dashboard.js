@@ -475,7 +475,7 @@
 
     const groups = [
       { key: 'skills', label: 'Skills detected', limit: 50, chipClass: 'entity-chip entity-chip-skill' },
-      { key: 'organizations', label: 'Organizations', limit: 30, chipClass: 'entity-chip' },
+      { key: 'organizations', label: 'Organisations', limit: 30, chipClass: 'entity-chip' },
       { key: 'locations', label: 'Locations', limit: 20, chipClass: 'entity-chip' },
       { key: 'dates', label: 'Dates', limit: 30, chipClass: 'entity-chip' },
     ];
