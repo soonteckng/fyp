@@ -206,8 +206,23 @@
     // Quick stats
     const cls = data.stage4a_classification || {};
     document.getElementById('topCategory').textContent = cls.predicted_category || '—';
-    const topPct = (cls.top_3 && cls.top_3[0]) ? (cls.top_3[0].probability * 100).toFixed(1) : '0';
-    document.getElementById('topCategoryDetail').textContent = `${topPct}% confidence`;
+    const detailEl = document.getElementById('topCategoryDetail');
+    if (cls.category_source === 'llm_assisted') {
+      // The classifier was uncertain and the category was refined by the LLM, so
+      // the raw classifier probability (often single-digit) is misleading — show
+      // an "AI-assisted" chip instead. The reasoning is surfaced on hover.
+      const reason = escapeHtml(cls.category_reason ||
+        'Category refined by AI because the classifier was uncertain');
+      detailEl.innerHTML =
+        `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-teal-50 text-teal-700 ` +
+        `text-[10px] font-semibold uppercase tracking-wider font-sans" title="${reason}">` +
+        `<svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">` +
+        `<path d="M12 2l2.35 6.9L21 11l-6.65 2.1L12 20l-2.35-6.9L3 11l6.65-2.1L12 2z"/></svg>` +
+        `AI-assisted</span>`;
+    } else {
+      const topPct = (cls.top_3 && cls.top_3[0]) ? (cls.top_3[0].probability * 100).toFixed(1) : '0';
+      detailEl.textContent = `${topPct}% confidence`;
+    }
 
     const sug = data.stage5_suggestions || {};
     const totalSug = sug.total || 0;
