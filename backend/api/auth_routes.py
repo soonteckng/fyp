@@ -9,8 +9,10 @@ Endpoints:
   POST /api/auth/logout       - Log out
   GET  /api/auth/me           - Current session user or null
   GET  /api/auth/stats        - Analysis / bookmark counts
-  GET  /api/auth/history      - Analysis history list
-  GET  /api/auth/history/<id> - Single analysis detail
+  GET    /api/auth/history      - Analysis history list
+  GET    /api/auth/history/<id> - Single analysis detail
+  DELETE /api/auth/history/<id> - Delete one analysis
+  DELETE /api/auth/history      - Clear all analysis history
 """
 
 import json
@@ -256,3 +258,24 @@ def history_detail(analysis_id):
     except Exception:
         return jsonify({"error": "Stored result is corrupt"}), 500
     return jsonify(result)
+
+
+@auth_bp.delete("/history/<int:analysis_id>")
+def history_delete(analysis_id):
+    if not current_user.is_authenticated:
+        return jsonify({"error": "Authentication required"}), 401
+    row = Analysis.query.get(analysis_id)
+    if row is None or row.user_id != current_user.id:
+        return jsonify({"error": "Not found"}), 404
+    db.session.delete(row)
+    db.session.commit()
+    return jsonify({"success": True})
+
+
+@auth_bp.delete("/history")
+def history_clear():
+    if not current_user.is_authenticated:
+        return jsonify({"error": "Authentication required"}), 401
+    n = Analysis.query.filter_by(user_id=current_user.id).delete()
+    db.session.commit()
+    return jsonify({"success": True, "deleted": n})

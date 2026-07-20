@@ -75,6 +75,18 @@
   function show(el) { el.style.display = el === errorEl ? 'flex' : 'block'; }
   function hide(el) { el.style.display = 'none'; }
 
+  // ── Back navigation ─────────────────────────────────────────────────
+  // Prefer real browser back (restores the caller's scroll/pagination/filter
+  // state via bfcache) and only fall back to a fixed destination when there's
+  // no same-tab history to go back to (e.g. dashboard.html opened directly).
+  const backBtn = document.getElementById('backBtn');
+  if (backBtn) {
+    backBtn.addEventListener('click', () => {
+      if (window.history.length > 1) window.history.back();
+      else window.location.href = '/profile#history';
+    });
+  }
+
   function showError(msg) {
     hide(loadingEl);
     hide(contentEl);
@@ -522,6 +534,7 @@
   let _jobsAllMatches = [];         // current filtered + capped view being paginated
   let _jobsCurrentPage = 1;
   let _jobsFilter = 'All';          // 'All' | 'Internship' | 'Full-time' | 'Part-time' | 'Contract'
+  let _jobsEmptyMessage = 'No matching jobs found at this time.';  // context-aware empty state
 
   function renderJobs(data) {
     // Backend sends the FULL floored pool; type-filtering + the top-30 cap are
@@ -555,15 +568,18 @@
     };
 
     let filtered;
+    _jobsEmptyMessage = 'No matching jobs found at this time.';
     if (_jobsFilter === 'All') {
       filtered = _jobsFullPool;
       setNote('');
     } else {
       const ofType = _jobsFullPool.filter(j => (j.employment_type || 'Other') === _jobsFilter);
       if (ofType.length === 0) {
-        // Graceful empty: don't show an empty section — fall back to all types.
-        filtered = _jobsFullPool;
-        setNote(`No ${_jobsFilter} roles found in your matches — showing all match types instead.`);
+        // Stay on the selected filter — don't auto-switch back to "All" or tell
+        // the user to do so; that tab is right there if they want it.
+        filtered = [];
+        _jobsEmptyMessage = `No ${_jobsFilter} roles found in your matches.`;
+        setNote('');
       } else {
         filtered = ofType;
         if (ofType.length <= JOBS_THIN_THRESHOLD) {
@@ -698,7 +714,7 @@
     if (_jobsAllMatches.length === 0) {
       list.innerHTML = `
         <div class="bg-white border border-slate-200/60 rounded-2xl shadow-[0_8px_30px_rgba(0,0,0,0.06)] p-8 text-center text-sm text-slate-500">
-          No matching jobs found at this time.
+          ${escapeHtml(_jobsEmptyMessage)}
         </div>
       `;
       pagination.innerHTML = '';
