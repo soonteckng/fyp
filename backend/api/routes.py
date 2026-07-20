@@ -135,9 +135,13 @@ def analyze():
         # === Stage 3: Entity extraction ===
         entities = _pipeline["entity_extractor"].extract(text)
 
-        # === Stage 4a: Category classification ===
-        predictions = _pipeline["classifier"].predict(text, top_k=3)
-        predicted_category = predictions[0]["category"] if predictions else None
+        # === Stage 4a: Category classification (classifier primary; LLM only
+        # when uncertain). Computed once and shared with the job matcher so the
+        # report, suggestions and job search all use the same final category
+        # (and at most one LLM disambiguation call).
+        classification = _pipeline["classifier"].classify(text, top_k=3)
+        predicted_category = classification["predicted_category"]
+        predictions = classification["top_3"]
 
         # === Stage 4b: ATS scoring ===
         ats_result = _pipeline["ats_scorer"].score(
@@ -158,7 +162,7 @@ def analyze():
             }
         else:
             match_result = _pipeline["job_matcher"].match(
-                text, location="Malaysia"
+                text, location="Malaysia", classification=classification
             )
 
         # === Stage 5: Suggestions ===
@@ -188,6 +192,8 @@ def analyze():
             "stage4a_classification": {
                 "predicted_category": predicted_category,
                 "top_3": predictions,
+                "category_source": classification["source"],       # "classifier" | "llm_assisted"
+                "category_reason": classification.get("llm_reason"),
             },
             "stage4b_ats": {
                 "score": ats_result["ats_score"],

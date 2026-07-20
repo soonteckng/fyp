@@ -74,6 +74,9 @@ class JobMatcher:
         num_pages: int = 4,   # JSearch bills per page (~10 jobs/page); 4 => ~40-job
                               # deep pool per fresh query, costing 4 requests of the
                               # 200/month quota (24h cache means repeats are free).
+        classification: Optional[Dict] = None,  # precomputed classifier.classify()
+                              # result; if None it is computed here. Lets the caller
+                              # share one classification (and its single LLM call).
     ) -> Dict:
         """
         Match a resume to top-K Malaysian jobs.
@@ -110,14 +113,22 @@ class JobMatcher:
         if not resume_text or len(resume_text.strip()) < 50:
             return self._empty_result()
 
-        # Step 1: Predict job category
-        self._log("Step 1: Predicting job category from resume...")
-        predictions = self.classifier.predict(resume_text, top_k=3)
-        if not predictions:
+        # Step 1: Classify job category (classifier primary; LLM only if uncertain).
+        # Reuse a caller-supplied classification to avoid a duplicate LLM call.
+        self._log("Step 1: Classifying job category from resume...")
+        if classification is None:
+            classification = self.classifier.classify(resume_text, top_k=3)
+        if not classification or not classification.get("predicted_category"):
             return self._empty_result()
-        top_category = predictions[0]["category"]
-        top_confidence = predictions[0]["probability"]
-        self._log(f"  Top category: {top_category} ({top_confidence:.1%} confidence)")
+        top_category   = classification["predicted_category"]
+        top_confidence = classification["predicted_confidence"]
+        predictions    = classification["top_3"]
+        category_source = classification.get("source", "classifier")
+        category_reason = classification.get("llm_reason")
+        self._log(
+            f"  Category: {top_category} "
+            f"(source={category_source}, classifier-confidence {top_confidence:.1%})"
+        )
 
         # Step 2: Build search query
         search_query = self._build_query(top_category)
@@ -188,6 +199,8 @@ class JobMatcher:
             return {
                 "predicted_category": top_category,
                 "predicted_confidence": top_confidence,
+                "category_source": category_source,
+                "category_reason": category_reason,
                 "top_3_categories": predictions,
                 "search_query": search_query,
                 "total_jobs_fetched": 0,
@@ -255,6 +268,8 @@ class JobMatcher:
         return {
             "predicted_category": top_category,
             "predicted_confidence": top_confidence,
+            "category_source": category_source,
+            "category_reason": category_reason,
             "top_3_categories": predictions,
             "search_query": search_query,
             "total_jobs_fetched": len(merged),
@@ -295,6 +310,8 @@ class JobMatcher:
         return {
             "predicted_category": None,
             "predicted_confidence": 0,
+            "category_source": "classifier",
+            "category_reason": None,
             "top_3_categories": [],
             "search_query": "",
             "total_jobs_fetched": 0,
