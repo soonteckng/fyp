@@ -371,7 +371,6 @@
               </div>
             </details>
           ` : ''}
-          ${item.source ? `<div class="font-mono text-xs text-slate-400 mt-4">Source: ${escapeHtml(item.source)}</div>` : ''}
         `;
         list.appendChild(card);
       });
