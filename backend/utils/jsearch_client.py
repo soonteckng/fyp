@@ -17,6 +17,8 @@ from typing import List, Dict, Optional
 import requests
 from dotenv import load_dotenv
 
+from utils.employment_type import normalize_employment_type
+
 
 # Load .env on import
 BASE_DIR = Path(__file__).parent.parent
@@ -164,7 +166,7 @@ class JSearchClient:
                 "location": self._format_location(j),
                 "description": j.get("job_description", ""),
                 "url": j.get("job_apply_link", ""),
-                "employment_type": j.get("job_employment_type", ""),
+                "employment_type": normalize_employment_type(j.get("job_employment_type")),
                 "salary": self._format_salary(j),
                 "posted_date": j.get("job_posted_at_datetime_utc", ""),
                 "is_remote": j.get("job_is_remote", False),

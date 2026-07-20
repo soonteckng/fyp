@@ -27,6 +27,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 from ml.category_classifier import JobCategoryClassifier
 from utils.jsearch_client import JSearchClient
 from utils.linkedin_jobs_client import LinkedInJobsClient
+from utils.employment_type import normalize_employment_type
 
 
 def _normalize_str(s: str) -> str:
@@ -39,12 +40,14 @@ def _normalize_str(s: str) -> str:
 class JobMatcher:
     """Matches resumes to Malaysian job postings via JSearch + LinkedIn."""
 
-    # ── Post-ranking limits (independent; both happen to be 30) ──────────
-    # FLOOR: minimum match score (0-100 cosine similarity) to be shown at all.
-    # CAP:   max number of matches returned, from those that clear the floor.
-    # Order in match(): rank all -> keep score >= FLOOR -> take top CAP.
+    # ── Post-ranking limits ──────────────────────────────────────────────
+    # FLOOR (server-side): minimum match score (0-100 cosine similarity) to be
+    # returned at all. match() returns the FULL floored pool (all jobs >= floor),
+    # NOT a capped 30, so the client has material to filter by employment type.
+    # DISPLAY CAP (client-side, dashboard.js JOBS_DISPLAY_CAP): the "top 30"
+    # display cap is applied in the browser AFTER the employment-type filter, so
+    # the logical order is rank -> floor -> [client: filter -> cap 30].
     MATCH_SCORE_FLOOR = 30   # drop jobs scoring below this (minimum relevance)
-    MAX_MATCHES       = 30   # then keep at most this many top survivors
 
     def __init__(self, verbose: bool = True):
         self.verbose = verbose
@@ -221,10 +224,12 @@ class JobMatcher:
         self._log("Step 5: Computing cosine similarities...")
         similarities = cosine_similarity(resume_emb, job_embs)[0]
 
-        # Step 6: Rank all, then apply floor (>= MATCH_SCORE_FLOOR) and cap
-        #         (top MAX_MATCHES of the survivors). Indices are sorted by
-        #         descending similarity, and match_score is monotonic with it,
-        #         so the first below-floor entry means the rest are too.
+        # Step 6: Rank all, then apply the floor (>= MATCH_SCORE_FLOOR). Return the
+        #         FULL floored pool (no cap here) so the client can filter it by
+        #         employment type; the top-30 display cap is applied client-side
+        #         AFTER filtering. Indices are sorted by descending similarity and
+        #         match_score is monotonic with it, so the first below-floor entry
+        #         means the rest are too.
         ranked_indices = np.argsort(similarities)[::-1]
         if top_k is not None:                       # optional explicit pre-limit
             ranked_indices = ranked_indices[:top_k]
@@ -239,7 +244,7 @@ class JobMatcher:
                 break                               # sorted desc -> nothing below qualifies
             job = merged[idx]
             top_matches.append({
-                "rank": len(top_matches) + 1,       # renumbered over the shown set
+                "rank": len(top_matches) + 1,       # renumbered over the floored pool
                 "similarity": round(sim, 4),
                 "match_score": match_score,
                 "title": job["title"],
@@ -247,7 +252,9 @@ class JobMatcher:
                 "location": job["location"],
                 "url": job["url"],
                 "salary": job["salary"],
-                "employment_type": job["employment_type"],
+                # Normalise defensively: covers pools served from older cache
+                # entries written before client-side normalisation existed.
+                "employment_type": normalize_employment_type(job.get("employment_type")),
                 "is_remote": job["is_remote"],
                 "source": job.get("source", "unknown"),
                 "description_snippet": (
@@ -256,13 +263,11 @@ class JobMatcher:
                     else job["description"]
                 ),
             })
-            if len(top_matches) >= self.MAX_MATCHES:  # display cap reached
-                break
 
         self._log(
-            f"Step 6: ranked {len(merged)} -> {len(top_matches)} shown "
-            f"(floor>={self.MATCH_SCORE_FLOOR}, cap={self.MAX_MATCHES}, "
-            f"{n_below_floor} dropped below floor)"
+            f"Step 6: ranked {len(merged)} -> {len(top_matches)} in floored pool "
+            f"(floor>={self.MATCH_SCORE_FLOOR}, {n_below_floor} dropped below floor; "
+            f"top-30 display cap + type filter applied client-side)"
         )
 
         return {

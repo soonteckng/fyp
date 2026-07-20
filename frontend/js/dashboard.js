@@ -241,7 +241,8 @@
     }
 
     const jobs = data.stage4c_jobs || {};
-    const jobCount = (jobs.matches && jobs.matches.length) || 0;
+    // Overview summarises the default ("All") view, which is capped for display.
+    const jobCount = Math.min((jobs.matches && jobs.matches.length) || 0, JOBS_DISPLAY_CAP);
     document.getElementById('jobsCount').textContent = jobCount;
     if (jobCount > 0) {
       document.getElementById('jobsDetail').textContent = `Top match: ${jobs.matches[0].match_score}%`;
@@ -514,13 +515,77 @@
   // JOBS
   // -----------------------------
   const PAGE_SIZE = 10;
-  let _jobsAllMatches = [];
+  const JOBS_DISPLAY_CAP = 30;      // top-N shown for any single filter (client-side cap)
+  const JOBS_THIN_THRESHOLD = 5;    // at/below this, show an "only N ... found" note
+
+  let _jobsFullPool = [];           // full floored pool from backend (all >= score floor)
+  let _jobsAllMatches = [];         // current filtered + capped view being paginated
   let _jobsCurrentPage = 1;
+  let _jobsFilter = 'All';          // 'All' | 'Internship' | 'Full-time' | 'Part-time' | 'Contract'
 
   function renderJobs(data) {
-    _jobsAllMatches = (data.stage4c_jobs && data.stage4c_jobs.matches) || [];
-    _jobsCurrentPage = 1;
+    // Backend sends the FULL floored pool; type-filtering + the top-30 cap are
+    // client-side, so switching filters never triggers a new API call.
+    _jobsFullPool = (data.stage4c_jobs && data.stage4c_jobs.matches) || [];
+    _jobsFilter = 'All';
+    _setupJobsFilterBar();
+    _applyJobsFilter();
+  }
+
+  function _setupJobsFilterBar() {
+    const bar = document.getElementById('jobsFilterBar');
+    if (!bar) return;
+    // No control when there is nothing to filter.
+    if (_jobsFullPool.length === 0) { bar.classList.add('hidden'); return; }
+    bar.classList.remove('hidden');
+    bar.querySelectorAll('.jobs-filter-btn').forEach(btn => {
+      btn.onclick = () => {            // assignment (not addEventListener) => no double-binding
+        _jobsFilter = btn.dataset.type || 'All';
+        _applyJobsFilter();
+      };
+    });
+  }
+
+  function _applyJobsFilter() {
+    const note = document.getElementById('jobsFilterNote');
+    const setNote = (msg) => {
+      if (!note) return;
+      if (msg) { note.textContent = msg; note.classList.remove('hidden'); }
+      else     { note.textContent = ''; note.classList.add('hidden'); }
+    };
+
+    let filtered;
+    if (_jobsFilter === 'All') {
+      filtered = _jobsFullPool;
+      setNote('');
+    } else {
+      const ofType = _jobsFullPool.filter(j => (j.employment_type || 'Other') === _jobsFilter);
+      if (ofType.length === 0) {
+        // Graceful empty: don't show an empty section — fall back to all types.
+        filtered = _jobsFullPool;
+        setNote(`No ${_jobsFilter} roles found in your matches — showing all match types instead.`);
+      } else {
+        filtered = ofType;
+        if (ofType.length <= JOBS_THIN_THRESHOLD) {
+          setNote(`Only ${ofType.length} ${_jobsFilter} role${ofType.length === 1 ? '' : 's'} found in your matches.`);
+        } else {
+          setNote('');
+        }
+      }
+    }
+
+    _jobsAllMatches = filtered.slice(0, JOBS_DISPLAY_CAP);  // top-N display cap
+    _jobsCurrentPage = 1;                                   // reset pagination on filter change
     _renderJobsPage();
+
+    // Active-button state + count badge (reflects the current displayed set)
+    document.querySelectorAll('.jobs-filter-btn').forEach(b =>
+      b.classList.toggle('active', (b.dataset.type || 'All') === _jobsFilter));
+    const jBadge = document.getElementById('jobsBadge');
+    if (jBadge) {
+      jBadge.textContent = _jobsAllMatches.length;
+      jBadge.classList.toggle('hidden', _jobsAllMatches.length === 0);
+    }
   }
 
   function _buildJobCard(job) {
@@ -545,17 +610,15 @@
         <div class="flex-1 min-w-0">
           <h3 class="font-display text-base font-semibold text-slate-900 leading-tight">${escapeHtml(job.title || 'Untitled')}</h3>
           <div class="text-sm text-slate-600 mt-0.5">${escapeHtml(job.company || 'Unknown company')}</div>
-          ${job.source ? `<span class="inline-block mt-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded ${job.source === 'linkedin' ? 'bg-sky-50 text-sky-700' : 'bg-slate-100 text-slate-600'}">${job.source === 'linkedin' ? 'LinkedIn' : 'JSearch'}</span>` : ''}
+          <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+            ${job.source ? `<span class="font-mono text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded ${job.source === 'linkedin' ? 'bg-sky-50 text-sky-700' : 'bg-slate-100 text-slate-600'}">${job.source === 'linkedin' ? 'LinkedIn' : 'JSearch'}</span>` : ''}
+            ${job.employment_type ? `<span class="font-mono text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-teal-50 text-teal-700">${escapeHtml(job.employment_type)}</span>` : ''}
+          </div>
           <div class="flex flex-wrap gap-3 mt-3 text-xs text-slate-500">
             ${job.location ? `
               <div class="flex items-center gap-1">
                 <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                 ${escapeHtml(job.location)}
-              </div>` : ''}
-            ${job.employment_type ? `
-              <div class="flex items-center gap-1">
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
-                ${escapeHtml(job.employment_type)}
               </div>` : ''}
             ${job.salary ? `
               <div class="flex items-center gap-1">

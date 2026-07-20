@@ -55,6 +55,23 @@
         .nav-btn.active { background: #0d9488; color: #fff; }
         .nav-btn svg { flex-shrink: 0; }
 
+        /* Employment-type filter pills */
+        .jobs-filter-btn {
+            font-family: 'JetBrains Mono', ui-monospace, monospace;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 5px 12px;
+            border-radius: 9999px;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            color: #64748b;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+        .jobs-filter-btn:hover { border-color: #94a3b8; color: #0f172a; }
+        .jobs-filter-btn.active { background: #0d9488; border-color: #0d9488; color: #fff; }
+
         /* Score ring */
         .score-circle-bg { stroke: #f1f5f9; }
         .score-circle-fill {
@@ -375,6 +392,16 @@
                     <h2 class="text-3xl font-semibold text-slate-900 tracking-tight">Matched Malaysian opportunities</h2>
                     <p class="text-sm text-slate-500 mt-2 leading-relaxed max-w-2xl">Real-time results from JSearch and LinkedIn Job Search, merged and ranked by semantic similarity using Sentence Transformer embeddings.</p>
                 </div>
+                <!-- Employment-type filter (client-side over the already-fetched pool) -->
+                <div id="jobsFilterBar" class="hidden flex flex-wrap items-center gap-1.5 mb-4">
+                    <span class="font-mono text-[10px] font-semibold uppercase tracking-widest text-slate-400 mr-1">Type</span>
+                    <button class="jobs-filter-btn active" data-type="All">All</button>
+                    <button class="jobs-filter-btn" data-type="Internship">Internship</button>
+                    <button class="jobs-filter-btn" data-type="Full-time">Full-time</button>
+                    <button class="jobs-filter-btn" data-type="Part-time">Part-time</button>
+                    <button class="jobs-filter-btn" data-type="Contract">Contract</button>
+                </div>
+                <div id="jobsFilterNote" class="hidden text-sm text-slate-500 mb-3"></div>
                 <div id="jobsList" class="space-y-4"></div>
                 <div id="jobsPagination"></div>
             </section>

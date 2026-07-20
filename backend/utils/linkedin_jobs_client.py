@@ -19,6 +19,8 @@ from typing import Dict, List, Optional
 import requests
 from dotenv import load_dotenv
 
+from utils.employment_type import normalize_employment_type
+
 BASE_DIR = Path(__file__).parent.parent
 load_dotenv(BASE_DIR / ".env")
 
@@ -174,7 +176,7 @@ class LinkedInJobsClient:
                 "location":        self._format_location(j),
                 "description":     self._format_description(j),
                 "url":             j.get("url") or "",
-                "employment_type": self._format_employment_type(j),
+                "employment_type": normalize_employment_type(self._format_employment_type(j)),
                 "salary":          self._format_salary(j),
                 "posted_date":     j.get("date_posted") or "",
                 "is_remote":       (j.get("ai_work_arrangement") or "").lower() == "remote",
