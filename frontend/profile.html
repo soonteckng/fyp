@@ -168,7 +168,7 @@
                 <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-4 font-mono">ATS Score Trend</div>
                 <!-- Fixed height: the SVG is drawn to this box's pixel size, so a wider
                      container gets a wider chart rather than a taller/letterboxed one. -->
-                <div id="trendChart" class="h-44"></div>
+                <div id="trendChart" class="h-44 relative"></div>
             </div>
 
             <!-- ── Row 3: history (left) + saved jobs (right) ───────── -->
@@ -930,14 +930,42 @@
             for (let i = 0; i < n; i++) {
                 const x = px(i), y = py(scores[i]);
                 const dc = scores[i] >= 85 ? '#059669' : scores[i] >= 70 ? '#0f766e' : scores[i] >= 55 ? '#d97706' : '#e11d48';
-                svg += `<circle cx="${x}" cy="${y}" r="4" fill="${dc}" stroke="white" stroke-width="2"/>`;
+                svg += `<circle cx="${x}" cy="${y}" r="4" fill="${dc}" stroke="white" stroke-width="2" style="pointer-events:none;"/>`;
                 if (n <= 6 || i === 0 || i === n - 1) {
                     const short = labels[i].replace(/\s\d{4}$/, '');
                     svg += `<text x="${x}" y="${H-4}" text-anchor="middle" font-size="9" fill="#94a3b8" font-family="JetBrains Mono, monospace">${short}</text>`;
                 }
+                // Wider invisible hit target on top — the visible 4px dot alone is too
+                // small a hover target, so hovering "near" the mark should still register.
+                svg += `<circle class="trend-hit" data-i="${i}" cx="${x}" cy="${y}" r="10" fill="transparent" style="cursor:pointer;"/>`;
             }
             svg += '</svg>';
             trendChart.innerHTML = svg;
+
+            // ── Hover tooltip: shows the exact score + date for each point ─────
+            // The SVG is drawn to the container's real pixel box (see the comment
+            // above), so its user-units map 1:1 to CSS pixels inside #trendChart —
+            // no coordinate transform needed to position the tooltip.
+            const tip = document.createElement('div');
+            tip.className = 'hidden absolute z-20 bg-slate-900 text-white text-xs rounded-lg px-3 py-2 shadow-lg whitespace-nowrap pointer-events-none';
+            trendChart.appendChild(tip);
+
+            trendChart.querySelectorAll('.trend-hit').forEach(hit => {
+                const i = parseInt(hit.dataset.i, 10);
+                const x = hit.getAttribute('cx');
+                const y = hit.getAttribute('cy');
+                hit.addEventListener('mouseenter', () => {
+                    const a = ordered[i];
+                    tip.innerHTML =
+                        `<span class="font-mono font-semibold">${scores[i]}</span> <span class="text-slate-400">/ 100</span> · ${escHtml(labels[i])}` +
+                        (a && a.filename ? `<br><span class="text-slate-400">${escHtml(a.filename)}</span>` : '');
+                    tip.style.left = `${x}px`;
+                    tip.style.top = `${y}px`;
+                    tip.style.transform = 'translate(-50%, calc(-100% - 10px))';
+                    tip.classList.remove('hidden');
+                });
+                hit.addEventListener('mouseleave', () => tip.classList.add('hidden'));
+            });
         }
 
         async function openReport(id) {
