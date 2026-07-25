@@ -117,6 +117,10 @@ def create_app() -> Flask:
     def register_page():
         return send_from_directory(str(FRONTEND_DIR), "register.html")
 
+    @app.route("/forgot.html")
+    def forgot_page():
+        return send_from_directory(str(FRONTEND_DIR), "forgot.html")
+
     @app.route("/profile")
     @app.route("/profile.html")
     def profile_page():
