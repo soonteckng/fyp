@@ -210,6 +210,7 @@ def analyze():
                 "duplicates_removed": match_result.get("duplicates_removed", 0),
                 "matches": match_result["top_matches"],
                 "note": match_result.get("note"),
+                "source_errors": match_result.get("source_errors", {}),
             },
             "stage5_suggestions": {
                 "total": suggestion_result["total_suggestions"],

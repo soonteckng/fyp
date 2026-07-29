@@ -540,8 +540,40 @@
     // client-side, so switching filters never triggers a new API call.
     _jobsFullPool = (data.stage4c_jobs && data.stage4c_jobs.matches) || [];
     _jobsFilter = 'All';
+    _renderJobsSourceNote((data.stage4c_jobs && data.stage4c_jobs.source_errors) || {});
     _setupJobsFilterBar();
     _applyJobsFilter();
+  }
+
+  // Distinguishes "this source errored" (e.g. quota exceeded, timeout) from
+  // "this source genuinely returned no matches" — the two look identical in
+  // per_source_counts alone (both are 0), which is what made a real LinkedIn
+  // quota outage look like a rendering bug. source_errors only contains a key
+  // for a source that actually failed; a source with 0 results but no error
+  // entry stays silent here (that's a legitimate empty result, not a failure).
+  function _renderJobsSourceNote(sourceErrors) {
+    const note = document.getElementById('jobsSourceNote');
+    if (!note) return;
+    const failed = Object.keys(sourceErrors || {}).filter(k => sourceErrors[k]);
+    if (failed.length === 0) {
+      note.classList.add('hidden');
+      note.textContent = '';
+      return;
+    }
+
+    const LABELS = { jsearch: 'JSearch', linkedin: 'LinkedIn Job Search' };
+    const reasonFor = (msg) => /429|quota/i.test(msg || '') ? 'monthly quota reached' : 'temporary issue';
+
+    const failedText = failed
+      .map(src => `${LABELS[src] || src} temporarily unavailable (${reasonFor(sourceErrors[src])})`)
+      .join('; ');
+    const remaining = ['jsearch', 'linkedin'].filter(s => !failed.includes(s));
+    const tail = remaining.length
+      ? `showing ${remaining.map(s => LABELS[s] || s).join(' and ')} results only.`
+      : 'no live job sources available right now.';
+
+    note.textContent = `${failedText} — ${tail}`;
+    note.classList.remove('hidden');
   }
 
   function _setupJobsFilterBar() {
@@ -619,6 +651,7 @@
       ? 'border-brand bg-teal-50 text-brand'
       : 'border-slate-200 bg-white text-slate-400 hover:border-brand hover:text-brand';
     const starTitle = isSaved ? 'Remove from saved jobs' : 'Save job';
+    const srcInfo  = _describeJobSource(job);
 
     card.innerHTML = `
       <div class="flex items-start justify-between gap-4">
@@ -626,7 +659,7 @@
           <h3 class="font-display text-base font-semibold text-slate-900 leading-tight">${escapeHtml(job.title || 'Untitled')}</h3>
           <div class="text-sm text-slate-600 mt-0.5">${escapeHtml(job.company || 'Unknown company')}</div>
           <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
-            ${job.source ? `<span class="font-mono text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded ${job.source === 'linkedin' ? 'bg-sky-50 text-sky-700' : 'bg-slate-100 text-slate-600'}">${job.source === 'linkedin' ? 'LinkedIn' : 'JSearch'}</span>` : ''}
+            ${job.source ? `<span class="font-mono text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded ${job.source === 'linkedin' ? 'bg-sky-50 text-sky-700' : 'bg-slate-100 text-slate-600'}">${srcInfo.main}${srcInfo.sub ? `<span class="font-normal normal-case tracking-normal opacity-70"> · ${escapeHtml(srcInfo.sub)}</span>` : ''}</span>` : ''}
             ${job.employment_type ? `<span class="font-mono text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-teal-50 text-teal-700">${escapeHtml(job.employment_type)}</span>` : ''}
           </div>
           <div class="flex flex-wrap gap-3 mt-3 text-xs text-slate-500">
@@ -837,6 +870,41 @@
       if (elapsed < 1) requestAnimationFrame(tick);
     }
     requestAnimationFrame(tick);
+  }
+
+  // ── Job source badge ─────────────────────────────────────────────────
+  // `job.source` records which API fetched the job ('jsearch' | 'linkedin'),
+  // NOT which site is hosting the actual posting. JSearch is an aggregator —
+  // it commonly returns jobs whose URL is on linkedin.com, indeed.com, etc.
+  // Display-only clarifier: a JSearch job linking to a recognisable board gets
+  // a "via <board>" sub-label so it's never mistaken for the dedicated
+  // LinkedIn Job Search API (source === 'linkedin').
+  const KNOWN_JOB_BOARDS = [
+    { match: 'linkedin.com',     label: 'LinkedIn' },
+    { match: 'indeed.com',       label: 'Indeed' },
+    { match: 'glassdoor.com',    label: 'Glassdoor' },
+    { match: 'ziprecruiter.com', label: 'ZipRecruiter' },
+  ];
+
+  function _urlHostBoard(url) {
+    if (!url) return null;
+    try {
+      const host = new URL(url).hostname.toLowerCase();
+      const board = KNOWN_JOB_BOARDS.find(b => host.includes(b.match));
+      return board ? board.label : null;
+    } catch {
+      return null; // malformed/relative URL — degrade gracefully, no crash
+    }
+  }
+
+  // Returns { main, sub } — `main` is the primary badge text, `sub` an
+  // optional lighter "via X" clarifier (only ever set for jsearch jobs).
+  function _describeJobSource(job) {
+    if (job.source === 'linkedin') {
+      return { main: 'LinkedIn', sub: null }; // dedicated LinkedIn Job Search API
+    }
+    const board = _urlHostBoard(job.url);
+    return board ? { main: 'JSearch', sub: `via ${board}` } : { main: 'JSearch', sub: null };
   }
 
   function escapeHtml(str) {

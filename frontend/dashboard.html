@@ -397,6 +397,9 @@
                     <h2 class="text-3xl font-semibold text-slate-900 tracking-tight">Matched Malaysian opportunities</h2>
                     <p class="text-sm text-slate-500 mt-2 leading-relaxed max-w-2xl">Real-time results from JSearch and LinkedIn Job Search, merged and ranked by semantic similarity using Sentence Transformer embeddings.</p>
                 </div>
+                <!-- Source-failure notice: distinguishes "this source errored" (e.g. quota)
+                     from "this source genuinely had no matches" — populated from source_errors. -->
+                <div id="jobsSourceNote" class="hidden text-xs text-slate-500 bg-slate-50 border border-slate-200/60 rounded-lg px-3 py-2 mb-4"></div>
                 <!-- Employment-type filter (client-side over the already-fetched pool) -->
                 <div id="jobsFilterBar" class="hidden flex flex-wrap items-center gap-1.5 mb-4">
                     <span class="font-mono text-[10px] font-semibold uppercase tracking-widest text-slate-400 mr-1">Type</span>
