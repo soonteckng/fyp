@@ -48,20 +48,15 @@ def create_app() -> Flask:
         static_url_path=""
     )
 
-    # ── Reverse-proxy support (ngrok) ────────────────────────────────
-    # ngrok terminates TLS and forwards over http, setting X-Forwarded-Proto
-    # and X-Forwarded-Host. Honour them so url_for(_external=True) — used to
-    # build the Google OAuth redirect_uri — generates https://<ngrok-host>/...
-    # instead of http://, which was causing redirect_uri_mismatch.
+    # Behind ngrok, honour X-Forwarded-* so url_for(_external=True) builds
+    # https:// URLs (needed for the Google OAuth redirect_uri).
     app.wsgi_app = ProxyFix(app.wsgi_app, x_proto=1, x_host=1)
 
-    # ── Config ───────────────────────────────────────────────────────
     app.config["SECRET_KEY"] = os.getenv("FLASK_SECRET_KEY", "dev-secret-change-in-production")
     app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{DB_PATH}"
     app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
     app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024  # 10 MB upload limit
 
-    # ── Extensions ───────────────────────────────────────────────────
     from models import db, User
 
     db.init_app(app)
@@ -73,10 +68,8 @@ def create_app() -> Flask:
     def load_user(user_id):
         return User.query.get(int(user_id))
 
-    # Enable CORS for frontend
     CORS(app, resources={r"/api/*": {"origins": "*"}}, supports_credentials=True)
 
-    # ── Google OAuth ──────────────────────────────────────────────────
     oauth.init_app(app)
     client_id     = os.getenv("GOOGLE_CLIENT_ID")
     client_secret = os.getenv("GOOGLE_CLIENT_SECRET")
@@ -91,16 +84,13 @@ def create_app() -> Flask:
     else:
         print("[WARNING] GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET not set — Google Sign-In disabled")
 
-    # ── Blueprints ────────────────────────────────────────────────────
     app.register_blueprint(api_bp)
     app.register_blueprint(auth_bp)
     app.register_blueprint(google_bp)
 
-    # ── Create tables ─────────────────────────────────────────────────
     with app.app_context():
         db.create_all()
 
-    # ── Static page routes ────────────────────────────────────────────
     @app.route("/")
     def index():
         return send_from_directory(str(FRONTEND_DIR), "index.html")
@@ -134,7 +124,6 @@ def create_app() -> Flask:
     def css_files(filename):
         return send_from_directory(str(FRONTEND_DIR / "css"), filename)
 
-    # ── API info ──────────────────────────────────────────────────────
     @app.route("/api")
     def api_info():
         return jsonify({
@@ -158,9 +147,8 @@ def create_app() -> Flask:
 if __name__ == "__main__":
     app = create_app()
 
-    # Debugger/reloader OFF by default so the interactive Werkzeug debugger is
-    # never exposed to visitors (it allows arbitrary code execution). Opt in for
-    # local dev only with FLASK_DEBUG=1. Normal errors still log to the terminal.
+    # OFF by default — the interactive debugger allows arbitrary code execution.
+    # Set FLASK_DEBUG=1 for local dev only.
     debug = os.getenv("FLASK_DEBUG", "0") == "1"
 
     print("=" * 60)

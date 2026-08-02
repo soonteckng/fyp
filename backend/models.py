@@ -3,8 +3,8 @@ SQLAlchemy models for Smart Resume Analyser.
 
 Tables:
   users      - registered accounts
-  analyses   - saved analysis results (future phase)
-  bookmarks  - saved job matches (future phase)
+  analyses   - saved analysis results
+  bookmarks  - saved job matches
 """
 
 from datetime import datetime, timezone

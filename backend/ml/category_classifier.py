@@ -16,10 +16,8 @@ class JobCategoryClassifier:
 
     DEFAULT_MODEL_DIR = Path(__file__).parent.parent / "models"
 
-    # Below this top-1 probability the classifier is considered "uncertain" and an
-    # LLM disambiguation pass is invoked (see classify()). At or above it, the
-    # trained classifier's result is used directly with NO LLM call — preserving
-    # the validated primary path for the confident majority.
+    # Below this top-1 probability, classify() falls back to an LLM disambiguation
+    # pass; at or above it, the classifier's result is used directly.
     CLASSIFIER_CONFIDENCE_THRESHOLD = 0.40
 
     def __init__(self, model_dir=None, verbose=True):

@@ -220,9 +220,8 @@
     document.getElementById('topCategory').textContent = cls.predicted_category || '—';
     const detailEl = document.getElementById('topCategoryDetail');
     if (cls.category_source === 'llm_assisted') {
-      // The classifier was uncertain and the category was refined by the LLM, so
-      // the raw classifier probability (often single-digit) is misleading — show
-      // an "AI-assisted" chip instead. The reasoning is surfaced on hover.
+      // Classifier was uncertain — show an "AI-assisted" chip instead of its
+      // (misleading, often single-digit) probability. Reason shown on hover.
       const reason = escapeHtml(cls.category_reason ||
         'Category refined by AI because the classifier was uncertain');
       detailEl.innerHTML =
@@ -545,12 +544,9 @@
     _applyJobsFilter();
   }
 
-  // Distinguishes "this source errored" (e.g. quota exceeded, timeout) from
-  // "this source genuinely returned no matches" — the two look identical in
-  // per_source_counts alone (both are 0), which is what made a real LinkedIn
-  // quota outage look like a rendering bug. source_errors only contains a key
-  // for a source that actually failed; a source with 0 results but no error
-  // entry stays silent here (that's a legitimate empty result, not a failure).
+  // Distinguishes "this source errored" (quota exceeded, timeout, etc.) from
+  // "this source genuinely returned no matches" — both look like 0 in
+  // per_source_counts. source_errors only has a key for an actual failure.
   function _renderJobsSourceNote(sourceErrors) {
     const note = document.getElementById('jobsSourceNote');
     if (!note) return;

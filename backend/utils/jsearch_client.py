@@ -146,9 +146,8 @@ class JSearchClient:
         jobs = self._parse_jobs(data.get("data", {}).get("jobs", []))
 
         if not jobs:
-            # A genuine zero-result response — not an error, so last_error stays None.
-            # Still never cached: a 24 h empty entry would suppress this query for a
-            # whole day, including for runs that would otherwise have succeeded.
+            # Genuine zero-result response, not an error — but still not cached,
+            # since a 24h empty entry would suppress a query that might succeed later.
             self._log("0 results returned (not an error) — not cached")
             return []
 

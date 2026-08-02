@@ -56,9 +56,8 @@ def _ensure_utc(dt: datetime) -> datetime:
 # ── Shared OTP machinery (used by registration AND password reset) ─────────────
 
 def _issue_otp(user) -> str:
-    """Generate a fresh 6-digit code, store its hash + 10-minute expiry, and reset
-    the attempt counter. Returns the plaintext code (which is NEVER logged).
-    Reused by register / resend-otp / request-reset."""
+    """Generate a fresh 6-digit code, store its hash + expiry, reset the attempt
+    counter. Returns the plaintext code — never logged."""
     code = _generate_otp()
     user.otp_hash       = generate_password_hash(code)
     user.otp_expires_at = _utc_now() + timedelta(minutes=_OTP_TTL_MINUTES)
@@ -75,10 +74,9 @@ def _resend_blocked(user) -> bool:
 
 
 def _otp_error(user, code):
-    """Validate `code` against the user's stored OTP using the same expiry, lockout
-    and attempt-increment rules for every flow. Commits on any state change.
-    Returns (payload, status) on failure, or None if the code is valid — in which
-    case the caller clears the OTP fields and performs its own success action."""
+    """Validate `code` against the stored OTP (expiry, lockout, attempts).
+    Returns (payload, status) on failure, or None if valid — caller clears the
+    OTP fields and proceeds."""
     if not user.otp_hash or not user.otp_expires_at:
         return {"success": False, "error": "No code found — please request a new one", "need_resend": True}, 400
     if user.otp_attempts >= _MAX_OTP_ATTEMPTS:
@@ -219,8 +217,8 @@ def request_reset():
 
     user = User.query.filter_by(email=email).first()
 
-    # Google-only account (no local password) — don't send a code; point them to
-    # Google. This is the one branch that reveals the account exists, per spec.
+    # Google-only account — no code to send; the one branch that necessarily
+    # reveals whether the account exists.
     if user and user.password_hash is None:
         return jsonify({
             "success": True,
@@ -228,11 +226,10 @@ def request_reset():
             "message": "This account was created with Google. Please sign in with Google.",
         }), 200
 
-    # Only issue a code for a real, verified, password-based account. In every
-    # other case fall through to the same generic message so account existence is
-    # never revealed. Unverified accounts are intentionally excluded: a reset code
-    # must never overwrite a pending *registration* code — the two flows share the
-    # OTP fields but are mutually exclusive on is_verified.
+    # Only issue a code for a verified, password-based account; everything else
+    # falls through to the same generic message. Unverified accounts are excluded
+    # because a reset code must not overwrite a pending registration code — both
+    # flows share otp_hash/otp_expires_at, kept mutually exclusive by is_verified.
     if user and user.is_verified and user.password_hash is not None:
         # Silent throttle (no distinct 429 that would leak existence via status).
         if not _resend_blocked(user):

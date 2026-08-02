@@ -40,14 +40,11 @@ def _normalize_str(s: str) -> str:
 class JobMatcher:
     """Matches resumes to Malaysian job postings via JSearch + LinkedIn."""
 
-    # ── Post-ranking limits ──────────────────────────────────────────────
-    # FLOOR (server-side): minimum match score (0-100 cosine similarity) to be
-    # returned at all. match() returns the FULL floored pool (all jobs >= floor),
-    # NOT a capped 30, so the client has material to filter by employment type.
-    # DISPLAY CAP (client-side, dashboard.js JOBS_DISPLAY_CAP): the "top 30"
-    # display cap is applied in the browser AFTER the employment-type filter, so
-    # the logical order is rank -> floor -> [client: filter -> cap 30].
-    MATCH_SCORE_FLOOR = 30   # drop jobs scoring below this (minimum relevance)
+    # Server-side floor only — match() returns the FULL pool >= floor so the
+    # client can filter by employment type before applying its own top-30
+    # display cap (dashboard.js JOBS_DISPLAY_CAP). Order: rank -> floor ->
+    # [client: filter -> cap 30].
+    MATCH_SCORE_FLOOR = 30
 
     def __init__(self, verbose: bool = True):
         self.verbose = verbose
@@ -74,12 +71,10 @@ class JobMatcher:
         resume_text: str,
         location: str = "Malaysia",
         top_k: Optional[int] = None,
-        num_pages: int = 4,   # JSearch bills per page (~10 jobs/page); 4 => ~40-job
-                              # deep pool per fresh query, costing 4 requests of the
-                              # 200/month quota (24h cache means repeats are free).
-        classification: Optional[Dict] = None,  # precomputed classifier.classify()
-                              # result; if None it is computed here. Lets the caller
-                              # share one classification (and its single LLM call).
+        num_pages: int = 4,   # ~10 jobs/page; costs num_pages requests of the
+                              # 200/month JSearch quota (cached results are free)
+        classification: Optional[Dict] = None,  # precomputed classify() result;
+                              # lets the caller share one LLM call with the classifier
     ) -> Dict:
         """
         Match a resume to top-K Malaysian jobs.
@@ -141,8 +136,7 @@ class JobMatcher:
         #         blocks the other.
         self._log(f"Step 3: Fetching jobs (location='{location}')...")
 
-        # Records why a source returned nothing, so "failed" is distinguishable
-        # from "genuinely 0 results" (a source absent here simply had no failure).
+        # source -> failure reason; absent key means genuinely 0 results, not a failure
         source_errors: Dict[str, str] = {}
 
         try:
@@ -224,12 +218,9 @@ class JobMatcher:
         self._log("Step 5: Computing cosine similarities...")
         similarities = cosine_similarity(resume_emb, job_embs)[0]
 
-        # Step 6: Rank all, then apply the floor (>= MATCH_SCORE_FLOOR). Return the
-        #         FULL floored pool (no cap here) so the client can filter it by
-        #         employment type; the top-30 display cap is applied client-side
-        #         AFTER filtering. Indices are sorted by descending similarity and
-        #         match_score is monotonic with it, so the first below-floor entry
-        #         means the rest are too.
+        # Step 6: Rank all, apply the floor, return the full floored pool (cap is
+        #         applied client-side after the employment-type filter). Sorted
+        #         desc, so the first below-floor entry means the rest are too.
         ranked_indices = np.argsort(similarities)[::-1]
         if top_k is not None:                       # optional explicit pre-limit
             ranked_indices = ranked_indices[:top_k]
@@ -252,8 +243,8 @@ class JobMatcher:
                 "location": job["location"],
                 "url": job["url"],
                 "salary": job["salary"],
-                # Normalise defensively: covers pools served from older cache
-                # entries written before client-side normalisation existed.
+                # Defensive: covers jobs from cache entries written before
+                # normalisation existed.
                 "employment_type": normalize_employment_type(job.get("employment_type")),
                 "is_remote": job["is_remote"],
                 "source": job.get("source", "unknown"),

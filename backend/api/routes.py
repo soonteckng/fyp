@@ -135,9 +135,8 @@ def analyze():
         # === Stage 3: Entity extraction ===
         entities = _pipeline["entity_extractor"].extract(text)
 
-        # === Stage 4a: Category classification (classifier primary; LLM only
-        # when uncertain). Computed once and shared with the job matcher so the
-        # report, suggestions and job search all use the same final category
+        # === Stage 4a: Category classification ===
+        # Shared with the job matcher so both use the same final category
         # (and at most one LLM disambiguation call).
         classification = _pipeline["classifier"].classify(text, top_k=3)
         predicted_category = classification["predicted_category"]
@@ -246,14 +245,14 @@ def analyze():
         }), 500
 
     finally:
-        # Clean up uploaded file (optional, comment out if you want to keep them)
+        # Clean up uploaded file
         try:
             saved_path.unlink()
         except Exception:
             pass
 
 
-# ── Bookmark endpoints ────────────────────────────────────────────────────────
+# === Bookmark endpoints ===
 
 def _bm_dict(bm):
     return {
