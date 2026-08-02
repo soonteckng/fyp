@@ -75,13 +75,6 @@ Trained classifier artifacts live in `backend/models/`. If missing, retrain with
 - The LinkedIn free tier limits both requests and returned records per month; the system caches per source and degrades to JSearch-only on exhaustion
 - LLM features require the Groq API to be reachable, with template fallbacks otherwise
 
-## References
-
-- Heakl, A. et al. (2024). *ResumeAtlas: Revisiting Resume Classification with Large-Scale Datasets and Large Language Models* — training dataset
-- Fuller, J., Raman, M., Sage-Gavin, E., & Hines, K. (2021). *Hidden Workers: Untapped Talent* [White paper]. Harvard Business School & Accenture
-- Bhoir, N. et al. (2023). *Resume Parser using hybrid approach to enhance the efficiency of Automated Recruitment Processes*
-- Kinger, S. et al. (2024). *Towards smarter hiring: resume parsing and ranking with YOLOv5 and DistilBERT*
-
 ## License
 
 Academic project submitted for Capstone Project 2, Sunway University. All rights reserved.
