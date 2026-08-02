@@ -1,54 +1,80 @@
-﻿# Smart Resume Analyser
+# Smart Resume Analyser
 
-> Final Year Project — Sunway University BSc Computer Science
+> Final Year Project — Sunway University, BSc (Hons) Computer Science
 
-An AI-powered resume analysis and job recommendation system tailored for Malaysian job seekers.
+An explainable resume analysis and job recommendation system for Malaysian job seekers. Upload a resume to get a transparent ATS compatibility score, personalised improvement suggestions, and semantically ranked job matches from live Malaysian listings.
 
 ## Features
 
-- **Multi-format Parser** — PDF, DOCX, TXT resume upload
-- **Hybrid Entity Extraction** — spaCy NER + curated 1,379-skill database
-- **Job Category Classification** — Sentence Transformer + Logistic Regression trained on 13,389 resumes (72% top-1, 86% top-3 accuracy)
-- **ATS Compliance Scoring** — Rule-based engine with 10 industry-sourced checks + ML correction layer
-- **Job Matching** — Real-time Malaysian job recommendations via JSearch API with semantic similarity ranking
-- **Improvement Suggestions** — Domain-aware suggestions with industry-sourced citations
+- **Multi-format parsing** — PDF, DOCX, TXT with a fallback chain (pdfplumber → PyPDF2 → python-docx)
+- **Hybrid entity extraction** — spaCy NER + PhraseMatcher against a curated 1,379-skill database + regex contact detection, with an LLM cleanup pass for mis-tagged entities
+- **Job category classification** — Sentence Transformer + Logistic Regression trained on ResumeAtlas (13,389 resumes, 43 categories): 72% top-1, 86% top-3, 91% top-5. Predictions below 0.40 confidence escalate to a single LLM disambiguation call bounded to the same 43 labels, falling back to the classifier's top prediction
+- **Transparent ATS scoring** — rule-based Weighted Scoring Model with 11 checks across four weighted categories (Keywords 30%, Formatting 25%, Structure 25%, Content Quality 20%). Every point traces to a specific check
+- **Dual-source job matching** — JSearch and LinkedIn Job Search queried in parallel, merged, de-duplicated, ranked source-blind by cosine similarity, filterable by employment type, with per-source failure isolation
+- **Personalised suggestions** — deterministic rules decide which issues exist; the LLM rewrites only the explanation, grounded in the candidate's own resume text
+- **User platform** — guest mode, email registration with OTP, Google OAuth sign-in, password reset, analysis history, score-trend chart, job bookmarking
 
 ## Tech Stack
 
-- Python 3.11
-- spaCy 3.8 (en_core_web_sm)
-- Sentence Transformers (all-MiniLM-L6-v2)
-- scikit-learn (Logistic Regression, Gradient Boosting)
-- PyTorch (transformer backbone)
-- JSearch API (job listings)
-
-## Project Status
-
-End-to-end working pipeline. See commit history for development progress.
-
-## Setup
-
-1. Clone the repository
-2. Create Python 3.11 virtual environment: `python -m venv venv`
-3. Activate: `.\venv\Scripts\Activate.ps1` (Windows) or `source venv/bin/activate` (Linux/Mac)
-4. Install dependencies: `pip install -r requirements.txt`
-5. Download spaCy model: `python -m spacy download en_core_web_sm`
-6. Create `.env` file with `RAPIDAPI_KEY=your_key_here`
-7. Run any module from `backend/`: e.g., `python ml/category_classifier.py data/raw/test_resume.txt`
+| Layer | Technology |
+|---|---|
+| Backend | Flask 3.x, Flask-Login, Flask-SQLAlchemy, SQLite |
+| NLP | spaCy 3.8 (`en_core_web_sm`) + PhraseMatcher |
+| Embeddings | Sentence Transformers (`all-MiniLM-L6-v2`), PyTorch |
+| Classifier | scikit-learn (Logistic Regression) |
+| LLM | Llama 3.3 70B via Groq API |
+| Job data | JSearch and LinkedIn Job Search (RapidAPI) |
+| Auth | Authlib (Google OAuth 2.0), Gmail SMTP for OTP |
+| Frontend | HTML, CSS, JavaScript with Tailwind CSS |
 
 ## Architecture
 
-Stage 1: Input → Stage 2: Parsing → Stage 3: Entity Extraction →
-Stage 4a: Classification | Stage 4b: ATS Scoring | Stage 4c: Job Matching →
-Stage 5: Suggestions → Stage 6: Dashboard (in progress)
+Six-stage pipeline on `POST /api/analyze`:
 
-## References
+The LLM is used at three bounded points (entity cleanup, low-confidence category disambiguation, suggestion wording) and degrades to deterministic fallbacks when unavailable. It never sets scores or decides whether an issue exists.
 
-- Heakl A. et al. (2024) ResumeAtlas: Revisiting Resume Classification with Large-Scale Datasets and Large Language Models
-- Akhtar N. et al. (2025) AI-Driven Intelligent Resume Recommendation Engine
-- Surve R. et al. (2024) Job Analista: A Smart Resume Analyser and Recommendation System
-- Abhishek K.L. et al. (2025) Developing an Intelligent Resume Screening Tool With AI-Driven Analysis
+## Setup
+
+```bash
+git clone <repo-url>
+python -m venv venv
+.\venv\Scripts\Activate.ps1      # Windows
+source venv/bin/activate         # Linux / macOS
+pip install -r backend/requirements.txt
+python -m spacy download en_core_web_sm
+```
+
+Create `backend/.env` (see `.env.example`):
+
+Run:
+
+```bash
+cd backend
+python app.py     # http://localhost:5000
+```
+
+Trained classifier artifacts live in `backend/models/`. If missing, retrain with `python training/train_classifier.py`.
+
+## Project Structure
+
+## Evaluation
+
+- **Parsing** — 100% parse success across a 24-resume diagnostic suite (PDF, DOCX, TXT)
+- **Classification** — 72% top-1, 86% top-3, 91% top-5 on a held-out ResumeAtlas test set (43 classes). The low-confidence LLM escalation path is not separately benchmarked
+- **ATS scoring** — scores span 39–98 (SD 14.5); all 14 designed flaws flagged, no false positives on the five control resumes
+- **Robustness** — 17-scenario weight sensitivity analysis, Spearman 0.976–0.999 against baseline, showing rankings do not depend on the exact weight values
+- **Usability** — questionnaire completed by 50 participants; suggestions rated strongest, understanding of how the score is calculated rated weakest
+
+## Known Limitations
+
+- ATS scoring is job-description-independent, measuring general parseability rather than fit to a specific posting
+- Scoring validation uses a synthetic diagnostic suite, not real labelled resumes
+- Skill detection uses a closed 1,379-skill vocabulary; the LLM cleanup pass mitigates but does not remove this
+- Entity extraction has known organisation/location false positives and no entity-level precision/recall evaluation
+- Job relevance is not measured with information-retrieval metrics such as Precision@K
+- The LinkedIn free tier limits both requests and returned records per month; the system caches per source and degrades to JSearch-only on exhaustion
+- LLM features require the Groq API to be reachable, with template fallbacks otherwise
 
 ## License
 
-Academic project. All rights reserved.
+Academic project submitted for Capstone Project 2, Sunway University. All rights reserved.
