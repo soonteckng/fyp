@@ -15,32 +15,21 @@ CATEGORY WEIGHTS — methodological basis:
 The scorer implements a Weighted Scoring Model (a standard multi-criteria
 decision method): criteria weights sum to 100, no criterion exceeds 50%, and
 the final score is the weighted sum of category percentages. The individual
-structural checks follow the deterministic resume quality-audit approach of
-Ayaz et al., "AI-Based Resume Parser with ATS Scoring" (CMR University),
-which scores contact info, section completeness, formatting, quantified
+structural checks follow a deterministic resume quality-audit approach that
+scores contact info, section completeness, formatting, quantified
 achievements, and date consistency.
 
 The RELATIVE ordering of weights is principled: keyword/skill alignment is
 weighted highest (30%), consistent with evidence that demonstrated competency
-predicts job suitability more strongly than credentials (Schmidt & Hunter,
-1998; Harvard Business School & Accenture, "Hidden Workers", 2021). Content-
-quality factors, which influence a human reviewer after parsing rather than
-machine parseability, are weighted lowest (20%).
+predicts job suitability more strongly than credentials. Content-quality
+factors, which influence a human reviewer after parsing rather than machine
+parseability, are weighted lowest (20%).
 
 The EXACT weight values are transparent design choices, not empirically-derived
 optima — no published source derives optimal ATS category weights. Their
 robustness is validated by sensitivity analysis (see scripts/sensitivity_analysis.py),
 which confirms that perturbing the weights does not change the relative ranking
 of resumes.
-
-Individual check rules sourced from:
-- Ayaz et al., "AI-Based Resume Parser with ATS Scoring" (CMR University):
-  structural scoring framework
-- Jobscan Match Rate documentation (2025): hard skills, job title factors
-- Resume Worded Score My Resume (2025): impact, brevity, style criteria
-- HiringMessage (2026): formatting and structure factors
-- LinkedIn Annual Buzzwords Report: overused terms to avoid
-- TalentWorks (2018): length optimisation evidence
 """
 
 import re
@@ -77,7 +66,7 @@ CHECK_CATEGORIES = {
     "sections": "structure",
     "education_detail": "structure",
 
-    # Content Quality category (20%) - Resume Worded "impact/brevity/style"
+    # Content Quality category (20%) - impact, brevity, and style factors
     "action_verbs": "content_quality",
     "quantification": "content_quality",
     "length": "content_quality",
@@ -86,14 +75,14 @@ CHECK_CATEGORIES = {
 }
 
 
-# Weak action verbs - Harvard Business Review (Smith, 2014)
+# Weak action verbs that reduce impact
 WEAK_OPENERS = {
     "responsible for", "in charge of", "duties included", "assisted with",
     "worked on", "helped with", "was tasked with", "involved in",
     "participated in", "engaged in", "took part in",
 }
 
-# Strong action verbs - Jobscan + LinkedIn Resume Best Practices
+# Strong action verbs that demonstrate impact
 STRONG_VERBS = {
     "led", "managed", "developed", "designed", "implemented", "built",
     "created", "launched", "delivered", "achieved", "improved", "increased",
@@ -103,7 +92,7 @@ STRONG_VERBS = {
     "drove", "executed", "directed", "supervised", "coached", "mentored",
 }
 
-# Overused buzzwords - LinkedIn Annual Buzzwords Report
+# Overused buzzwords that reduce impact
 BUZZWORDS = {
     "synergy", "go-getter", "team player", "hard worker", "results-oriented",
     "self-motivated", "detail-oriented", "passionate", "innovative",
@@ -111,7 +100,7 @@ BUZZWORDS = {
     "guru", "ninja", "rockstar",
 }
 
-# Standard resume sections - Jobscan ATS documentation
+# Standard resume sections
 EXPECTED_SECTIONS = {
     "experience": ["experience", "work experience", "professional experience",
                    "employment", "work history", "career history"],
@@ -235,11 +224,7 @@ class ATSScorer:
     # =================================================================
 
     def _check_skills_detail(self, text):
-        """Hard skills detection - primary ATS keyword matching factor.
-
-        Source: Hard skills are a primary ATS matching factor (industry ATS
-        guidance; Jobscan Match Rate documentation).
-        """
+        """Hard skills detection - primary ATS keyword matching factor."""
         max_pts = 15
         text_lower = text.lower()
         has_header = any(s in text_lower for s in [
@@ -266,7 +251,7 @@ class ATSScorer:
         """Check file formatting for ATS-unfriendly elements.
 
         Tables, images, and multi-column layouts can scramble ATS text
-        extraction (Enhancv 2025; EDLIGO 2025).
+        extraction.
         """
         if not file_path:
             return {
@@ -446,9 +431,8 @@ class ATSScorer:
     def _check_contact_info(self, text):
         """Contact information detection.
 
-        Source: HiringMessage 2026 - "Structure (20%): Presence and
-        organization of key sections (Experience, Education, Skills,
-        Contact Info)"
+        Presence and organization of key contact details (email, phone,
+        professional URL) is a core structural check.
         """
         max_pts = 15
         score = 0
@@ -488,7 +472,7 @@ class ATSScorer:
         """Standard resume sections check.
 
         Standard section headings parse more reliably than creative
-        alternatives (Ayaz et al.; industry ATS guidance).
+        alternatives.
         """
         max_pts = 10
         text_lower = text.lower()
@@ -588,8 +572,7 @@ class ATSScorer:
     def _check_action_verbs(self, text):
         """Action verb strength check.
 
-        Weak openers reduce impact (general resume-writing guidance; Resume
-        Worded style criteria).
+        Weak openers reduce impact.
         """
         max_pts = 10
         text_lower = text.lower()
@@ -612,8 +595,7 @@ class ATSScorer:
     def _check_quantification(self, text):
         """Quantified achievements check.
 
-        Quantified accomplishments demonstrate concrete impact (industry ATS
-        guidance; Resume Worded impact criteria).
+        Quantified accomplishments demonstrate concrete impact.
         """
         max_pts = 10
         patterns = [
@@ -640,14 +622,12 @@ class ATSScorer:
     def _check_length(self, text):
         """Resume length check.
 
-        Source: TalentWorks (2018, 6,000+ applications) - resumes of 475-600 words achieve
-        roughly double the interview rate, with only 23% of resumes in this range; over 600
-        words shows a ~43% drop in perceived hireability (Forbes reporting on TalentWorks
-        data). ResumeGo (482 hiring professionals, ~7,700 resumes) - recruiters 2.3x more
-        likely to prefer two-page resumes. NOTE: resume length is a human-reviewer factor,
-        not an ATS-parsing factor (major ATS such as Workday, Greenhouse, Lever, iCIMS,
-        Taleo parse regardless of length); hence length sits in the Content Quality category
-        at the lowest weight (20%).
+        Resumes of 475-600 words tend to achieve a meaningfully higher
+        interview rate, with a marked drop-off in perceived hireability well
+        beyond that range. NOTE: resume length is a human-reviewer factor,
+        not an ATS-parsing factor (major ATS systems parse regardless of
+        length); hence length sits in the Content Quality category at the
+        lowest weight (20%).
         """
         max_pts = 10
         words = len(text.split())
@@ -671,12 +651,11 @@ class ATSScorer:
     def _check_email(self, text):
         """Email professionalism check.
 
-        Source: ~76% of hiring managers dismiss applications with unprofessional email
-        addresses (The Interview Guys, 2026); ~30% disregarded for unprofessional emails
-        (Motley Fool, via StandOut CV). Unprofessionalism stems from inappropriate
-        words/handles (Glassdoor, 2018), not numeric content; birth-year emails are an
-        age-discrimination risk (SeltzerFontaine, 2024) so digits alone are not penalized
-        — only a purely numeric handle or inappropriate words are flagged.
+        A meaningful share of hiring managers dismiss applications with
+        unprofessional email addresses. Unprofessionalism stems from
+        inappropriate words/handles, not numeric content; birth-year emails
+        are an age-discrimination risk, so digits alone are not penalized —
+        only a purely numeric handle or inappropriate words are flagged.
         """
         max_pts = 5
         m = re.search(r"[a-zA-Z0-9._+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+", text)
@@ -698,8 +677,8 @@ class ATSScorer:
     def _check_buzzwords(self, text):
         """Overused buzzwords check.
 
-        Source: LinkedIn Annual Most Overused Buzzwords Report - generic
-        terms like "synergy", "team player", "rockstar" reduce impact.
+        Generic terms like "synergy", "team player", "rockstar" reduce
+        impact.
         """
         max_pts = 5
         # Use word boundary + exclude known compound terms
