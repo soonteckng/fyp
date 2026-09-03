@@ -4,6 +4,7 @@ Smart Resume Analyser - Flask application entry point.
 Run: python app.py
 Then visit: http://localhost:5000
 """
+#comment
 
 from api.routes import api_bp
 from api.auth_routes import auth_bp
