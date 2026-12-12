@@ -674,7 +674,7 @@ if __name__ == "__main__":
     from ml.ats_scorer import ATSScorer
 
     test_file = sys.argv[1] if len(
-        sys.argv) > 1 else "../data/raw/test_resume2.txt"
+        sys.argv) > 1 else "../data/raw/test_resume.txt"
 
     print(f"\n{'=' * 60}")
     print(f"Suggestion Engine Test: {test_file}")

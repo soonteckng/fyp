@@ -738,7 +738,7 @@ if __name__ == "__main__":
     from parsers.resume_parser import ResumeParser
 
     test_file = sys.argv[1] if len(
-        sys.argv) > 1 else "../data/raw/test_resume2.txt"
+        sys.argv) > 1 else "../data/raw/test_resume.txt"
 
     print(f"\n{'=' * 60}")
     print(f"ATS Scoring (4-category framework): {test_file}")

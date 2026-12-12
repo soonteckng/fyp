@@ -217,7 +217,7 @@ if __name__ == "__main__":
     if len(sys.argv) > 1:
         test_file = sys.argv[1]
     else:
-        test_file = "../data/raw/test_resume2.txt"
+        test_file = "../data/raw/test_resume.txt"
 
     print(f"\n{'=' * 60}")
     print(f"Testing classifier on: {test_file}")

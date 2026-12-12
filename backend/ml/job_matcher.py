@@ -333,7 +333,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).parent.parent))
     from parsers.resume_parser import ResumeParser
 
-    test_file = sys.argv[1] if len(sys.argv) > 1 else "../data/raw/test_resume2.txt"
+    test_file = sys.argv[1] if len(sys.argv) > 1 else "../data/raw/test_resume.txt"
 
     print(f"\n{'=' * 60}")
     print(f"Job Matching: {test_file}")
